@@ -15,6 +15,7 @@ public final class VoiceSpacebarRuntime {
 
     private static View sActiveSpaceView;
     private static boolean sHoldingVoice = false;
+    private static boolean sDispatchingCancel = false;
     private static float sDownX;
     private static float sDownY;
     private static Runnable sHoldRunnable;
@@ -49,7 +50,7 @@ public final class VoiceSpacebarRuntime {
     }
 
     public static boolean onHolderTouch(View holder, MotionEvent event) {
-        if (holder == null || event == null) return false;
+        if (holder == null || event == null || sDispatchingCancel) return false;
         Context ctx = holder.getContext();
         VoiceRuntime.seedAppContext(ctx);
         if (!VoiceSettings.isSpacebarVoiceEnabled(ctx) || !VoiceSettings.isInterceptEnabled(ctx)) {
@@ -75,6 +76,16 @@ public final class VoiceSpacebarRuntime {
             cancelHoldTimer();
             sHoldRunnable = () -> {
                 sHoldingVoice = true;
+                try {
+                    sDispatchingCancel = true;
+                    long now = android.os.SystemClock.uptimeMillis();
+                    MotionEvent cancel = MotionEvent.obtain(now, now, MotionEvent.ACTION_CANCEL, 0f, 0f, 0);
+                    holder.dispatchTouchEvent(cancel);
+                    cancel.recycle();
+                } catch (Throwable ignored) {
+                } finally {
+                    sDispatchingCancel = false;
+                }
                 space.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
                 VoiceRuntime.startFromSpacebar(ctx);
             };

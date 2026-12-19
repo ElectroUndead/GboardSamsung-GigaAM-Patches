@@ -31,6 +31,7 @@ public final class VoiceSettings {
     public static final String KEY_SPACEBAR_HOLD = "spacebar_voice_hold_mode";
     public static final String KEY_HIDE_HEADER_MIC = "hide_header_mic";
     public static final String KEY_COPY_TO_CLIPBOARD = "copy_dictation_to_clipboard";
+    public static final String KEY_SHOW_HISTORY_BUTTON = "show_history_quick_button";
     public static final String KEY_DICTATION_HISTORY = "dictation_history_json";
     private static final int MAX_HISTORY_ENTRIES = 100;
 
@@ -145,6 +146,14 @@ public final class VoiceSettings {
 
     public static void setCopyToClipboard(Context ctx, boolean enabled) {
         prefs(ctx).edit().putBoolean(KEY_COPY_TO_CLIPBOARD, enabled).apply();
+    }
+
+    public static boolean isShowHistoryButton(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_SHOW_HISTORY_BUTTON, true);
+    }
+
+    public static void setShowHistoryButton(Context ctx, boolean show) {
+        prefs(ctx).edit().putBoolean(KEY_SHOW_HISTORY_BUTTON, show).apply();
     }
 
     public static synchronized void addHistoryEntry(Context ctx, String text) {

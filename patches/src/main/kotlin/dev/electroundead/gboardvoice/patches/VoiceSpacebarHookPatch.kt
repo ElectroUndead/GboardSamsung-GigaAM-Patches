@@ -6,8 +6,10 @@ import app.morphe.patcher.patch.BytecodePatchContext
 import app.morphe.patcher.patch.bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod.Companion.toMutable
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.builder.MutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 
 private const val KEYBOARD_VIEW_HOLDER_CLASS =
     "Lcom/google/android/libraries/inputmethod/keyboard/impl/KeyboardViewHolder;"
@@ -24,7 +26,8 @@ internal val voiceSpacebarHookPatch = bytecodePatch(
 
     finalize {
         val holderClass = mutableClassDefByOrNull(KEYBOARD_VIEW_HOLDER_CLASS)
-        val holderDispatchTouch = holderClass?.methods?.firstOrNull {
+            ?: error("GigaAM: KeyboardViewHolder not found")
+        val holderDispatchTouch = holderClass.methods.firstOrNull {
             it.name == "dispatchTouchEvent" &&
                 it.parameterTypes == listOf("Landroid/view/MotionEvent;") &&
                 it.returnType == "Z"
@@ -42,6 +45,34 @@ internal val voiceSpacebarHookPatch = bytecodePatch(
                     nop
                 """.trimIndent(),
             )
+        } else {
+            val superType = holderClass.superclass ?: "Landroid/widget/FrameLayout;"
+            val syntheticDispatch = ImmutableMethod(
+                holderClass.type,
+                "dispatchTouchEvent",
+                listOf(ImmutableMethodParameter("Landroid/view/MotionEvent;", null, "ev")),
+                "Z",
+                AccessFlags.PUBLIC.value,
+                null,
+                null,
+                MutableMethodImplementation(3),
+            ).toMutable().apply {
+                addInstructionsWithLabels(
+                    0,
+                    """
+                        invoke-static {p0, p1}, ${VoiceConstants.ON_SPACEBAR_HOLDER_TOUCH}
+                        move-result v0
+                        if-eqz v0, :gigaam_super_dispatch
+                        const/4 v0, 0x1
+                        return v0
+                        :gigaam_super_dispatch
+                        invoke-super {p0, p1}, $superType->dispatchTouchEvent(Landroid/view/MotionEvent;)Z
+                        move-result v0
+                        return v0
+                    """.trimIndent(),
+                )
+            }
+            holderClass.methods.add(syntheticDispatch)
         }
 
         val softKeyView = mutableClassDefByOrNull(SOFT_KEY_VIEW_CLASS)

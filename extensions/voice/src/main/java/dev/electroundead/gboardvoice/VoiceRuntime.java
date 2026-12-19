@@ -82,10 +82,16 @@ public final class VoiceRuntime {
             InputMethodService ims = (InputMethodService) imsObj;
             sImsRef = new WeakReference<>(ims);
             seedAppContext(ims);
+            MAIN.post(() -> {
+                try { VoiceHistoryOverlay.attachToInputView(ims); } catch (Throwable ignored) {}
+            });
         }
     }
 
     public static void onInputWindowHidden() {
+        MAIN.post(() -> {
+            try { VoiceHistoryOverlay.dismissPanel(sImsRef.get()); } catch (Throwable ignored) {}
+        });
         if (sRecording.get()) {
             stopAndTranscribe(true);
         }
