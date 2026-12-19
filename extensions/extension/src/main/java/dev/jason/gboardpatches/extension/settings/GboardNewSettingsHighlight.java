@@ -57,6 +57,11 @@ public final class GboardNewSettingsHighlight {
     public static final String ITEM_SPACEBAR_GESTURES_V425 = "spacebar_gestures_v425";
     public static final String ITEM_FROSTED_GLASS_V425 = "frosted_glass_v425";
 
+    // v4.26.0 SBrowserX-style settings & changelog UI (all highlighted with teal dot)
+    public static final String ITEM_ABOUT_V426 = "about_sbrowserx_v426";
+    public static final String ITEM_WHATS_NEW_V426 = "whats_new_sbrowserx_v426";
+    public static final String ITEM_HISTORY_V426 = "history_sbrowserx_v426";
+
     public static final class Item {
         public final String id;
         public final String featureClassName;
@@ -247,6 +252,21 @@ public final class GboardNewSettingsHighlight {
                     ITEM_FROSTED_GLASS_V425,
                     "dev.jason.gboardpatches.extension.frostedglass.GboardFrostedGlassSettingsFeature",
                     "4.25.0",
+                    0),
+            new Item(
+                    ITEM_ABOUT_V426,
+                    "",
+                    "4.26.0",
+                    0),
+            new Item(
+                    ITEM_WHATS_NEW_V426,
+                    "",
+                    "4.26.0",
+                    0),
+            new Item(
+                    ITEM_HISTORY_V426,
+                    "",
+                    "4.26.0",
                     0)
     ));
 

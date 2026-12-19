@@ -4322,15 +4322,197 @@ public final class GboardPatchesSettingsActivity extends Activity
         sections.add(new GboardPatchesSettingsContract.Section(
                 GboardSettingsText.get(context, R.string.gboard_patches_section_about),
                 aboutRows));
-        if (!supportRows.isEmpty()) {
-            sections.add(new GboardPatchesSettingsContract.Section(
-                    "",
-                    Collections.singletonList(
-                            new GboardPatchesSettingsContract.CustomViewRow(
-                                    h -> buildCommunityBadgesCard(h != null ? h : host)))));
-            sections.add(new GboardPatchesSettingsContract.Section("", supportRows));
-        }
+        sections.add(new GboardPatchesSettingsContract.Section(
+                "",
+                Collections.singletonList(
+                        new GboardPatchesSettingsContract.CustomViewRow(
+                                h -> buildSBrowserXBottomBlock(h != null ? h : host)))));
         return sections;
+    }
+
+    private static View buildSBrowserXBottomBlock(GboardPatchesSettingsContract.FeatureHost host) {
+        Context ctx = host.getContext();
+        float d = ctx.getResources().getDisplayMetrics().density;
+        boolean dark = (ctx.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        GboardChangelogLocales.Ui ui = GboardChangelogLocales.ui(ctx);
+
+        int cardColor = dark ? 0xFF1C1F26 : 0xFFFFFFFF;
+        int titleColor = dark ? 0xFFF5F7FA : 0xFF191C20;
+        int subtitleColor = dark ? 0xFF34D33E : 0xFF16A34A;
+        int dividerColor = dark ? 0x22FFFFFF : 0x16000000;
+        int dotColor = 0xFF14B8A6;
+
+        LinearLayout wrapper = new LinearLayout(ctx);
+        wrapper.setOrientation(LinearLayout.VERTICAL);
+
+        // Card 1: Support the author
+        LinearLayout supportCard = new LinearLayout(ctx);
+        supportCard.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable supportBg = new GradientDrawable();
+        supportBg.setColor(cardColor);
+        supportBg.setCornerRadius(22f * d);
+        supportCard.setBackground(supportBg);
+        supportCard.addView(buildSBrowserXBottomRow(
+                ctx, d,
+                ui.support_title,
+                ui.support_subtitle,
+                titleColor, subtitleColor, dotColor,
+                false,
+                () -> {
+                    Activity a = findHostActivity(ctx);
+                    if (a != null) {
+                        GboardSupportCoffeeDialog.show(a, dark);
+                    }
+                }));
+        wrapper.addView(supportCard, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        View gap = new View(ctx);
+        wrapper.addView(gap, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.round(14f * d)));
+
+        // Card 2: Grouped About / What's new / Version history
+        LinearLayout infoGroup = new LinearLayout(ctx);
+        infoGroup.setOrientation(LinearLayout.VERTICAL);
+        GradientDrawable groupBg = new GradientDrawable();
+        groupBg.setColor(cardColor);
+        groupBg.setCornerRadius(22f * d);
+        infoGroup.setBackground(groupBg);
+
+        infoGroup.addView(buildSBrowserXBottomRow(
+                ctx, d,
+                ui.about_row_title,
+                ui.about_row_subtitle,
+                titleColor, subtitleColor, dotColor,
+                GboardNewSettingsHighlight.isItemHighlighted(
+                        ctx, GboardNewSettingsHighlight.ITEM_ABOUT_V426),
+                () -> {
+                    Activity a = findHostActivity(ctx);
+                    if (a != null) {
+                        GboardAboutDialog.show(a, dark);
+                    }
+                }));
+
+        infoGroup.addView(makeBottomDivider(ctx, d, dividerColor));
+
+        infoGroup.addView(buildSBrowserXBottomRow(
+                ctx, d,
+                String.format(ui.whats_new_row_title_fmt, GboardWhatsNewSheet.CURRENT_PATCHES_VERSION),
+                ui.whats_new_row_subtitle,
+                titleColor, subtitleColor, dotColor,
+                GboardNewSettingsHighlight.isItemHighlighted(
+                        ctx, GboardNewSettingsHighlight.ITEM_WHATS_NEW_V426),
+                () -> {
+                    Activity a = findHostActivity(ctx);
+                    if (a != null) {
+                        GboardWhatsNewSheet.show(a, dark);
+                    }
+                }));
+
+        infoGroup.addView(makeBottomDivider(ctx, d, dividerColor));
+
+        infoGroup.addView(buildSBrowserXBottomRow(
+                ctx, d,
+                ui.history_row_title,
+                ui.history_row_subtitle,
+                titleColor, subtitleColor, dotColor,
+                GboardNewSettingsHighlight.isItemHighlighted(
+                        ctx, GboardNewSettingsHighlight.ITEM_HISTORY_V426),
+                () -> {
+                    Activity a = findHostActivity(ctx);
+                    if (a != null) {
+                        GboardVersionHistoryDialog.show(a, dark);
+                    }
+                }));
+
+        wrapper.addView(infoGroup, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        return wrapper;
+    }
+
+    private static View buildSBrowserXBottomRow(
+            Context ctx,
+            float d,
+            String title,
+            String subtitle,
+            int titleColor,
+            int subtitleColor,
+            int dotColor,
+            boolean showDot,
+            Runnable onClick) {
+        LinearLayout row = new LinearLayout(ctx);
+        row.setOrientation(LinearLayout.VERTICAL);
+        int padH = Math.round(20f * d);
+        int padV = Math.round(16f * d);
+        row.setPadding(padH, padV, padH, padV);
+        row.setClickable(true);
+        row.setFocusable(true);
+        row.setOnClickListener(v -> {
+            if (onClick != null) {
+                onClick.run();
+            }
+        });
+
+        LinearLayout titleLine = new LinearLayout(ctx);
+        titleLine.setOrientation(LinearLayout.HORIZONTAL);
+        titleLine.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView titleTv = new TextView(ctx);
+        titleTv.setText(title);
+        titleTv.setTextColor(titleColor);
+        titleTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17f);
+        titleLine.addView(titleTv, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        if (showDot) {
+            View dot = new View(ctx);
+            int dotSize = Math.round(7f * d);
+            GradientDrawable dotBg = new GradientDrawable();
+            dotBg.setShape(GradientDrawable.OVAL);
+            dotBg.setColor(dotColor);
+            dot.setBackground(dotBg);
+            LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotSize, dotSize);
+            dotLp.leftMargin = Math.round(8f * d);
+            titleLine.addView(dot, dotLp);
+        }
+
+        row.addView(titleLine);
+
+        TextView subTv = new TextView(ctx);
+        subTv.setText(subtitle);
+        subTv.setTextColor(subtitleColor);
+        subTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+        LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        subLp.topMargin = Math.round(3f * d);
+        row.addView(subTv, subLp);
+
+        return row;
+    }
+
+    private static View makeBottomDivider(Context ctx, float d, int color) {
+        View div = new View(ctx);
+        div.setBackgroundColor(color);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, Math.round(0.6f * d)));
+        lp.leftMargin = Math.round(20f * d);
+        lp.rightMargin = Math.round(20f * d);
+        div.setLayoutParams(lp);
+        return div;
+    }
+
+    private static Activity findHostActivity(Context context) {
+        Context c = context;
+        while (c instanceof android.content.ContextWrapper) {
+            if (c instanceof Activity) {
+                return (Activity) c;
+            }
+            c = ((android.content.ContextWrapper) c).getBaseContext();
+        }
+        return null;
     }
 
     private static View buildCommunityBadgesCard(GboardPatchesSettingsContract.FeatureHost host) {

@@ -1,0 +1,350 @@
+{
+  "current_version": "4.26.0-dev",
+  "gboard_base_version": "18.8.3.1022711984",
+  "ui": {
+    "en": {
+      "support_title": "Support the author",
+      "support_subtitle": "Buy me a cup of coffee ☕❤️",
+      "support_dialog_subtitle": "Buy me a cup of coffee",
+      "boosty_title": "Boosty (Visa / Mastercard)",
+      "boosty_subtitle": "Visa / Mastercard / SBP • One-time donation",
+      "tap_to_copy": "Tap to copy",
+      "copied_fmt": "%s address copied",
+      "close": "Close",
+      "about_row_title": "About GboardSamsung",
+      "about_row_subtitle": "Version • Updates • GitHub • Telegram • Morphe",
+      "whats_new_row_title_fmt": "What's new in v%s",
+      "whats_new_row_subtitle": "New features • Improvements • Fixes",
+      "history_row_title": "Version history",
+      "history_row_subtitle": "Changelog of past updates",
+      "about_version_fmt": "Version v%s",
+      "about_checking": "Checking for updates...",
+      "about_up_to_date": "You have the latest version",
+      "about_update_available_fmt": "Update available: v%s",
+      "about_check_failed": "Could not check updates",
+      "about_base_label": "Gboard Base",
+      "about_package_label": "Package",
+      "about_btn_check": "Check for updates",
+      "about_btn_morphe": "Morphe patches source",
+      "whats_new_dialog_title": "What's new in GboardSamsung",
+      "section_highlights": "Highlights",
+      "section_features": "New features",
+      "section_fixes": "Fixes & improvements",
+      "section_issues": "Closed issues",
+      "section_author": "From the author",
+      "history_card_title": "Previous versions",
+      "ok": "OK"
+    },
+    "ru": {
+      "support_title": "Поддержать автора",
+      "support_subtitle": "Угостить чашечкой кофе ☕❤️",
+      "support_dialog_subtitle": "Угостить чашечкой кофе",
+      "boosty_title": "Boosty (Visa / Mastercard)",
+      "boosty_subtitle": "Visa / Mastercard / СБП • Разовый донат",
+      "tap_to_copy": "Нажмите, чтобы скопировать",
+      "copied_fmt": "Адрес %s скопирован",
+      "close": "Закрыть",
+      "about_row_title": "О GboardSamsung",
+      "about_row_subtitle": "Версия • Обновления • GitHub • Telegram • Morphe",
+      "whats_new_row_title_fmt": "Что нового в v%s",
+      "whats_new_row_subtitle": "Новые функции • Улучшения • Исправления",
+      "history_row_title": "История версий",
+      "history_row_subtitle": "Журнал прошлых обновлений",
+      "about_version_fmt": "Версия v%s",
+      "about_checking": "Проверяю обновления...",
+      "about_up_to_date": "Установлена последняя версия",
+      "about_update_available_fmt": "Доступно обновление: v%s",
+      "about_check_failed": "Не удалось проверить обновления",
+      "about_base_label": "База Gboard",
+      "about_package_label": "Пакет",
+      "about_btn_check": "Проверить обновления",
+      "about_btn_morphe": "Источник патчей для Morphe",
+      "whats_new_dialog_title": "Что нового в GboardSamsung",
+      "section_highlights": "Главное",
+      "section_features": "Новые функции",
+      "section_fixes": "Исправления и улучшения",
+      "section_issues": "Закрытые issues",
+      "section_author": "От меня",
+      "history_card_title": "История предыдущих версий",
+      "ok": "OK"
+    },
+    "uk": {
+      "support_title": "Підтримати автора",
+      "support_subtitle": "Пригостити чашечкою кави ☕❤️",
+      "support_dialog_subtitle": "Пригостити чашечкою кави",
+      "boosty_title": "Boosty (Visa / Mastercard)",
+      "boosty_subtitle": "Visa / Mastercard / SBP • Разовий донат",
+      "tap_to_copy": "Натисніть, щоб скопіювати",
+      "copied_fmt": "Адресу %s скопійовано",
+      "close": "Закрити",
+      "about_row_title": "Про GboardSamsung",
+      "about_row_subtitle": "Версія • Оновлення • GitHub • Telegram • Morphe",
+      "whats_new_row_title_fmt": "Що нового в v%s",
+      "whats_new_row_subtitle": "Нові функції • Покращення • Виправлення",
+      "history_row_title": "Історія версій",
+      "history_row_subtitle": "Журнал минулих оновлень",
+      "about_version_fmt": "Версія v%s",
+      "about_checking": "Перевіряю оновлення...",
+      "about_up_to_date": "Встановлено останню версію",
+      "about_update_available_fmt": "Доступне оновлення: v%s",
+      "about_check_failed": "Не вдалося перевірити оновлення",
+      "about_base_label": "База Gboard",
+      "about_package_label": "Пакет",
+      "about_btn_check": "Перевірити оновлення",
+      "about_btn_morphe": "Джерело патчів для Morphe",
+      "whats_new_dialog_title": "Що нового в GboardSamsung",
+      "section_highlights": "Головне",
+      "section_features": "Нові функції",
+      "section_fixes": "Виправлення та покращення",
+      "section_issues": "Закриті issues",
+      "section_author": "Від мене",
+      "history_card_title": "Історія попередніх версій",
+      "ok": "OK"
+    }
+  },
+  "author_note": {
+    "en": "This project is developed and maintained completely free of charge, independently and in my spare time. I really appreciate your patience and understanding if fixes or new ideas take a little longer.\n\nIf you find a bug or want to suggest a feature, GitHub Issues is the best place to report it: social media and chats get too noisy and messages can easily be missed. Thank you for using GboardSamsung and helping make it better! 😊",
+    "ru": "Проект разрабатывается и поддерживается полностью бесплатно, своими силами и в свободное время. Буду очень благодарен за понимание и терпение, если на исправления или новые идеи уходит чуть больше времени.\n\nЕсли вы нашли ошибку или хотите предложить новую функцию, лучше всего писать в Issues на GitHub: в соцсетях и чатах приходит слишком много уведомлений, поэтому там легко что-то упустить. Спасибо, что пользуетесь GboardSamsung и помогаете делать его лучше! 😊",
+    "uk": "Проєкт розробляється та підтримується повністю безкоштовно, власними силами та у вільний час. Буду дуже вдячний за розуміння і терпіння, якщо на виправлення або нові ідеї потрібно трохи більше часу.\n\nЯкщо ви знайшли помилку або хочете запропонувати нову функцію, найкраще писати в Issues на GitHub: у соцмережах і чатах надходить забагато сповіщень, тому там легко щось пропустити. Дякую, що користуєтесь GboardSamsung і допомагаєте робити його кращим! 😊"
+  },
+  "current": {
+    "highlights": {
+      "en": "Redesigned What's New dialog, standalone Version History window, About GboardSamsung screen with live update checks, and a sleek Support dialog, all styled identically to SBrowserX.",
+      "ru": "Полностью переработал окно «Что нового», вынес историю прошлых версий в отдельное окно, добавил экран «О GboardSamsung» с проверкой обновлений и компактное окно поддержки, всё в едином стиле с SBrowserX.",
+      "uk": "Повністю переробив вікно «Що нового», виніс історію попередніх версій в окреме вікно, додав екран «Про GboardSamsung» з перевіркою оновлень і компактне вікно підтримки, усе в єдиному стилі з SBrowserX."
+    },
+    "features": {
+      "en": [
+        "New bottom section in patches settings: Support the author card plus a grouped card with About GboardSamsung, What's new in vX.Y.Z, and Version history (with teal highlight dots).",
+        "Redesigned What's New popup with a blue version badge, color-tinted bordered cards, sticky OK button, no blocking checkbox, and no history accordion inside.",
+        "Dedicated Version History dialog with an amber card and expandable rows for past releases."
+      ],
+      "ru": [
+        "Новый нижний блок в настройках патчей: отдельная карточка «Поддержать автора» и группа из трёх строк («О GboardSamsung», «Что нового в vX.Y.Z», «История версий») с бирюзовыми точками новинок.",
+        "Обновлённое окно «Что нового»: синий бейдж версии справа, цветные карточки с рамками, липкая синяя кнопка OK без лишней галочки и без встроенного аккордеона истории.",
+        "Отдельное окно «История версий» с янтарной карточкой и раскрываемыми строками прошлых обновлений."
+      ],
+      "uk": [
+        "Новий нижній блок у налаштуваннях патчів: окрема картка «Підтримати автора» і група з трьох рядків («Про GboardSamsung», «Що нового в vX.Y.Z», «Історія версій») з бірюзовими крапками новинок.",
+        "Оновлене вікно «Що нового»: синій бейдж версії справа, кольорові картки з рамками, фіксована синя кнопка OK без зайвої галочки та без вбудованого акордеона історії.",
+        "Окреме вікно «Історія версій» з бурштиновою карткою та розкривними рядками минулих оновлень."
+      ]
+    },
+    "fixes": {
+      "en": [
+        "About screen checks GitHub Releases for updates in the background and links straight to GitHub, Telegram, and the Morphe patches source.",
+        "Support dialog shows Boosty and crypto wallet cards with one-tap copy right over settings."
+      ],
+      "ru": [
+        "Экран «О GboardSamsung» проверяет обновления на GitHub Releases в фоне и ведёт прямо на GitHub, Telegram и источник патчей для Morphe.",
+        "Окно поддержки открывает карточки Boosty и криптокошельков с копированием в одно нажатие прямо поверх настроек."
+      ],
+      "uk": [
+        "Екран «Про GboardSamsung» перевіряє оновлення на GitHub Releases у фоні та веде прямо на GitHub, Telegram і джерело патчів для Morphe.",
+        "Вікно підтримки відкриває картки Boosty і криптогаманців із копіюванням в один дотик прямо поверх налаштувань."
+      ]
+    },
+    "issues": {
+      "en": [],
+      "ru": [],
+      "uk": []
+    }
+  },
+  "history": [
+    {
+      "version": "4.25.1",
+      "title": {
+        "en": "Hide Top Row Number Hints hotfix (#72)",
+        "ru": "Хотфикс Hide Top Row Number Hints (#72)",
+        "uk": "Хотфікс Hide Top Row Number Hints (#72)"
+      },
+      "items": {
+        "en": [
+          "Renamed the toggle to Hide Top Row Number Hints and inverted default state to OFF (#72)."
+        ],
+        "ru": [
+          "Переименовал настройку в Hide Top Row Number Hints и выключил её по умолчанию (#72)."
+        ],
+        "uk": [
+          "Перейменував налаштування на Hide Top Row Number Hints і вимкнув його за замовчуванням (#72)."
+        ]
+      }
+    },
+    {
+      "version": "4.25.0",
+      "title": {
+        "en": "Liquid Glass, Translate Glow & settings redesign",
+        "ru": "Жидкое стекло, подсветка перевода и редизайн настроек",
+        "uk": "Рідке скло, підсвічування перекладу та редизайн налаштувань"
+      },
+      "items": {
+        "en": [
+          "Added Liquid Glass with AGSL shader physics on Android 13+, standalone Translate Glow, and Shift Case Cycling.",
+          "Redesigned patches settings with airy cards (8dp gap, 18dp inner radius), standalone AMOLED Black, and stock vibration slider.",
+          "Added Hide Long-Press Accents (#70), Cursor Magnifier improvements, and fixed emoji bar (#61), Circle to Search Enter (#64), and clipboard opacity (#71)."
+        ],
+        "ru": [
+          "Добавил «Жидкое стекло» (AGSL на Android 13+), отдельную «Подсветку перевода» и смену регистра по Shift.",
+          "Обновил дизайн настроек патчей с воздушными карточками (отступ 8dp, скругление 18dp), вынес AMOLED Black и добавил ползунок вибрации.",
+          "Добавил скрытие акцентов (#70), доработал лупу курсора и починил эмодзи-панель (#61), поиск в Circle to Search (#64) и прозрачность буфера (#71)."
+        ],
+        "uk": [
+          "Додав «Рідке скло» (AGSL на Android 13+), окреме «Підсвічування перекладу» та зміну регістру по Shift.",
+          "Оновив дизайн налаштувань патчів, виніс AMOLED Black і додав повзунок вібрації.",
+          "Додав приховування акцентів (#70), доопрацював лупу курсора та виправив #61, #64 і #71."
+        ]
+      }
+    },
+    {
+      "version": "4.24.0",
+      "title": {
+        "en": "Second toolbar, spacebar logo, OCR & AI Writing Tools",
+        "ru": "Вторая панель, логотип пробела, OCR и ИИ-инструменты",
+        "uk": "Друга панель, логотип пробілу, OCR та ШІ-інструменти"
+      },
+      "items": {
+        "en": [
+          "Added Disable GIFs & Stickers (#67), Second Toolbar row, Spacebar Google logo, OCR Scan Text, and Rambler Auto Stop.",
+          "Updated AI Writing Tools server config and improved Frosted Glass, Edge-to-Edge, and Inline Suggestions."
+        ],
+        "ru": [
+          "Добавил отключение GIF и стикеров (#67), вторую строку панели, логотип на пробеле, OCR и автостоп Rambler.",
+          "Обновил серверную конфигурацию AI Writing Tools и улучшил Frosted Glass, Edge-to-Edge и встроенные подсказки."
+        ],
+        "uk": [
+          "Додав вимкнення GIF і стікерів (#67), другий рядок панелі, логотип на пробілі, OCR і автостоп Rambler.",
+          "Оновив серверну конфігурацію AI Writing Tools і покращив Frosted Glass та Edge-to-Edge."
+        ]
+      }
+    },
+    {
+      "version": "4.23.0",
+      "title": {
+        "en": "Migration to Gboard 18.8.3 base",
+        "ru": "Переход на базу Gboard 18.8.3",
+        "uk": "Перехід на базу Gboard 18.8.3"
+      },
+      "items": {
+        "en": [
+          "Ported patches to Gboard 18.8.3.1022711984-release-arm64-v8a with updated clipboard root lookup and SoftKeyView hooks.",
+          "Updated support cards, credits, and Morphe Helper APKMirror guidance."
+        ],
+        "ru": [
+          "Перенёс патчи на базу Gboard 18.8.3.1022711984-release-arm64-v8a, обновил поиск контейнера буфера обмена и хуки SoftKeyView.",
+          "Обновил карточки поддержки, раздел «О патчах» и подсказку про APKMirror в Morphe Helper."
+        ],
+        "uk": [
+          "Переніс патчі на базу Gboard 18.8.3.1022711984-release-arm64-v8a та оновив хуки SoftKeyView.",
+          "Оновив картки підтримки й підказку про APKMirror у Morphe Helper."
+        ]
+      }
+    },
+    {
+      "version": "4.22.0",
+      "title": {
+        "en": "Autofill toolbar button & backup diff cleanup",
+        "ru": "Кнопка автозаполнения и очистка различий бэкапа",
+        "uk": "Кнопка автозаповнення та очищення відмінностей бекапу"
+      },
+      "items": {
+        "en": [
+          "Added Autofill Toolbar Button (#53) and extended 2D cursor veil under navigation bar.",
+          "Fixed Keys Cafe outer keycap outlines (#56) and localized backup restore preview."
+        ],
+        "ru": [
+          "Добавил кнопку автозаполнения на панель (#53) и продлил вуаль 2D-курсора под навигацию.",
+          "Починил контур крайних клавиш Keys Cafe (#56) и локализовал экран различий бэкапа."
+        ],
+        "uk": [
+          "Додав кнопку автозаповнення на панель (#53) і подовжив вуаль 2D-курсора під навігацію.",
+          "Виправив контур крайніх клавіш Keys Cafe (#56) та локалізував екран відмінностей бекапу."
+        ]
+      }
+    },
+    {
+      "version": "4.21.0",
+      "title": {
+        "en": "Typing Statistics & 14-module localized backup",
+        "ru": "Статистика набора и 14-модульный бэкап",
+        "uk": "Статистика набору та 14-модульний бекап"
+      },
+      "items": {
+        "en": [
+          "Added local Typing Statistics & Typo Analyze with mini typo heatmap.",
+          "Expanded backup to 14 localized modules and closed #49, #51, #52, #54, #56, #58, #60."
+        ],
+        "ru": [
+          "Добавил локальную статистику набора и анализ опечаток с мини-клавиатурой.",
+          "Расширил бэкап до 14 локализованных модулей и закрыл #49, #51, #52, #54, #56, #58, #60."
+        ],
+        "uk": [
+          "Додав локальну статистику набору та аналіз помилок.",
+          "Розширив бекап до 14 локалізованих модулів і закрив #49, #51, #52, #54, #56, #58, #60."
+        ]
+      }
+    },
+    {
+      "version": "4.20.0",
+      "title": {
+        "en": "Keys Cafe visual effects & custom key sounds",
+        "ru": "Эффекты клавиш Keys Cafe и кастомные звуки",
+        "uk": "Ефекти клавіш Keys Cafe та власні звуки"
+      },
+      "items": {
+        "en": [
+          "Added 2-layer Keys Cafe key effects engine with live studio and dual HSV palettes.",
+          "Added SoundPool custom key sound packs (.zip) and 6 GPU suggestion animations."
+        ],
+        "ru": [
+          "Добавил 2-слойный движок эффектов Keys Cafe с живой студией и двумя HSV-палитрами.",
+          "Добавил кастомные звуки клавиш (.zip) на SoundPool и 6 GPU-анимаций подсказок."
+        ],
+        "uk": [
+          "Додав 2-шаровий рушій ефектів Keys Cafe з живою студією.",
+          "Додав власні звуки клавіш (.zip) на SoundPool і 6 GPU-анімацій підказок."
+        ]
+      }
+    },
+    {
+      "version": "4.19.0",
+      "title": {
+        "en": "Text Shortcuts, WhatsApp Enter & backup redesign",
+        "ru": "Текстовые ярлыки, Enter в WhatsApp и новый бэкап",
+        "uk": "Текстові ярлики, Enter у WhatsApp і новий бекап"
+      },
+      "items": {
+        "en": [
+          "Added Samsung-style Text Shortcuts, WhatsApp Enter key, and Smooth Suggestions animation.",
+          "Fixed 3-column clipboard popup menu clipping (#44)."
+        ],
+        "ru": [
+          "Добавил текстовые ярлыки в стиле Samsung, Enter в WhatsApp и плавную анимацию подсказок.",
+          "Исправил обрезку меню в 3-колоночном буфере обмена (#44)."
+        ],
+        "uk": [
+          "Додав текстові ярлики в стилі Samsung, Enter у WhatsApp і плавну анімацію підказок.",
+          "Виправив обрізання меню в 3-колонковому буфері обміну (#44)."
+        ]
+      }
+    },
+    {
+      "version": "4.18.0",
+      "title": {
+        "en": "20 languages, clipboard Backspace FAB & What's New",
+        "ru": "20 языков, плавающий Backspace и «Что нового»",
+        "uk": "20 мов, плаваючий Backspace та «Що нового»"
+      },
+      "items": {
+        "en": [
+          "Added 20-language lazy settings localization, floating clipboard Backspace button, and One UI What's New sheet."
+        ],
+        "ru": [
+          "Добавил ленивую локализацию настроек на 20 языков, плавающий Backspace в буфере и окно «Что нового»."
+        ],
+        "uk": [
+          "Додав локалізацію налаштувань на 20 мов, плаваючий Backspace у буфері та вікно «Що нового»."
+        ]
+      }
+    }
+  ]
+}
