@@ -247,13 +247,6 @@ public final class VoiceSettingsActivity extends Activity {
                 VoiceSettings.isCopyToClipboard(this),
                 c -> VoiceSettings.setCopyToClipboard(this, c));
         addDivider(voiceCard);
-        addSwitchRow(
-                voiceCard,
-                "Кнопка истории на панели клавиатуры",
-                "Быстрый доступ к истории диктовок прямо поверх чата",
-                VoiceSettings.isShowHistoryButton(this),
-                c -> VoiceSettings.setShowHistoryButton(this, c));
-        addDivider(voiceCard);
         historySummaryView = addMenuRow(voiceCard, "История диктовок", "", this::showHistoryDialog);
         root.addView(voiceCard);
 
