@@ -1,6 +1,8 @@
 package dev.electroundead.gboardvoice;
 
 import android.Manifest;
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -367,6 +369,17 @@ public final class VoiceRuntime {
             ic.commitText(out, 1);
             sLastCommittedText = trimmed;
             sLastCommitAt = now;
+            VoiceSettings.addHistoryEntry(ims, trimmed);
+            if (VoiceSettings.isCopyToClipboard(ims)) {
+                try {
+                    ClipboardManager cm = (ClipboardManager) ims.getSystemService(Context.CLIPBOARD_SERVICE);
+                    if (cm != null) {
+                        cm.setPrimaryClip(ClipData.newPlainText("GigaAM", trimmed));
+                    }
+                } catch (Throwable t) {
+                    Log.w(TAG, "Clipboard copy failed", t);
+                }
+            }
         });
     }
 

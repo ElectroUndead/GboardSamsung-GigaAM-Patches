@@ -2,6 +2,10 @@ package dev.electroundead.gboardvoice;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.ArrayList;
+import java.util.List;
 
 public final class VoiceSettings {
     public static final String PREFS_NAME = "gboard_voice_prefs";
@@ -26,6 +30,19 @@ public final class VoiceSettings {
     public static final String KEY_SPACEBAR_VOICE = "spacebar_voice_enabled";
     public static final String KEY_SPACEBAR_HOLD = "spacebar_voice_hold_mode";
     public static final String KEY_HIDE_HEADER_MIC = "hide_header_mic";
+    public static final String KEY_COPY_TO_CLIPBOARD = "copy_dictation_to_clipboard";
+    public static final String KEY_DICTATION_HISTORY = "dictation_history_json";
+    private static final int MAX_HISTORY_ENTRIES = 100;
+
+    public static final class HistoryEntry {
+        public final long timestamp;
+        public final String text;
+
+        public HistoryEntry(long timestamp, String text) {
+            this.timestamp = timestamp;
+            this.text = text;
+        }
+    }
 
     private VoiceSettings() {}
 
@@ -120,6 +137,64 @@ public final class VoiceSettings {
 
     public static void setHideHeaderMic(Context ctx, boolean hide) {
         prefs(ctx).edit().putBoolean(KEY_HIDE_HEADER_MIC, hide).apply();
+    }
+
+    public static boolean isCopyToClipboard(Context ctx) {
+        return prefs(ctx).getBoolean(KEY_COPY_TO_CLIPBOARD, false);
+    }
+
+    public static void setCopyToClipboard(Context ctx, boolean enabled) {
+        prefs(ctx).edit().putBoolean(KEY_COPY_TO_CLIPBOARD, enabled).apply();
+    }
+
+    public static synchronized void addHistoryEntry(Context ctx, String text) {
+        if (ctx == null || text == null) return;
+        String trimmed = text.trim();
+        if (trimmed.isEmpty()) return;
+        try {
+            long now = System.currentTimeMillis();
+            JSONArray existing = new JSONArray(prefs(ctx).getString(KEY_DICTATION_HISTORY, "[]"));
+            if (existing.length() > 0) {
+                JSONObject first = existing.optJSONObject(0);
+                if (first != null
+                        && trimmed.equals(first.optString("text", ""))
+                        && (now - first.optLong("ts", 0L)) < 5000L) {
+                    return;
+                }
+            }
+            JSONArray next = new JSONArray();
+            JSONObject item = new JSONObject();
+            item.put("ts", now);
+            item.put("text", trimmed);
+            next.put(item);
+            int limit = Math.min(existing.length(), MAX_HISTORY_ENTRIES - 1);
+            for (int i = 0; i < limit; i++) {
+                JSONObject prev = existing.optJSONObject(i);
+                if (prev != null) next.put(prev);
+            }
+            prefs(ctx).edit().putString(KEY_DICTATION_HISTORY, next.toString()).apply();
+        } catch (Throwable ignored) {}
+    }
+
+    public static synchronized List<HistoryEntry> getHistory(Context ctx) {
+        List<HistoryEntry> out = new ArrayList<>();
+        if (ctx == null) return out;
+        try {
+            JSONArray arr = new JSONArray(prefs(ctx).getString(KEY_DICTATION_HISTORY, "[]"));
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject obj = arr.optJSONObject(i);
+                if (obj == null) continue;
+                String text = obj.optString("text", "").trim();
+                if (text.isEmpty()) continue;
+                out.add(new HistoryEntry(obj.optLong("ts", 0L), text));
+            }
+        } catch (Throwable ignored) {}
+        return out;
+    }
+
+    public static synchronized void clearHistory(Context ctx) {
+        if (ctx == null) return;
+        prefs(ctx).edit().remove(KEY_DICTATION_HISTORY).apply();
     }
 
     public static boolean isInterceptEnabled(Context ctx) {

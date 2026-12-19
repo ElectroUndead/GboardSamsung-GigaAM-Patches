@@ -2,6 +2,9 @@ package dev.electroundead.gboardvoice;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
@@ -33,6 +36,10 @@ import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public final class VoiceSettingsActivity extends Activity {
@@ -63,6 +70,7 @@ public final class VoiceSettingsActivity extends Activity {
 
     private TextView providerValueView;
     private TextView variantValueView;
+    private TextView historySummaryView;
     private TextView cloudSummaryView;
     private TextView modelStatusView;
     private TextView dictStatusView;
@@ -92,6 +100,7 @@ public final class VoiceSettingsActivity extends Activity {
         super.onResume();
         refreshProviderLabel();
         refreshVariantLabel();
+        refreshHistorySummary();
         refreshCloudSummary();
         refreshModelStatus();
         refreshDictStatus();
@@ -230,6 +239,15 @@ public final class VoiceSettingsActivity extends Activity {
                     }
                     refreshModelStatus();
                 });
+        addDivider(voiceCard);
+        addSwitchRow(
+                voiceCard,
+                "Копировать надиктованное в буфер",
+                "Автоматически копировать каждую распознанную фразу в буфер обмена",
+                VoiceSettings.isCopyToClipboard(this),
+                c -> VoiceSettings.setCopyToClipboard(this, c));
+        addDivider(voiceCard);
+        historySummaryView = addMenuRow(voiceCard, "История диктовок", "", this::showHistoryDialog);
         root.addView(voiceCard);
 
         // === SECTION 2: УПРАВЛЕНИЕ С КЛАВИАТУРЫ ===
@@ -358,6 +376,7 @@ public final class VoiceSettingsActivity extends Activity {
         setContentView(outer);
         refreshProviderLabel();
         refreshVariantLabel();
+        refreshHistorySummary();
         refreshCloudSummary();
         refreshModelStatus();
         refreshDictStatus();
@@ -447,6 +466,54 @@ public final class VoiceSettingsActivity extends Activity {
         if (variantValueView == null) return;
         boolean is10k = VoiceSettings.VARIANT_10K.equals(VoiceSettings.getModelVariant(this));
         variantValueView.setText(is10k ? "GigaAM-Dev 10K Q8_0" : "GigaAM-Dev Q8_0 (рекомендуемая)");
+    }
+
+    private void refreshHistorySummary() {
+        if (historySummaryView == null) return;
+        int count = VoiceSettings.getHistory(this).size();
+        historySummaryView.setText(count == 0
+                ? "Пока пусто — нажмите, чтобы посмотреть"
+                : ("Сохранено фраз: " + count + " (нажмите, чтобы скопировать)"));
+    }
+
+    private void showHistoryDialog() {
+        List<VoiceSettings.HistoryEntry> items = VoiceSettings.getHistory(this);
+        if (items.isEmpty()) {
+            new AlertDialog.Builder(this)
+                    .setTitle("История диктовок")
+                    .setMessage("Здесь будут сохраняться последние надиктованные фразы (до 100 шт.), чтобы любую можно было скопировать повторно.")
+                    .setPositiveButton("ОК", null)
+                    .show();
+            return;
+        }
+        SimpleDateFormat fmt = new SimpleDateFormat("dd.MM HH:mm", Locale.getDefault());
+        CharSequence[] labels = new CharSequence[items.size()];
+        for (int i = 0; i < items.size(); i++) {
+            VoiceSettings.HistoryEntry entry = items.get(i);
+            String prefix = entry.timestamp > 0 ? ("[" + fmt.format(new Date(entry.timestamp)) + "] ") : "";
+            labels[i] = prefix + entry.text;
+        }
+        new AlertDialog.Builder(this)
+                .setTitle("История диктовок (" + items.size() + ")")
+                .setItems(labels, (d, which) -> {
+                    VoiceSettings.HistoryEntry chosen = items.get(which);
+                    try {
+                        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        if (cm != null) {
+                            cm.setPrimaryClip(ClipData.newPlainText("GigaAM", chosen.text));
+                            Toast.makeText(this, "Скопировано в буфер", Toast.LENGTH_SHORT).show();
+                        }
+                    } catch (Throwable t) {
+                        Toast.makeText(this, "Ошибка копирования: " + t.getMessage(), Toast.LENGTH_SHORT).show();
+                    }
+                })
+                .setNeutralButton("Очистить", (d, w) -> {
+                    VoiceSettings.clearHistory(this);
+                    refreshHistorySummary();
+                    Toast.makeText(this, "История очищена", Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton("Закрыть", null)
+                .show();
     }
 
     private void refreshCloudSummary() {
