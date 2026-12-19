@@ -146,12 +146,12 @@ final class GboardWhatsNewSheet {
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
             dialog.setCanceledOnTouchOutside(true);
 
-            int outerSurface = nightMode ? 0xFF171A21 : 0xFFF8F9FC;
-            int outerStroke = nightMode ? 0x26FFFFFF : 0x1A000000;
-            int textPrimary = nightMode ? 0xFFF1F3F4 : 0xFF191C20;
-            int textBody = nightMode ? 0xFFE2E6EC : 0xFF2C2F36;
-            int badgeBgColor = 0xFF2B6EF2;
-            int okBtnColor = nightMode ? 0xFF4B8BF5 : 0xFF0381FE;
+            int outerSurface = nightMode ? 0xFF161B24 : 0xFFFFFFFF;
+            int outerStroke = nightMode ? 0x22FFFFFF : 0x18243348;
+            int textPrimary = nightMode ? 0xFFEDF1F7 : 0xFF141820;
+            int textBody = nightMode ? 0xFFD3DCE8 : 0xFF2B3442;
+            int badgeBgColor = nightMode ? 0xFF2F6FE4 : 0xFF0A66FF;
+            int okBtnColor = nightMode ? 0xFF4B8BF5 : 0xFF0A66FF;
 
             FrameLayout root = new FrameLayout(activity);
             int padH = dp(activity, 16);

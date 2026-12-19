@@ -42,15 +42,15 @@ final class GboardVersionHistoryDialog {
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
             dialog.setCanceledOnTouchOutside(true);
 
-            int outerSurface = nightMode ? 0xFF171A21 : 0xFFF8F9FC;
-            int outerStroke = nightMode ? 0x26FFFFFF : 0x1A000000;
-            int textPrimary = nightMode ? 0xFFF1F3F4 : 0xFF191C20;
-            int textBody = nightMode ? 0xFFDADCE0 : 0xFF2C2F36;
+            int outerSurface = nightMode ? 0xFF161B24 : 0xFFFFFFFF;
+            int outerStroke = nightMode ? 0x22FFFFFF : 0x18243348;
+            int textPrimary = nightMode ? 0xFFEDF1F7 : 0xFF141820;
+            int textBody = nightMode ? 0xFFD3DCE8 : 0xFF2B3442;
             int amberAccent = nightMode ? 0xFFFBBF24 : 0xFFD97706;
             int amberFill = nightMode ? 0x243B2E0D : 0x14F59E0B;
             int amberStroke = nightMode ? 0xAAF59E0B : 0x88D97706;
             int dividerColor = nightMode ? 0x33F59E0B : 0x29D97706;
-            int okColor = nightMode ? 0xFF4B8BF5 : 0xFF0381FE;
+            int okColor = nightMode ? 0xFF4B8BF5 : 0xFF0A66FF;
 
             FrameLayout root = new FrameLayout(activity);
             int padH = dp(activity, 16);

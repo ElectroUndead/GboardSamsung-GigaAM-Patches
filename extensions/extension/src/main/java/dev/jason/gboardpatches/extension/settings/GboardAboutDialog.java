@@ -51,19 +51,19 @@ final class GboardAboutDialog {
             Dialog dialog = new Dialog(activity, android.R.style.Theme_NoTitleBar_Fullscreen);
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
 
-            int bg = nightMode ? 0xFF000000 : 0xFFF5F6FA;
-            int cardBgColor = nightMode ? 0xFF121418 : 0xFFFFFFFF;
-            int cardStroke = nightMode ? 0x26FFFFFF : 0x1A000000;
-            int dividerColor = nightMode ? 0x1EFFFFFF : 0x14000000;
-            int textPrimary = nightMode ? 0xFFFFFFFF : 0xFF14171A;
-            int textSecondary = nightMode ? 0xFF9AA0A6 : 0xFF5F6368;
-            int greenAccent = nightMode ? 0xFF34D33E : 0xFF16A34A;
-            int btnCheckBg = nightMode ? 0xFF21242A : 0xFFE8EAED;
+            int bg = nightMode ? 0xFF0B0E14 : 0xFFF2F4F8;
+            int cardBgColor = nightMode ? 0xFF161B24 : 0xFFFFFFFF;
+            int cardStroke = nightMode ? 0x22FFFFFF : 0x18243348;
+            int dividerColor = nightMode ? 0x22FFFFFF : 0x14243348;
+            int textPrimary = nightMode ? 0xFFEDF1F7 : 0xFF141820;
+            int textSecondary = nightMode ? 0xFF8592A6 : 0xFF4B5565;
+            int accentBlue = nightMode ? 0xFF7AB2FF : 0xFF0A66FF;
+            int btnCheckBg = nightMode ? 0xFF1F3354 : 0xFFDCE8FF;
 
             LinearLayout root = new LinearLayout(activity);
             root.setOrientation(LinearLayout.VERTICAL);
             root.setBackgroundColor(bg);
-            root.setPadding(dp(activity, 20), dp(activity, 18), dp(activity, 20), dp(activity, 24));
+            root.setPadding(dp(activity, 18), dp(activity, 18), dp(activity, 18), dp(activity, 24));
 
             // Top bar with back chevron
             LinearLayout topBar = new LinearLayout(activity);
@@ -71,7 +71,7 @@ final class GboardAboutDialog {
             topBar.setGravity(Gravity.CENTER_VERTICAL);
             TextView back = new TextView(activity);
             back.setText("\u2039");
-            back.setTextColor(greenAccent);
+            back.setTextColor(accentBlue);
             back.setTextSize(TypedValue.COMPLEX_UNIT_SP, 36);
             back.setPadding(dp(activity, 4), 0, dp(activity, 16), 0);
             back.setClickable(true);
@@ -88,7 +88,7 @@ final class GboardAboutDialog {
 
             TextView brand = new TextView(activity);
             brand.setText("GboardSamsung");
-            brand.setTextColor(greenAccent);
+            brand.setTextColor(accentBlue);
             brand.setTextSize(TypedValue.COMPLEX_UNIT_SP, 32);
             brand.setTypeface(Typeface.DEFAULT_BOLD);
             brand.setGravity(Gravity.CENTER);
@@ -122,7 +122,7 @@ final class GboardAboutDialog {
             infoCard.setPadding(dp(activity, 18), dp(activity, 16), dp(activity, 18), dp(activity, 16));
             GradientDrawable icBg = new GradientDrawable();
             icBg.setColor(cardBgColor);
-            icBg.setCornerRadius(dp(activity, 20));
+            icBg.setCornerRadius(dp(activity, 18));
             icBg.setStroke(dp(activity, 1), cardStroke);
             infoCard.setBackground(icBg);
 
@@ -159,7 +159,7 @@ final class GboardAboutDialog {
                     ui.about_btn_check,
                     btnCheckBg,
                     Color.TRANSPARENT,
-                    greenAccent,
+                    accentBlue,
                     () -> checkForUpdates(activity, ui, statusTv, latestReleaseUrl)),
                     pillLp(activity, 10));
 
@@ -177,7 +177,7 @@ final class GboardAboutDialog {
                     "Telegram (@vortex_node)",
                     nightMode ? 0x220284C7 : 0x140284C7,
                     nightMode ? 0xAA38BDF8 : 0x880284C7,
-                    greenAccent,
+                    nightMode ? 0xFF7DD3FC : 0xFF0369A1,
                     () -> openUrl(activity, TELEGRAM_URL)),
                     pillLp(activity, 10));
 
@@ -331,7 +331,7 @@ final class GboardAboutDialog {
                     }
                     if (!cleanTag.isEmpty() && cmp > 0) {
                         statusTv.setText(String.format(ui.about_update_available_fmt, cleanTag));
-                        statusTv.setTextColor(0xFF34D33E);
+                        statusTv.setTextColor(0xFF7AB2FF);
                     } else {
                         statusTv.setText(ui.about_up_to_date);
                     }

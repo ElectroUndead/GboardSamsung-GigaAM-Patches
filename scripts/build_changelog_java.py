@@ -137,7 +137,7 @@ def generate_java(data: dict) -> str:
             continue
         if loc not in ui:
             continue
-        args = ", ".join(java_str(pick_str({k: ui[loc].get(k) or ui["en"][k]}, loc)) for k in ui_keys)
+        args = ", ".join(java_str(ui[loc].get(k) or ui["en"][k]) for k in ui_keys)
         lines.append(f'            case "{loc}": return new Ui({args});')
 
     en_args = ", ".join(java_str(ui["en"][k]) for k in ui_keys)
@@ -221,7 +221,9 @@ def main() -> int:
     data = json.loads(Path(args.input).read_text(encoding="utf-8"))
     out_path = Path(args.output)
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(generate_java(data), encoding="utf-8")
+    generated = generate_java(data)
+    assert 'new Ui(""' not in generated, "Bug: generated empty Ui string!"
+    out_path.write_text(generated, encoding="utf-8")
     print(f"Generated {out_path} (version={data['current_version']}, history={len(data['history'])})")
     return 0
 

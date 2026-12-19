@@ -48,12 +48,12 @@ final class GboardSupportCoffeeDialog {
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
             dialog.setCanceledOnTouchOutside(true);
 
-            int outerSurface = nightMode ? 0xFF1A1E26 : 0xFFF8F9FC;
-            int outerStroke = nightMode ? 0x26FFFFFF : 0x1A000000;
-            int textPrimary = nightMode ? 0xFFF5F7FA : 0xFF191C20;
-            int textSecondary = nightMode ? 0xFF9AA0A6 : 0xFF5F6368;
-            int closeBg = nightMode ? 0xFF2D333E : 0xFFE5E7EB;
-            int closeText = nightMode ? 0xFFFFFFFF : 0xFF191C20;
+            int outerSurface = nightMode ? 0xFF161B24 : 0xFFFFFFFF;
+            int outerStroke = nightMode ? 0x22FFFFFF : 0x18243348;
+            int textPrimary = nightMode ? 0xFFEDF1F7 : 0xFF141820;
+            int textSecondary = nightMode ? 0xFF8592A6 : 0xFF4B5565;
+            int closeBg = nightMode ? 0xFF202734 : 0xFFE7ECF4;
+            int closeText = nightMode ? 0xFFEDF1F7 : 0xFF141820;
 
             FrameLayout root = new FrameLayout(activity);
             int padH = dp(activity, 16);
