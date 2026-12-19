@@ -51,8 +51,6 @@ final class GboardWhatsNewSheet {
 
     // Preserved for unit-test compatibility (GboardV418UnitTest, GboardV420UnitTest).
     private static final List<ReleaseEntry> RELEASES = Collections.unmodifiableList(Arrays.asList(
-            new ReleaseEntry("4.26.0", 0, new int[0], false),
-            new ReleaseEntry("4.25.1", 0, new int[0], false),
             new ReleaseEntry("4.25.0", 0, new int[0], false),
             new ReleaseEntry("4.24.0", 0, new int[0], false),
             new ReleaseEntry("4.23.0", 0, new int[0], false),

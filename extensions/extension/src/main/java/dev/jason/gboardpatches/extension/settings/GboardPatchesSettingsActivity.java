@@ -4322,11 +4322,13 @@ public final class GboardPatchesSettingsActivity extends Activity
         sections.add(new GboardPatchesSettingsContract.Section(
                 GboardSettingsText.get(context, R.string.gboard_patches_section_about),
                 aboutRows));
-        sections.add(new GboardPatchesSettingsContract.Section(
-                "",
-                Collections.singletonList(
-                        new GboardPatchesSettingsContract.CustomViewRow(
-                                h -> buildSBrowserXBottomBlock(h != null ? h : host)))));
+        if (!supportRows.isEmpty()) {
+            sections.add(new GboardPatchesSettingsContract.Section(
+                    "",
+                    Collections.singletonList(
+                            new GboardPatchesSettingsContract.CustomViewRow(
+                                    h -> buildSBrowserXBottomBlock(h != null ? h : host)))));
+        }
         return sections;
     }
 
