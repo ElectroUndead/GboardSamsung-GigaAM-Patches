@@ -7,6 +7,9 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
+import android.graphics.Path;
+import android.graphics.Paint;
+import android.graphics.Canvas;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
@@ -288,19 +291,19 @@ final class GboardWhatsNewSheet {
                         View entryImg = buildInlineImageCard(
                                 activity, nightMode, ASSET_TOP_EMOJI_ENTRY, ui.tap_to_expand, 80);
                         if (entryImg != null) {
-                            greenCard.addView(entryImg, cardMarginLp(activity, 8));
+                            greenCard.addView(entryImg, centeredMediaLp(activity, 8));
                         }
                         View pickerImg = buildInlineImageCard(
                                 activity, nightMode, ASSET_TOP_EMOJI_PICKER, ui.tap_to_expand, 220);
                         if (pickerImg != null) {
-                            greenCard.addView(pickerImg, cardMarginLp(activity, 12));
+                            greenCard.addView(pickerImg, centeredMediaLp(activity, 12));
                         }
                     } else if (i == 2) {
                         // Cursor magnifier near-cursor settings
                         View magImg = buildInlineImageCard(
                                 activity, nightMode, ASSET_CURSOR_MAGNIFIER, ui.tap_to_expand, 200);
                         if (magImg != null) {
-                            greenCard.addView(magImg, cardMarginLp(activity, 12));
+                            greenCard.addView(magImg, centeredMediaLp(activity, 12));
                         }
                     }
                 }
@@ -325,19 +328,19 @@ final class GboardWhatsNewSheet {
                         View img71 = buildInlineImageCard(
                                 activity, nightMode, ASSET_ISSUE_71, ui.tap_to_expand, 200);
                         if (img71 != null) {
-                            blueCard.addView(img71, cardMarginLp(activity, 12));
+                            blueCard.addView(img71, centeredMediaLp(activity, 12));
                         }
                     } else if (i == 1) {
                         View img76 = buildInlineImageCard(
                                 activity, nightMode, ASSET_ISSUE_76, ui.tap_to_expand, 190);
                         if (img76 != null) {
-                            blueCard.addView(img76, cardMarginLp(activity, 12));
+                            blueCard.addView(img76, centeredMediaLp(activity, 12));
                         }
                     } else if (i == 3) {
                         View img81 = buildInlineImageCard(
                                 activity, nightMode, ASSET_ISSUE_81, ui.tap_to_expand, 190);
                         if (img81 != null) {
-                            blueCard.addView(img81, cardMarginLp(activity, 12));
+                            blueCard.addView(img81, centeredMediaLp(activity, 12));
                         }
                     }
                 }
@@ -501,10 +504,19 @@ final class GboardWhatsNewSheet {
         if (bitmap == null) {
             return null;
         }
+        int bw = bitmap.getWidth();
+        int bh = bitmap.getHeight();
+        DisplayMetrics dm = activity.getResources().getDisplayMetrics();
+        int maxW = Math.max(dp(activity, 160), Math.min(dm.widthPixels, dp(activity, 480)) - dp(activity, 92));
+        int maxH = dp(activity, maxHeightDp);
+        float scale = (bw > 0 && bh > 0) ? Math.min((float) maxW / bw, (float) maxH / bh) : 1f;
+        int targetW = (bw > 0) ? Math.max(dp(activity, 64), Math.round(bw * scale)) : maxW;
+        int targetH = (bh > 0) ? Math.max(dp(activity, 40), Math.round(bh * scale)) : maxH;
+
         FrameLayout frame = new FrameLayout(activity);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(nightMode ? 0xFF0E131B : 0xFFF1F5F9);
-        bg.setCornerRadius(dp(activity, 14));
+        bg.setCornerRadius(dp(activity, 16));
         bg.setStroke(dp(activity, 1), nightMode ? 0x33FFFFFF : 0x22000000);
         frame.setBackground(bg);
         frame.setClipToOutline(true);
@@ -513,17 +525,23 @@ final class GboardWhatsNewSheet {
 
         ImageView iv = new ImageView(activity);
         iv.setImageBitmap(bitmap);
-        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        iv.setAdjustViewBounds(true);
-        iv.setMaxHeight(dp(activity, maxHeightDp));
+        iv.setScaleType(ImageView.ScaleType.FIT_XY);
         iv.setContentDescription(expandLabel);
         FrameLayout.LayoutParams ivLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+                targetW, targetH, Gravity.CENTER);
         frame.addView(iv, ivLp);
 
         frame.addView(makeExpandBadge(activity), makeExpandBadgeLp(activity));
         frame.setOnClickListener(v -> showFullscreenImage(activity, assetPath));
         return frame;
+    }
+
+    private static LinearLayout.LayoutParams centeredMediaLp(Context context, int bottomDp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.gravity = Gravity.CENTER_HORIZONTAL;
+        lp.bottomMargin = dp(context, bottomDp);
+        return lp;
     }
 
     private static View buildInlineVideoCard(
@@ -597,29 +615,66 @@ final class GboardWhatsNewSheet {
     }
 
     private static View makeExpandBadge(Context context) {
-        TextView badge = new TextView(context);
-        badge.setText("\u2922");
-        badge.setTextColor(Color.WHITE);
-        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f);
-        badge.setTypeface(Typeface.DEFAULT_BOLD);
-        badge.setGravity(Gravity.CENTER);
-        badge.setIncludeFontPadding(false);
+        float density = context.getResources().getDisplayMetrics().density;
+        View icon = new View(context) {
+            private final Paint strokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            {
+                strokePaint.setColor(Color.WHITE);
+                strokePaint.setStyle(Paint.Style.STROKE);
+                strokePaint.setStrokeWidth(2.0f * density);
+                strokePaint.setStrokeCap(Paint.Cap.ROUND);
+                strokePaint.setStrokeJoin(Paint.Join.ROUND);
+            }
+            @Override
+            protected void onDraw(Canvas canvas) {
+                super.onDraw(canvas);
+                float w = getWidth();
+                float h = getHeight();
+                float cx = w * 0.5f;
+                float cy = h * 0.5f;
+                float reach = Math.min(w, h) * 0.25f;
+                float gap = Math.min(w, h) * 0.065f;
+                float head = Math.min(w, h) * 0.135f;
+
+                // Top-right arrow
+                float x1 = cx + gap;
+                float y1 = cy - gap;
+                float x2 = cx + reach;
+                float y2 = cy - reach;
+                canvas.drawLine(x1, y1, x2, y2, strokePaint);
+                Path topHead = new Path();
+                topHead.moveTo(x2 - head, y2);
+                topHead.lineTo(x2, y2);
+                topHead.lineTo(x2, y2 + head);
+                canvas.drawPath(topHead, strokePaint);
+
+                // Bottom-left arrow
+                float x3 = cx - gap;
+                float y3 = cy + gap;
+                float x4 = cx - reach;
+                float y4 = cy + reach;
+                canvas.drawLine(x3, y3, x4, y4, strokePaint);
+                Path botHead = new Path();
+                botHead.moveTo(x4 + head, y4);
+                botHead.lineTo(x4, y4);
+                botHead.lineTo(x4, y4 - head);
+                canvas.drawPath(botHead, strokePaint);
+            }
+        };
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(0xCC0F172A);
         bg.setCornerRadius(dp(context, 999));
-        bg.setStroke(
-                Math.max(1, Math.round(1.5f * context.getResources().getDisplayMetrics().density)),
-                0xB3FFFFFF);
-        badge.setBackground(bg);
-        return badge;
+        bg.setStroke(Math.max(1, Math.round(1.0f * density)), 0x88FFFFFF);
+        icon.setBackground(bg);
+        return icon;
     }
 
     private static FrameLayout.LayoutParams makeExpandBadgeLp(Context context) {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                dp(context, 36), dp(context, 36),
+                dp(context, 34), dp(context, 34),
                 Gravity.BOTTOM | Gravity.END);
-        lp.rightMargin = dp(context, 10);
-        lp.bottomMargin = dp(context, 10);
+        lp.rightMargin = dp(context, 8);
+        lp.bottomMargin = dp(context, 8);
         return lp;
     }
 

@@ -1,5 +1,5 @@
 {
-  "current_version": "4.26.0-rc2",
+  "current_version": "4.26.0-rc3",
   "gboard_base_version": "18.8.3.1022711984",
   "ui": {
     "en": {
@@ -867,44 +867,44 @@
   },
   "current": {
     "highlights": {
-      "en": "Main highlight of 4.26.0: Liquid Glass now works seamlessly with Keys Cafe key effects (#78)! Soft under-key glow stays clipped inside key gaps, tap colors render beneath the glass sheen, and Goo stretching resets cleanly when switching layouts.",
-      "ru": "Ключевое обновление 4.26.0: «Жидкое стекло» (Liquid Glass) теперь идеально сочетается с эффектами клавиш Keys Cafe (#78)! Свечение подложки обрезано строго по зазорам под сеткой клавиш, цвет нажатия виден внутри стеклянной капсулы под бликами, а растяжение Goo чисто сбрасывается при открытии символов.",
-      "uk": "Головна новинка 4.26.0: Liquid Glass тепер бездоганно працює з ефектами клавіш Keys Cafe (#78)! Світіння підкладки обрізане строго за зазорами під сіткою клавіш, колір натискання видно всередині скляної капсули під відблисками, а розтягування Goo чисто скидається при відкритті символів.",
-      "es": "Lo principal de 4.26.0: Liquid Glass ahora funciona de maravilla con los efectos de Keys Cafe (#78). El brillo queda recortado en los espacios entre teclas, el color se muestra bajo el reflejo del cristal y el efecto Goo se reinicia limpiamente.",
-      "pt": "Destaque da 4.26.0: Liquid Glass agora funciona perfeitamente com os efeitos do Keys Cafe (#78). O brilho fica recortado nos espaços entre teclas, a cor aparece sob o reflexo do vidro e o efeito Goo reinicia de forma limpa.",
-      "de": "Highlight von 4.26.0: Liquid Glass arbeitet jetzt nahtlos mit Keys Cafe-Tasteneffekten zusammen (#78)! Das Leuchten bleibt exakt in den Lücken, die Tippfarbe liegt unter dem Glasglanz und Goo wird beim Layoutwechsel sauber zurückgesetzt.",
-      "fr": "Point fort de la 4.26.0 : Liquid Glass fonctionne désormais parfaitement avec les effets Keys Cafe (#78). La lueur reste découpée dans les espaces entre touches, la couleur apparaît sous les reflets et l'effet Goo se réinitialise proprement.",
-      "it": "Novità principale di 4.26.0: Liquid Glass ora funziona perfettamente con gli effetti Keys Cafe (#78). Il bagliore resta ritagliato negli spazi tra i tasti, il colore appare sotto i riflessi del vetro e l'effetto Goo si azzera in modo pulito.",
-      "pl": "Gwóźdź wydania 4.26.0: Liquid Glass działa teraz idealnie z efektami klawiszy Keys Cafe (#78). Poświata jest przycięta do przerw między klawiszami, kolor widać pod blaskiem szkła, a efekt Goo czysto się resetuje.",
-      "tr": "4.26.0'ın öne çıkanı: Liquid Glass artık Keys Cafe tuş efektleriyle kusursuz çalışıyor (#78). Işıma tuş aralıklarında kalıyor, basış rengi cam parlamasının altında görünüyor ve Goo esnemesi düzen değişiminde temizce sıfırlanıyor.",
-      "ar": "أبرز ما في 4.26.0: يعمل Liquid Glass الآن بسلاسة مع تأثيرات مفاتيح Keys Cafe (#78)! يظل التوهج مقصوصا بدقة داخل الفراغات، ويظهر لون الضغط أسفل لمعان الزجاج مع إعادة ضبط Goo بنظافة.",
-      "fa": "ویژه نسخه 4.26.0: Liquid Glass اکنون با افکت‌های Keys Cafe (#78) به‌صورت یکپارچه کار می‌کند. درخشش دقیقاً درون فاصله کلیدها محدود می‌شود و رنگ فشار زیر بازتاب شیشه دیده می‌شود.",
-      "hi": "4.26.0 का मुख्य आकर्षण: Liquid Glass अब Keys Cafe की इफ़ेक्ट्स (#78) के साथ सहजता से काम करता है। चमक कुंजी के अंतराल में सीमित रहती है और टैप रंग काँच की चमक के नीचे दिखता है।",
-      "zh": "4.26.0 重磅亮点：液态玻璃（Liquid Glass）现已与 Keys Cafe 按键特效完美兼容（#78）！背光严格裁剪在键缝内，按下颜色呈现在玻璃高光之下，切换符号页时 Goo 拉伸干净复位。",
-      "ja": "4.26.0 の目玉: Liquid Glass が Keys Cafe キーエフェクトと完璧に連携しました (#78)。発光はキーの隙間に収まり、押下カラーはガラス光沢の下に描画され、Goo 変形もきれいにリセットされます。",
-      "ko": "4.26.0 핵심 하이라이트: Liquid Glass가 Keys Cafe 키 효과와 완벽하게 호환됩니다 (#78). 발광이 키 간격 안으로 깔끔하게 잘리고, 탭 색상이 유리 광택 아래에 표시됩니다.",
-      "id": "Sorotan utama 4.26.0: Liquid Glass kini berjalan mulus bersama efek tombol Keys Cafe (#78). Cahaya terpotong rapi di celah tombol, warna ketukan tampil di bawah kilau kaca, dan efek Goo kembali bersih.",
-      "vi": "Điểm nhấn 4.26.0: Liquid Glass nay kết hợp mượt mà với hiệu ứng phím Keys Cafe (#78). Ánh sáng được cắt gọn theo khe phím, màu nhấn hiển thị dưới lớp bóng kính và hiệu ứng Goo đặt lại sạch sẽ.",
-      "nl": "Hoogtepunt van 4.26.0: Liquid Glass werkt nu naadloos samen met Keys Cafe-toetseffecten (#78). De gloed blijft strak in de tussenruimtes, de tikkleur ligt onder de glasglans en Goo wordt netjes gereset.",
-      "sw": "Kivutio kikuu cha 4.26.0: Liquid Glass sasa inafanya kazi vizuri na madoido ya vitufe vya Keys Cafe (#78). Mwangaza unabaki kwenye nafasi za vitufe na rangi ya kubonyeza inaonekana chini ya mng'ao wa kioo."
+      "en": "Key update in 4.26.0: Liquid Glass now pairs seamlessly with Keys Cafe key effects (#78)! Underlay glow stays neatly inside the gaps between keys, press colors shine through the glass under subtle reflections, and key animations reset smoothly when opening symbols.",
+      "ru": "Ключевое обновление 4.26.0: «Жидкое стекло» (Liquid Glass) теперь идеально сочетается с эффектами клавиш Keys Cafe (#78)! Свечение мягко ложится строго в промежутках под клавишами, цвет нажатия красиво просвечивает сквозь стекло под бликами, а анимация клавиш аккуратно сбрасывается при открытии меню символов.",
+      "uk": "Ключове оновлення 4.26.0: «Рідке скло» (Liquid Glass) тепер ідеально поєднується з ефектами клавіш Keys Cafe (#78)! Світіння м’яко лягає чітко у проміжках під клавішами, колір натискання гарно просвічує крізь скло під відблисками, а анімація клавіш охайно скидається під час відкриття меню символів.",
+      "es": "Actualización clave de 4.26.0: Liquid Glass ahora se combina perfectamente con los efectos de teclas de Keys Cafe (#78). El brillo queda bien contenido entre las teclas, el color de pulsación se ve a través del cristal bajo los reflejos y las animaciones se restablecen suavemente al abrir símbolos.",
+      "pt": "Atualização principal de 4.26.0: Liquid Glass agora funciona perfeitamente com os efeitos de teclas do Keys Cafe (#78). O brilho fica bem ajustado nos espaços entre as teclas, a cor do toque aparece através do vidro sob os reflexos e as animações são redefinidas suavemente ao abrir símbolos.",
+      "de": "Hauptneuerung in 4.26.0: Liquid Glass harmoniert jetzt perfekt mit den Keys Cafe-Tasteneffekten (#78). Das Leuchten bleibt sauber in den Zwischenräumen, die Druckfarbe schimmert unter den Lichtreflexen durch das Glas und Tastenanimationen setzen sich beim Öffnen der Symbole sauber zurück.",
+      "fr": "Nouveauté phare de 4.26.0 : Liquid Glass se marie désormais parfaitement avec les effets de touches Keys Cafe (#78). La lueur reste nettement dans les espaces entre les touches, la couleur d'appui transparaît sous les reflets du verre et les animations se réinitialisent en douceur à l'ouverture des symboles.",
+      "it": "Novità principale di 4.26.0: Liquid Glass ora si abbina perfettamente agli effetti dei tasti di Keys Cafe (#78). Il bagliore rimane ordinato negli spazi tra i tasti, il colore della pressione traspare sotto i riflessi del vetro e le animazioni si azzerano fluidamente aprendo i simboli.",
+      "pl": "Główna nowość w 4.26.0: Liquid Glass idealnie współgra teraz z efektami klawiszy Keys Cafe (#78). Poświata pozostaje równo w odstępach między klawiszami, kolor naciśnięcia prześwituje przez szkło pod refleksami, a animacje klawiszy płynnie się resetują po otwarciu symboli.",
+      "tr": "4.26.0 ana yeniliği: Liquid Glass artık Keys Cafe tuş efektleriyle kusursuz çalışıyor (#78). Parlama tuş aralıklarında temiz biçimde kalıyor, basma rengi cam yansımalarının altından görünüyor ve semboller açıldığında tuş animasyonları yumuşakça sıfırlanıyor.",
+      "ar": "التحديث الرئيسي في 4.26.0: يعمل Liquid Glass الآن بتناغم مثالي مع تأثيرات مفاتيح Keys Cafe (#78). يبقى التوهج داخل الفراغات بين المفاتيح، ويظهر لون الضغط بوضوح عبر الزجاج أسفل اللمعات، وتُعاد ضبط حركات المفاتيح بسلاسة عند فتح الرموز.",
+      "fa": "به‌روزرسانی اصلی 4.26.0: Liquid Glass اکنون با افکت‌های کلید Keys Cafe به‌خوبی هماهنگ است (#78). درخشش دقیقاً در فاصله بین کلیدها می‌ماند، رنگ فشار از زیر بازتاب شیشه دیده می‌شود و انیمیشن کلیدها هنگام باز شدن نمادها به‌آرامی بازنشانی می‌شود.",
+      "hi": "4.26.0 का मुख्य अपडेट: Liquid Glass अब Keys Cafe की इफ़ेक्ट्स के साथ बेहतरीन तरीके से काम करता है (#78)। चमक कुंजियों के बीच की जगह में साफ रहती है, प्रेस का रंग काँच के रिफ़्लेक्शन के नीचे से दिखता है और सिंबल खोलते ही की एनिमेशन सहज रूप से रीसेट हो जाते हैं।",
+      "zh": "4.26.0 核心更新：Liquid Glass 现已与 Keys Cafe 按键特效完美配合（#78）。背光辉光整齐地限制在按键间隙内，按压色彩在玻璃反光下自然透出，打开符号面板时按键动画也会平滑重置。",
+      "ja": "4.26.0 の主な更新: Liquid Glass が Keys Cafe のキーエフェクトと美しく連動するようになりました (#78)。光はキーの隙間に収まり、押したときの色がガラスの反射越しに透けて見え、記号画面を開くとキーのアニメーションが自然にリセットされます。",
+      "ko": "4.26.0 핵심 업데이트: Liquid Glass가 Keys Cafe 키 효과와 자연스럽게 어우러집니다 (#78). 빛 번짐이 키 사이 간격 안에 깔끔하게 유지되고, 누름 색상이 유리 반사 아래로 비치며, 기호를 열면 키 애니메이션이 부드럽게 초기화됩니다.",
+      "id": "Pembaruan utama 4.26.0: Liquid Glass kini berpadu mulus dengan efek tombol Keys Cafe (#78). Cahaya tetap rapi di sela tombol, warna tekan terlihat menembus kaca di bawah pantulan, dan animasi tombol direset halus saat membuka simbol.",
+      "vi": "Cập nhật nổi bật của 4.26.0: Liquid Glass giờ kết hợp mượt mà với hiệu ứng phím Keys Cafe (#78). Ánh sáng nằm gọn trong khe giữa các phím, màu nhấn hiện rõ qua lớp kính dưới ánh phản chiếu và hiệu ứng phím tự đặt lại gọn gàng khi mở bảng ký tự.",
+      "nl": "Belangrijkste vernieuwing in 4.26.0: Liquid Glass werkt nu naadloos samen met Keys Cafe-toetseffecten (#78). De gloed blijft netjes tussen de toetsen, de drukkleur schijnt door het glas onder de reflecties en toetsanimaties worden soepel gereset bij het openen van symbolen.",
+      "sw": "Sasisho kuu la 4.26.0: Liquid Glass sasa inafanya kazi vizuri na madoido ya vitufe vya Keys Cafe (#78). Mwangaza unabaki kwa mpangilio kwenye nafasi kati ya vitufe, rangi ya kubonyeza inaonekana kupitia kioo chini ya mng'ao, na uhuishaji wa vitufe unajirekebisha kwa upole unapofungua alama."
     },
     "features": {
       "en": [
         "Emoji Kitchen Browse (#84): moved into its own patch enabled by default with an expand button to Emoji Studio and a full searchable grid.",
-        "Top emoji bar (#61): per-app picker for where the emoji strip is shown ('All except' and 'Only selected' modes), cached app list, 'System' filter, live search, and One UI 8 toggles.",
-        "Cursor magnifier near cursor: new toggle for the compact magnifier window (152x92dp, unified look across Stock, Frosted Glass, and Liquid Glass) beside the cursor with no spacebar gesture conflict and a cleaner, brighter caret.",
+        "Top emoji bar: per-app picker for where the emoji strip is shown ('All except' and 'Only selected' modes), cached app list, 'System' filter, live search, and One UI 8 toggles.",
+        "Cursor magnifier near cursor: new toggle for the compact magnifier window (unified look across Stock, Frosted Glass, and Liquid Glass) beside the cursor with no spacebar gesture conflict and a cleaner, brighter caret.",
         "Refreshed One UI 8 What's New dialog with inline expandable screenshots and hero video, dedicated Version history screen, full-screen About GboardSamsung with update checks, compact Support dialog, and a clean 4-card bottom section."
       ],
       "ru": [
         "Emoji Kitchen Browse (#84): перенесён отдельным патчем и включён по умолчанию с кнопкой разворачивания в Emoji Studio и полной сеткой с поиском.",
-        "Верхняя панель эмодзи (#61): выбор приложений для отображения полосы эмодзи (режимы «Все, кроме» и «Только выбранные»), кэширование списка, фильтр «Системные», живой поиск и тумблеры One UI 8.",
-        "Лупа возле курсора: новый переключатель компактного окна лупы (152x92dp, единый стиль для Stock, Frosted Glass и Liquid Glass) рядом с курсором без конфликтов с жестом по пробелу, с более аккуратной и яркой кареткой.",
+        "Верхняя панель эмодзи: выбор приложений для отображения полосы эмодзи (режимы «Все, кроме» и «Только выбранные»), кэширование списка, фильтр «Системные», живой поиск и тумблеры One UI 8.",
+        "Лупа возле курсора: новый переключатель компактного окна лупы (единый стиль для Stock, Frosted Glass и Liquid Glass) рядом с курсором без конфликтов с жестом по пробелу, с более аккуратной и яркой кареткой.",
         "Обновлённое окно «Что нового» в стиле One UI 8 со встроенными скриншотами и видео (открываются на весь экран по нажатию), отдельная «История версий», полноэкранный экран «О GboardSamsung» с проверкой обновлений, компактная поддержка и чистый нижний блок из 4 карточек."
       ],
       "uk": [
         "Emoji Kitchen Browse (#84): перенесено окремим патчем і ввімкнено за замовчуванням із кнопкою розгортання в Emoji Studio та повною сіткою з пошуком.",
-        "Верхня панель емодзі (#61): вибір застосунків для відображення смуги емодзі (режими «Усі, крім» і «Лише вибрані»), кешування списку, фільтр «Системні», живий пошук і перемикачі One UI 8.",
-        "Лупа біля курсора: новий перемикач компактного вікна лупи (152x92dp, єдиний стиль для Stock, Frosted Glass і Liquid Glass) поруч із курсором без конфліктів із жестом по пробілу, з охайнішою та яскравішою кареткою.",
+        "Верхня панель емодзі: вибір застосунків для відображення смуги емодзі (режими «Усі, крім» і «Лише вибрані»), кешування списку, фільтр «Системні», живий пошук і перемикачі One UI 8.",
+        "Лупа біля курсора: новий перемикач компактного вікна лупи (єдиний стиль для Stock, Frosted Glass і Liquid Glass) поруч із курсором без конфліктів із жестом по пробілу, з охайнішою та яскравішою кареткою.",
         "Оновлене вікно «Що нового» у стилі One UI 8 із вбудованими скриншотами та відео (відкриваються на весь екран натисканням), окрема «Історія версій», повноекранний екран «Про GboardSamsung» із перевіркою оновлень, компактна підтримка та чистий нижній блок із 4 карток."
       ]
     },
@@ -914,53 +914,47 @@
         "Fixed vertical centering of top-row letters when digit hints are hidden (#76).",
         "Ignored taps in empty gaps between keys for custom key sounds and press effects (#80).",
         "Repeated sound and haptic feedback while holding Delete, synced with deletion speed and custom sound packs (#81).",
-        "Added Android 11 / MIUI safety guards around GradientDrawable.getCornerRadii() in both key effects and Frosted Glass shapes (#83)."
+        "Fixed keyboard crash on Android 11 / MIUI when drawing key effects and Frosted Glass (#83)."
       ],
       "ru": [
         "Исправлена излишняя белизна чипа буфера обмена на цветных темах при включённом Frosted Glass (#71).",
         "Исправлено вертикальное центрирование букв верхнего ряда при скрытых цифровых подсказках (#76).",
         "Игнорирование нажатий по пустым промежуткам между клавишами для звуков и эффектов нажатий (#80).",
         "Повторный звук и виброотклик при удержании Delete с синхронизацией по скорости удаления и поддержкой кастомных звуковых паков (#81).",
-        "Добавлены защитные проверки GradientDrawable.getCornerRadii() для Android 11 / MIUI в эффектах клавиш и Frosted Glass (#83)."
+        "Исправлен вылет клавиатуры на Android 11 / MIUI при отрисовке эффектов клавиш и Frosted Glass (#83)."
       ],
       "uk": [
         "Виправлено надмірну білизну чипа буфера обміну на кольорових темах з увімкненим Frosted Glass (#71).",
         "Виправлено вертикальне центрування літер верхнього ряду при прихованих цифрових підказках (#76).",
         "Ігнорування натискань по порожніх проміжках між клавішами для звуків і ефектів натискань (#80).",
         "Повторний звук і вібровідгук при утриманні Delete із синхронізацією за швидкістю видалення та підтримкою користувацьких звукових паків (#81).",
-        "Додано захисні перевірки GradientDrawable.getCornerRadii() для Android 11 / MIUI в ефектах клавіш і Frosted Glass (#83)."
+        "Виправлено виліт клавіатури на Android 11 / MIUI під час малювання ефектів клавіш і Frosted Glass (#83)."
       ]
     },
     "issues": {
       "en": [
-        "#61: Force enable emoji fast access row for all apps",
         "#71: Clipboard chip color on Frosted Glass",
         "#76: Top-row letters vertical centering",
         "#78: Keys Cafe + Liquid Glass compatibility",
         "#80: Ignore empty-area taps for custom key sounds",
         "#81: Repeated sound and haptic while holding Delete",
-        "#84: Emoji Kitchen Browse (expand to Emoji Studio & search)",
-        "#85: Keys Cafe sounds support"
+        "#84: Emoji Kitchen Browse (expand to Emoji Studio & search)"
       ],
       "ru": [
-        "#61: Верхняя панель эмодзи (принудительное включение для всех приложений)",
         "#71: Прозрачность чипа буфера обмена на Frosted Glass",
         "#76: Вертикальное центрирование букв верхнего ряда",
         "#78: Совместимость Keys Cafe и Liquid Glass",
         "#80: Игнорирование нажатий по промежуткам между клавишами",
         "#81: Повтор звука и вибрации при удержании Delete",
-        "#84: Emoji Kitchen Browse (разворачивание в Emoji Studio и поиск)",
-        "#85: Звуки Keys Cafe (поддержка звуковых паков)"
+        "#84: Emoji Kitchen Browse (разворачивание в Emoji Studio и поиск)"
       ],
       "uk": [
-        "#61: Верхня панель емодзі (примусове ввімкнення для всіх застосунків)",
         "#71: Прозорість чипа буфера обміну на Frosted Glass",
         "#76: Вертикальне центрування літер верхнього ряду",
         "#78: Сумісність Keys Cafe і Liquid Glass",
         "#80: Ігнорування натискань по проміжках між клавішами",
         "#81: Повтор звуку та вібрації при утриманні Delete",
-        "#84: Emoji Kitchen Browse (розгортання в Emoji Studio і пошук)",
-        "#85: Звуки Keys Cafe (підтримка звукових паків)"
+        "#84: Emoji Kitchen Browse (розгортання в Emoji Studio і пошук)"
       ]
     }
   },
