@@ -98,9 +98,15 @@ internal enum class GboardFlagFamilyFeature(
         RuntimeCallId.KEYPRESS_HAPTICS_RUNTIME_APPLY_FLAG_VALUE,
         GboardFlagFamilyArgumentShape.FLAG_NAME_AND_RESULT,
     ),
+    EMOJI_KITCHEN_BROWSE(
+        1600,
+        RuntimeCallId.EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE,
+        GboardFlagFamilyArgumentShape.FLAG_NAME_AND_RESULT,
+    ),
     EDGE_TO_EDGE_KEYBOARD(
         1700,
         RuntimeCallId.EDGE_TO_EDGE_KEYBOARD_RUNTIME_APPLY_FLAG_VALUE,
+    RuntimeCallId.EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE,
         GboardFlagFamilyArgumentShape.FLAG_NAME_AND_RESULT,
     ),
     ;
@@ -599,6 +605,10 @@ private fun emitFlagFamilyRuntimeCall(call: RuntimeCallId, registers: String): S
         RuntimeCallId.EDGE_TO_EDGE_KEYBOARD_RUNTIME_APPLY_FLAG_VALUE,
         registers,
     )
+    RuntimeCallId.EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE -> RuntimeCallEmitter.invoke(
+        RuntimeCallId.EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE,
+        registers,
+    )
     RuntimeCallId.DEVICE_INTELLIGENCE_RUNTIME_APPLY_FLAG_VALUE -> RuntimeCallEmitter.invoke(
         RuntimeCallId.DEVICE_INTELLIGENCE_RUNTIME_APPLY_FLAG_VALUE,
         registers,
@@ -640,6 +650,7 @@ private const val MAX_MOVE_RESULT_OBJECT_REGISTER = 255
 private val GUARDED_FLAG_FAMILY_CALLS = setOf(
     RuntimeCallId.LANGUAGE_MODELS_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.KEYPRESS_HAPTICS_RUNTIME_APPLY_FLAG_VALUE,
+    RuntimeCallId.EMOJI_KITCHEN_BROWSE_RUNTIME_APPLY_FLAG_VALUE,
 )
 
 private val ALL_FLAG_FAMILY_RUNTIME_CALLS: Set<RuntimeCallId> = setOf(
@@ -660,3 +671,4 @@ private val ALL_FLAG_FAMILY_RUNTIME_CALLS: Set<RuntimeCallId> = setOf(
     RuntimeCallId.KEY_SHAPE_SELECTION_RUNTIME_APPLY_FLAG_VALUE,
     RuntimeCallId.OCR_RUNTIME_APPLY_FLAG_VALUE,
 )
+

@@ -5,6 +5,7 @@ import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.inputmethodservice.InputMethodService;
 import android.media.AudioManager;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
@@ -114,8 +115,8 @@ public final class GboardKeyEffectsRuntime {
             }
 
             View hitKey = findKeyViewAt(host, rawX, rawY);
-            // Issue #80: ignore taps on empty gaps/areas outside actual key views
-            if (hitKey == null) {
+            // Issue #80: ignore taps on empty gaps/areas or non-actionable placeholder key views
+            if (hitKey == null || !isActionableKey(hitKey)) {
                 return;
             }
 
@@ -170,12 +171,12 @@ public final class GboardKeyEffectsRuntime {
                     int c1 = GboardKeyEffectsBackgroundDrawable.pickColor(ims, keyPalette, step, true);
                     int c2 = GboardKeyEffectsBackgroundDrawable.pickColor(ims, keyPalette, step + 1, true);
                     Drawable existingBg = target.view.getBackground();
-                    if (existingBg instanceof GboardLiquidGlassKeyDrawable glassDrawable) {
-                        glassDrawable.triggerKeyColorEffect(keyColorMode, c1, c2, intensity);
-                    } else {
+                    if (!tryTriggerLiquidGlassKeyColor(existingBg, keyColorMode, c1, c2, intensity)) {
                         GboardKeyCapEffectDrawable capDrawable =
                                 ensureKeyCapDrawable(target.view, target.isInnerChild);
-                        capDrawable.trigger(keyColorMode, c1, c2, intensity);
+                        if (capDrawable != null) {
+                            capDrawable.trigger(keyColorMode, c1, c2, intensity);
+                        }
                     }
                 }
             }
@@ -269,6 +270,65 @@ public final class GboardKeyEffectsRuntime {
             }
         }
         return new KeyCapTarget(softKeyView, false);
+    }
+
+    private static boolean tryTriggerLiquidGlassKeyColor(
+            Drawable existingBg, int keyColorMode, int c1, int c2, int intensity) {
+        if (Build.VERSION.SDK_INT < 31 || existingBg == null) {
+            return false;
+        }
+        try {
+            if (existingBg instanceof GboardLiquidGlassKeyDrawable glassDrawable) {
+                glassDrawable.triggerKeyColorEffect(keyColorMode, c1, c2, intensity);
+                return true;
+            }
+        } catch (Throwable ignored) {
+            // Issue #83: prevent Android 11 ART verification/resolution crashes on RuntimeShader class
+        }
+        return false;
+    }
+
+    private static boolean isActionableKey(View view) {
+        if (view == null || view.getVisibility() != View.VISIBLE) {
+            return false;
+        }
+        CharSequence desc = view.getContentDescription();
+        if (desc != null && desc.length() > 0) {
+            return true;
+        }
+        return hasVisibleKeyContent(view, 0);
+    }
+
+    private static boolean hasVisibleKeyContent(View view, int depth) {
+        if (view == null || view.getVisibility() != View.VISIBLE || depth > 5) {
+            return false;
+        }
+        if (depth > 0) {
+            CharSequence desc = view.getContentDescription();
+            if (desc != null && desc.length() > 0) {
+                return true;
+            }
+        }
+        if (view instanceof TextView tv) {
+            CharSequence text = tv.getText();
+            if (text != null && text.length() > 0) {
+                return true;
+            }
+        }
+        if (view instanceof ImageView iv) {
+            if (iv.getDrawable() != null) {
+                return true;
+            }
+        }
+        if (view instanceof ViewGroup group) {
+            int count = group.getChildCount();
+            for (int i = 0; i < count; i++) {
+                if (hasVisibleKeyContent(group.getChildAt(i), depth + 1)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     private static GboardKeyCapEffectDrawable ensureKeyCapDrawable(View target, boolean isInnerChild) {
