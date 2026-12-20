@@ -5,7 +5,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
-import android.graphics.Path;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
 import android.graphics.RectF;
@@ -13,25 +12,28 @@ import android.graphics.drawable.Drawable;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
-final class GboardPatchesSwitchDrawables {
-    static final int TRACK_WIDTH_DP = 52;
-    static final int TRACK_HEIGHT_DP = 32;
-    static final int THUMB_BOX_DP = 32;
-    static final int HORIZONTAL_PADDING_DP = 6;
+/**
+ * Unified Samsung One UI-style switch drawables used across all GboardSamsung settings screens.
+ */
+public final class GboardPatchesSwitchDrawables {
+    public static final int TRACK_WIDTH_DP = 40;
+    public static final int TRACK_HEIGHT_DP = 22;
+    public static final int THUMB_BOX_DP = 24;
+    public static final int HORIZONTAL_PADDING_DP = 2;
     private static final long ANIMATION_DURATION_MS = 160L;
 
     private GboardPatchesSwitchDrawables() {
     }
 
-    static final class Colors {
-        final int checkedTrack;
-        final int uncheckedTrack;
-        final int uncheckedOutline;
-        final int checkedThumb;
-        final int uncheckedThumb;
-        final int checkMark;
+    public static final class Colors {
+        public final int checkedTrack;
+        public final int uncheckedTrack;
+        public final int uncheckedOutline;
+        public final int checkedThumb;
+        public final int uncheckedThumb;
+        public final int checkMark;
 
-        Colors(int checkedTrack, int uncheckedTrack, int uncheckedOutline,
+        public Colors(int checkedTrack, int uncheckedTrack, int uncheckedOutline,
                 int checkedThumb, int uncheckedThumb, int checkMark) {
             this.checkedTrack = checkedTrack;
             this.uncheckedTrack = uncheckedTrack;
@@ -158,10 +160,10 @@ final class GboardPatchesSwitchDrawables {
         }
     }
 
-    static final class TrackDrawable extends AnimatedStateDrawable {
+    public static final class TrackDrawable extends AnimatedStateDrawable {
         private final RectF rect = new RectF();
 
-        TrackDrawable(float density, Colors colors) {
+        public TrackDrawable(float density, Colors colors) {
             super(density, colors);
         }
 
@@ -185,26 +187,29 @@ final class GboardPatchesSwitchDrawables {
             float top = bounds.centerY() - (height / 2f);
             rect.set(bounds.left, top, bounds.right, top + height);
             float radius = height / 2f;
+
+            // Smooth One UI 8 neutral gray OFF track -> vivid accent ON track, no heavy border.
+            int offTrack = resolveOffTrackColor(colors.uncheckedTrack);
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(blend(colors.uncheckedTrack, colors.checkedTrack, checkedProgress));
+            paint.setColor(blend(offTrack, colors.checkedTrack, checkedProgress));
             canvas.drawRoundRect(rect, radius, radius, paint);
-            float stroke = 2f * density;
-            float inset = stroke / 2f;
-            rect.inset(inset, inset);
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(stroke);
-            paint.setColor(blend(colors.uncheckedOutline, colors.checkedTrack, checkedProgress));
-            canvas.drawRoundRect(rect, radius - inset, radius - inset, paint);
+        }
+
+        private static int resolveOffTrackColor(int base) {
+            float lum = (0.299f * Color.red(base) + 0.587f * Color.green(base)
+                    + 0.114f * Color.blue(base)) / 255f;
+            if (lum > 0.55f) {
+                // Light mode: crisp medium-soft One UI gray pill.
+                return Color.parseColor("#9DA1A8");
+            }
+            // Dark mode: balanced slate pill.
+            return Color.parseColor("#545963");
         }
     }
 
-    static final class ThumbDrawable extends AnimatedStateDrawable {
-        private final Path checkPath = new Path();
-
-        ThumbDrawable(float density, Colors colors) {
+    public static final class ThumbDrawable extends AnimatedStateDrawable {
+        public ThumbDrawable(float density, Colors colors) {
             super(density, colors);
-            paint.setStrokeCap(Paint.Cap.ROUND);
-            paint.setStrokeJoin(Paint.Join.ROUND);
         }
 
         @Override
@@ -225,32 +230,25 @@ final class GboardPatchesSwitchDrawables {
             }
             float centerX = bounds.exactCenterX();
             float centerY = bounds.exactCenterY();
-            float radiusDp = 8f + (4f * checkedProgress);
-            radiusDp += (14f - radiusDp) * pressedProgress;
+            // Sleek One UI circular thumb: 18dp resting, 19.5dp when pressed.
+            float radiusDp = 9f + (1.5f * pressedProgress);
             float radius = radiusDp * density;
+
+            // Soft subtle shadow halo so the pure white thumb pops cleanly like One UI 8.
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(blend(colors.uncheckedThumb, colors.checkedThumb, checkedProgress));
+            paint.setColor(Color.argb(Math.round(28 + 10 * checkedProgress), 0, 0, 0));
+            canvas.drawCircle(centerX, centerY + (0.75f * density), radius + (0.4f * density), paint);
+
+            // Crisp pure white circular thumb with no checkmark.
+            paint.setStyle(Paint.Style.FILL);
+            paint.setColor(Color.WHITE);
             canvas.drawCircle(centerX, centerY, radius, paint);
-            if (checkedProgress <= 0.01f) {
-                return;
-            }
-            float iconSize = 16f * density;
-            float scale = iconSize / 24f;
-            float left = centerX - (iconSize / 2f);
-            float top = centerY - (iconSize / 2f);
-            checkPath.reset();
-            checkPath.moveTo(left + (5f * scale), top + (12.5f * scale));
-            checkPath.lineTo(left + (9.5f * scale), top + (17f * scale));
-            checkPath.lineTo(left + (19f * scale), top + (7.5f * scale));
+
+            // Ultra-thin hairline border so white thumb stays defined on light tracks.
             paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(2.4f * scale);
-            int checkColor = colors.checkMark;
-            paint.setColor(Color.argb(
-                    Math.round(Color.alpha(checkColor) * checkedProgress),
-                    Color.red(checkColor),
-                    Color.green(checkColor),
-                    Color.blue(checkColor)));
-            canvas.drawPath(checkPath, paint);
+            paint.setStrokeWidth(Math.max(1f, 0.7f * density));
+            paint.setColor(blend(Color.argb(46, 0, 0, 0), Color.argb(24, 0, 0, 0), checkedProgress));
+            canvas.drawCircle(centerX, centerY, radius, paint);
         }
     }
 

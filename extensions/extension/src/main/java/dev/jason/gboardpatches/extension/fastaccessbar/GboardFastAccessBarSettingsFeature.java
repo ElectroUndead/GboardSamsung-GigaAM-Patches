@@ -15,17 +15,22 @@ import android.graphics.drawable.RippleDrawable;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
+import android.text.InputType;
 import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
+import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 
@@ -33,17 +38,16 @@ import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
-import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import dev.jason.gboardpatches.extension.settings.GboardPatchesIcons;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract;
+import dev.jason.gboardpatches.extension.settings.GboardPatchesSwitchDrawables;
 
 /**
  * Samsung One UI-style per-app picker for Gboard's top Emoji Fast-Access Bar (#61).
@@ -86,10 +90,16 @@ public final class GboardFastAccessBarSettingsFeature
         Context ctx = host != null && host.getContext() != null ? host.getContext() : context;
         String title = getEntryTitle();
         String badge = "EMOJI BAR";
-        String summary = GboardFastAccessBarSettings.localized(
-                ctx,
-                "Выберите, в каких приложениях показывать верхнюю панель быстрого доступа к эмодзи. Штатный переключатель Gboard (Эмодзи, стикеры и GIF -> Панель быстрого доступа) должен быть включён.",
-                "Choose which apps display the top emoji fast-access bar. Gboard's own switch (Emoji, stickers & GIFs -> Fast access bar) must be enabled.");
+        boolean stockEnabled = GboardFastAccessBarSettings.isStockFastAccessBarEnabled(ctx);
+        String summary = stockEnabled
+                ? GboardFastAccessBarSettings.localized(
+                        ctx,
+                        "Выберите, в каких приложениях показывать верхнюю панель быстрого доступа к эмодзи.",
+                        "Choose which apps display the top emoji fast-access bar.")
+                : GboardFastAccessBarSettings.localized(
+                        ctx,
+                        "Эта опция активируется, когда панель эмодзи включена в штатных настройках Gboard (Эмодзи, стикеры и GIF -> Панель быстрого доступа).",
+                        "This option activates when the emoji bar is enabled in Gboard settings (Emoji, stickers & GIFs -> Fast access bar).");
 
         List<GboardPatchesSettingsContract.Row> rows = new ArrayList<GboardPatchesSettingsContract.Row>();
         rows.add(new GboardPatchesSettingsContract.CustomViewRow(AppPickerView::new));
@@ -123,8 +133,9 @@ public final class GboardFastAccessBarSettingsFeature
     private static final class AppPickerView extends LinearLayout {
         private final GboardPatchesSettingsContract.FeatureHost host;
         private final boolean dark;
+        private final boolean stockEnabled;
         private final int cardBg;
-        private final int cardStroke;
+        private final int dividerColor;
         private final int pillBg;
         private final int accent;
         private final int accentSoft;
@@ -134,22 +145,26 @@ public final class GboardFastAccessBarSettingsFeature
 
         private final Handler mainHandler = new Handler(Looper.getMainLooper());
         private final List<AppEntry> allApps = new ArrayList<AppEntry>();
-        private final Map<String, View> unused = new HashMap<String, View>();
 
+        private LinearLayout modeCard;
         private TextView tabAllExcept;
         private TextView tabOnlySelected;
         private TextView statusLabel;
         private TextView chipSystem;
         private TextView chipClear;
+        private TextView resultCountChip;
         private TextView applyBtn;
+        private LinearLayout searchRow;
         private EditText searchInput;
         private View clearSearchBtn;
+        private TextView doneSearchBtn;
         private ProgressBar loadingBar;
         private TextView emptyLabel;
+        private LinearLayout listCard;
         private LinearLayout listContainer;
 
         private String query = "";
-        private boolean dirty = false;
+        private boolean searchFocused = false;
         private boolean loaded = false;
 
         AppPickerView(GboardPatchesSettingsContract.FeatureHost host) {
@@ -159,52 +174,84 @@ public final class GboardFastAccessBarSettingsFeature
             int nightMask = ctx.getResources().getConfiguration().uiMode
                     & Configuration.UI_MODE_NIGHT_MASK;
             this.dark = nightMask == Configuration.UI_MODE_NIGHT_YES;
+            this.stockEnabled = GboardFastAccessBarSettings.isStockFastAccessBarEnabled(ctx);
 
             this.cardBg = dark ? Color.parseColor("#1D1F24") : Color.parseColor("#FFFFFF");
-            this.cardStroke = dark ? Color.parseColor("#2E323B") : Color.parseColor("#E6EAF2");
-            this.pillBg = dark ? Color.parseColor("#262A32") : Color.parseColor("#EEF2F8");
-            this.accent = dark ? Color.parseColor("#8AB4F8") : Color.parseColor("#1A73E8");
-            this.accentSoft = dark ? Color.parseColor("#263A59") : Color.parseColor("#E3EEFD");
+            this.dividerColor = dark ? Color.parseColor("#2B2F38") : Color.parseColor("#ECEFF5");
+            this.pillBg = dark ? Color.parseColor("#262A32") : Color.parseColor("#F0F3F9");
+            this.accent = dark ? Color.parseColor("#8AB4F8") : Color.parseColor("#0B57D0");
+            this.accentSoft = dark ? Color.parseColor("#233654") : Color.parseColor("#E8F0FE");
             this.textPrimary = dark ? Color.parseColor("#F1F3F6") : Color.parseColor("#1A1C20");
             this.textSecondary = dark ? Color.parseColor("#9AA3B2") : Color.parseColor("#5F6775");
-            this.rippleColor = dark ? Color.parseColor("#33FFFFFF") : Color.parseColor("#1A000000");
+            this.rippleColor = dark ? Color.parseColor("#2AFFFFFF") : Color.parseColor("#14000000");
 
             setOrientation(VERTICAL);
             setLayoutParams(new LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
-            setPadding(0, dp(4), 0, dp(16));
+            // Extra bottom clearance so the floating keyboard preview button never covers the last switch.
+            setPadding(0, dp(2), 0, dp(88));
 
+            if (!stockEnabled) {
+                buildDisabledNotice(ctx);
+            }
             buildModeCard(ctx);
             buildApplyBanner(ctx);
             buildSearchAndChips(ctx);
             buildListArea(ctx);
             updateModeUi();
+
+            if (!stockEnabled) {
+                setControlsEnabled(false);
+            }
             loadAppsAsync();
         }
 
+        private void buildDisabledNotice(Context ctx) {
+            LinearLayout notice = new LinearLayout(ctx);
+            notice.setOrientation(VERTICAL);
+            notice.setPadding(dp(16), dp(14), dp(16), dp(14));
+            int bg = dark ? Color.parseColor("#2A251A") : Color.parseColor("#FFF8E6");
+            notice.setBackground(rounded(bg, 0, dp(22)));
+            LayoutParams lp = new LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.bottomMargin = dp(12);
+            addView(notice, lp);
+
+            TextView text = new TextView(ctx);
+            text.setText(GboardFastAccessBarSettings.localized(
+                    ctx,
+                    "Настройка временно неактивна: включите панель эмодзи в штатных настройках Gboard (Эмодзи, стикеры и GIF -> Панель быстрого доступа).",
+                    "Disabled: turn on the emoji bar in Gboard settings (Emoji, stickers & GIFs -> Fast access bar)."));
+            text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            text.setTextColor(dark ? Color.parseColor("#F5D791") : Color.parseColor("#7A5600"));
+            notice.addView(text);
+        }
+
         private void buildModeCard(Context ctx) {
-            LinearLayout card = new LinearLayout(ctx);
-            card.setOrientation(VERTICAL);
-            card.setPadding(dp(14), dp(14), dp(14), dp(14));
-            card.setBackground(rounded(cardBg, cardStroke, dp(18)));
+            modeCard = new LinearLayout(ctx);
+            modeCard.setOrientation(VERTICAL);
+            modeCard.setPadding(dp(16), dp(14), dp(16), dp(14));
+            modeCard.setBackground(rounded(cardBg, 0, dp(22)));
             LayoutParams cardLp = new LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            cardLp.bottomMargin = dp(10);
-            addView(card, cardLp);
+            cardLp.bottomMargin = dp(12);
+            addView(modeCard, cardLp);
 
             LinearLayout tabs = new LinearLayout(ctx);
             tabs.setOrientation(HORIZONTAL);
             tabs.setPadding(dp(4), dp(4), dp(4), dp(4));
-            tabs.setBackground(rounded(pillBg, 0, dp(14)));
-            card.addView(tabs, new LayoutParams(
+            tabs.setBackground(rounded(pillBg, 0, dp(16)));
+            modeCard.addView(tabs, new LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
 
             tabAllExcept = makeTab(ctx, GboardFastAccessBarSettings.localized(
                     ctx, "Все, кроме", "All except"));
             tabAllExcept.setOnClickListener(v -> {
+                if (!stockEnabled) return;
                 if (!GboardFastAccessBarSettings.MODE_ALL_EXCEPT.equals(
                         GboardFastAccessBarSettings.getMode(ctx))) {
                     GboardFastAccessBarSettings.setMode(ctx, GboardFastAccessBarSettings.MODE_ALL_EXCEPT);
@@ -218,6 +265,7 @@ public final class GboardFastAccessBarSettingsFeature
             tabOnlySelected = makeTab(ctx, GboardFastAccessBarSettings.localized(
                     ctx, "Только выбранные", "Only selected"));
             tabOnlySelected.setOnClickListener(v -> {
+                if (!stockEnabled) return;
                 if (!GboardFastAccessBarSettings.MODE_ONLY_SELECTED.equals(
                         GboardFastAccessBarSettings.getMode(ctx))) {
                     GboardFastAccessBarSettings.setMode(ctx, GboardFastAccessBarSettings.MODE_ONLY_SELECTED);
@@ -237,7 +285,7 @@ public final class GboardFastAccessBarSettingsFeature
             stLp.topMargin = dp(10);
             stLp.leftMargin = dp(4);
             stLp.rightMargin = dp(4);
-            card.addView(statusLabel, stLp);
+            modeCard.addView(statusLabel, stLp);
         }
 
         private void buildApplyBanner(Context ctx) {
@@ -248,30 +296,29 @@ public final class GboardFastAccessBarSettingsFeature
             applyBtn.setTypeface(Typeface.DEFAULT_BOLD);
             applyBtn.setTextColor(dark ? Color.parseColor("#0F172A") : Color.WHITE);
             applyBtn.setGravity(Gravity.CENTER);
-            applyBtn.setPadding(dp(16), dp(11), dp(16), dp(11));
-            applyBtn.setBackground(ripple(rounded(accent, 0, dp(16)), rippleColor));
+            applyBtn.setPadding(dp(16), dp(12), dp(16), dp(12));
+            applyBtn.setBackground(ripple(rounded(accent, 0, dp(22)), rippleColor));
             applyBtn.setVisibility(View.GONE);
             applyBtn.setOnClickListener(v -> {
-                dirty = false;
                 applyBtn.setVisibility(View.GONE);
                 GboardPatchesSettingsContract.requestTargetRestart(host);
             });
             LayoutParams lp = new LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            lp.bottomMargin = dp(10);
+            lp.bottomMargin = dp(12);
             addView(applyBtn, lp);
         }
 
         private void buildSearchAndChips(Context ctx) {
-            LinearLayout searchRow = new LinearLayout(ctx);
+            searchRow = new LinearLayout(ctx);
             searchRow.setOrientation(HORIZONTAL);
             searchRow.setGravity(Gravity.CENTER_VERTICAL);
             searchRow.setPadding(dp(14), dp(2), dp(8), dp(2));
-            searchRow.setBackground(rounded(cardBg, cardStroke, dp(22)));
+            searchRow.setBackground(rounded(cardBg, 0, dp(24)));
             LayoutParams sLp = new LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, dp(46));
-            sLp.bottomMargin = dp(8);
+                    ViewGroup.LayoutParams.MATCH_PARENT, dp(48));
+            sLp.bottomMargin = dp(10);
             addView(searchRow, sLp);
 
             ImageView icon = new ImageView(ctx);
@@ -284,25 +331,46 @@ public final class GboardFastAccessBarSettingsFeature
             searchInput = new EditText(ctx);
             searchInput.setBackground(null);
             searchInput.setSingleLine(true);
-            searchInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+            searchInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
+            searchInput.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
+            searchInput.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
             searchInput.setTextColor(textPrimary);
             searchInput.setHintTextColor(textSecondary);
             searchInput.setHint(GboardFastAccessBarSettings.localized(
                     ctx, "Поиск приложения или пакета", "Search app or package"));
+            searchInput.setOnFocusChangeListener((v, hasFocus) -> {
+                searchFocused = hasFocus;
+                updateSearchCompactMode();
+                if (hasFocus) {
+                    scrollSearchToTop();
+                }
+            });
+            searchInput.setOnEditorActionListener((v, actionId, event) -> {
+                if (actionId == EditorInfo.IME_ACTION_SEARCH
+                        || actionId == EditorInfo.IME_ACTION_DONE) {
+                    hideKeyboard();
+                    return true;
+                }
+                return false;
+            });
             searchInput.addTextChangedListener(new TextWatcher() {
                 @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
                 @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
                 @Override public void afterTextChanged(Editable s) {
                     query = s != null ? s.toString().trim().toLowerCase(Locale.ROOT) : "";
                     clearSearchBtn.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
+                    updateSearchCompactMode();
                     renderList();
+                    if (!query.isEmpty()) {
+                        scrollSearchToTop();
+                    }
                 }
             });
             searchRow.addView(searchInput, new LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
 
             TextView xBtn = new TextView(ctx);
             xBtn.setText("×");
-            xBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f);
+            xBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20f);
             xBtn.setTextColor(textSecondary);
             xBtn.setGravity(Gravity.CENTER);
             xBtn.setVisibility(View.GONE);
@@ -310,18 +378,35 @@ public final class GboardFastAccessBarSettingsFeature
             clearSearchBtn = xBtn;
             searchRow.addView(xBtn, new LayoutParams(dp(34), dp(34)));
 
+            doneSearchBtn = new TextView(ctx);
+            doneSearchBtn.setText(GboardFastAccessBarSettings.localized(ctx, "Готово", "Done"));
+            doneSearchBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            doneSearchBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            doneSearchBtn.setTextColor(accent);
+            doneSearchBtn.setGravity(Gravity.CENTER);
+            doneSearchBtn.setPadding(dp(10), 0, dp(10), 0);
+            doneSearchBtn.setVisibility(View.GONE);
+            doneSearchBtn.setOnClickListener(v -> {
+                searchInput.clearFocus();
+                hideKeyboard();
+                updateSearchCompactMode();
+            });
+            searchRow.addView(doneSearchBtn, new LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
+
             LinearLayout chips = new LinearLayout(ctx);
             chips.setOrientation(HORIZONTAL);
             chips.setGravity(Gravity.CENTER_VERTICAL);
             LayoutParams cLp = new LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            cLp.bottomMargin = dp(10);
+            cLp.bottomMargin = dp(12);
             addView(chips, cLp);
 
             chipSystem = makeChip(ctx, GboardFastAccessBarSettings.localized(
                     ctx, "Системные", "System apps"));
             chipSystem.setOnClickListener(v -> {
+                if (!stockEnabled) return;
                 boolean next = !GboardFastAccessBarSettings.isShowSystemApps(ctx);
                 GboardFastAccessBarSettings.setShowSystemApps(ctx, next);
                 updateChipsUi();
@@ -335,6 +420,7 @@ public final class GboardFastAccessBarSettingsFeature
             chipClear = makeChip(ctx, GboardFastAccessBarSettings.localized(
                     ctx, "Сбросить список", "Reset list"));
             chipClear.setOnClickListener(v -> {
+                if (!stockEnabled) return;
                 String mode = GboardFastAccessBarSettings.getMode(ctx);
                 if (GboardFastAccessBarSettings.MODE_ONLY_SELECTED.equals(mode)) {
                     GboardFastAccessBarSettings.setAllowedPackages(ctx, Collections.emptySet());
@@ -345,20 +431,36 @@ public final class GboardFastAccessBarSettingsFeature
                 updateModeUi();
                 renderList();
             });
-            chips.addView(chipClear, new LayoutParams(
+            LayoutParams clrLp = new LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, dp(34));
+            clrLp.rightMargin = dp(8);
+            chips.addView(chipClear, clrLp);
+
+            resultCountChip = makeChip(ctx, "");
+            resultCountChip.setTextColor(textSecondary);
+            resultCountChip.setVisibility(View.GONE);
+            chips.addView(resultCountChip, new LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, dp(34)));
 
             updateChipsUi();
         }
 
         private void buildListArea(Context ctx) {
+            listCard = new LinearLayout(ctx);
+            listCard.setOrientation(VERTICAL);
+            listCard.setBackground(rounded(cardBg, 0, dp(22)));
+            addView(listCard, new LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+
             FrameLayout loadingWrap = new FrameLayout(ctx);
             loadingBar = new ProgressBar(ctx);
-            FrameLayout.LayoutParams pbLp = new FrameLayout.LayoutParams(dp(28), dp(28), Gravity.CENTER);
-            pbLp.topMargin = dp(20);
-            pbLp.bottomMargin = dp(20);
+            FrameLayout.LayoutParams pbLp = new FrameLayout.LayoutParams(
+                    dp(28), dp(28), Gravity.CENTER);
+            pbLp.topMargin = dp(24);
+            pbLp.bottomMargin = dp(24);
             loadingWrap.addView(loadingBar, pbLp);
-            addView(loadingWrap, new LayoutParams(
+            listCard.addView(loadingWrap, new LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
 
@@ -368,21 +470,73 @@ public final class GboardFastAccessBarSettingsFeature
             emptyLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
             emptyLabel.setTextColor(textSecondary);
             emptyLabel.setGravity(Gravity.CENTER);
-            emptyLabel.setPadding(dp(16), dp(24), dp(16), dp(24));
+            emptyLabel.setPadding(dp(16), dp(28), dp(16), dp(28));
             emptyLabel.setVisibility(View.GONE);
-            addView(emptyLabel, new LayoutParams(
+            listCard.addView(emptyLabel, new LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
 
             listContainer = new LinearLayout(ctx);
             listContainer.setOrientation(VERTICAL);
-            addView(listContainer, new LayoutParams(
+            listCard.addView(listContainer, new LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
         }
 
+        private void setControlsEnabled(boolean enabled) {
+            float alpha = enabled ? 1f : 0.48f;
+            modeCard.setAlpha(alpha);
+            searchRow.setAlpha(alpha);
+            chipSystem.setAlpha(alpha);
+            chipClear.setAlpha(alpha);
+            listCard.setAlpha(alpha);
+            searchInput.setEnabled(enabled);
+            tabAllExcept.setEnabled(enabled);
+            tabOnlySelected.setEnabled(enabled);
+            chipSystem.setEnabled(enabled);
+            chipClear.setEnabled(enabled);
+        }
+
+        private void updateSearchCompactMode() {
+            boolean compact = searchFocused || !query.isEmpty();
+            modeCard.setVisibility(compact ? View.GONE : View.VISIBLE);
+            doneSearchBtn.setVisibility(compact ? View.VISIBLE : View.GONE);
+        }
+
+        private void scrollSearchToTop() {
+            mainHandler.postDelayed(() -> {
+                try {
+                    ViewParent parent = getParent();
+                    while (parent != null) {
+                        if (parent instanceof ScrollView) {
+                            ScrollView sv = (ScrollView) parent;
+                            int[] locSearch = new int[2];
+                            int[] locScroll = new int[2];
+                            searchRow.getLocationInWindow(locSearch);
+                            sv.getLocationInWindow(locScroll);
+                            int targetY = Math.max(0, sv.getScrollY() + (locSearch[1] - locScroll[1]) - dp(12));
+                            sv.smoothScrollTo(0, targetY);
+                            return;
+                        }
+                        parent = parent.getParent();
+                    }
+                } catch (Throwable ignored) {
+                }
+            }, 80L);
+        }
+
+        private void hideKeyboard() {
+            try {
+                InputMethodManager imm = (InputMethodManager) getContext()
+                        .getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm != null && searchInput != null) {
+                    imm.hideSoftInputFromWindow(searchInput.getWindowToken(), 0);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+
         private void markDirty() {
-            dirty = true;
             if (applyBtn != null) {
                 applyBtn.setVisibility(View.VISIBLE);
             }
@@ -425,12 +579,12 @@ public final class GboardFastAccessBarSettingsFeature
             Context ctx = getContext();
             boolean showSys = GboardFastAccessBarSettings.isShowSystemApps(ctx);
             chipSystem.setBackground(ripple(
-                    rounded(showSys ? accentSoft : cardBg, showSys ? accent : cardStroke, dp(17)),
+                    rounded(showSys ? accentSoft : cardBg, 0, dp(17)),
                     rippleColor));
             chipSystem.setTextColor(showSys ? accent : textSecondary);
             chipSystem.setTypeface(showSys ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
 
-            chipClear.setBackground(ripple(rounded(cardBg, cardStroke, dp(17)), rippleColor));
+            chipClear.setBackground(ripple(rounded(cardBg, 0, dp(17)), rippleColor));
             chipClear.setTextColor(textSecondary);
         }
 
@@ -442,22 +596,41 @@ public final class GboardFastAccessBarSettingsFeature
                 List<AppEntry> result = new ArrayList<AppEntry>();
                 try {
                     PackageManager pm = appCtx.getPackageManager();
-                    Set<String> launcherPackages = new HashSet<String>();
+                    Set<String> seen = new HashSet<String>();
+                    String selfPkg = appCtx.getPackageName();
+
+                    // 1. Load ALL launcher apps first so Termux, Telegram, browsers, etc. always appear with real icons.
                     Intent mainIntent = new Intent(Intent.ACTION_MAIN);
                     mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
                     List<ResolveInfo> launchers = pm.queryIntentActivities(mainIntent, 0);
                     if (launchers != null) {
                         for (ResolveInfo ri : launchers) {
-                            if (ri != null && ri.activityInfo != null
-                                    && !TextUtils.isEmpty(ri.activityInfo.packageName)) {
-                                launcherPackages.add(ri.activityInfo.packageName);
+                            if (ri == null || ri.activityInfo == null) {
+                                continue;
                             }
+                            String pkg = ri.activityInfo.packageName;
+                            if (TextUtils.isEmpty(pkg) || pkg.equals(selfPkg) || !seen.add(pkg)) {
+                                continue;
+                            }
+                            CharSequence rawLabel = null;
+                            try {
+                                rawLabel = ri.loadLabel(pm);
+                            } catch (Throwable ignored) {
+                            }
+                            String label = rawLabel != null && rawLabel.length() > 0
+                                    ? rawLabel.toString()
+                                    : pkg;
+                            Drawable icon = null;
+                            try {
+                                icon = ri.loadIcon(pm);
+                            } catch (Throwable ignored) {
+                            }
+                            result.add(new AppEntry(pkg, label, false, icon));
                         }
                     }
 
+                    // 2. Merge remaining installed packages (mostly system apps without launcher icon).
                     List<ApplicationInfo> installed = pm.getInstalledApplications(0);
-                    Set<String> seen = new HashSet<String>();
-                    String selfPkg = appCtx.getPackageName();
                     if (installed != null) {
                         for (ApplicationInfo info : installed) {
                             if (info == null || TextUtils.isEmpty(info.packageName)
@@ -465,11 +638,13 @@ public final class GboardFastAccessBarSettingsFeature
                                     || !seen.add(info.packageName)) {
                                 continue;
                             }
-                            boolean hasLauncher = launcherPackages.contains(info.packageName);
                             boolean isSystem = (info.flags & ApplicationInfo.FLAG_SYSTEM) != 0
-                                    && (info.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0
-                                    && !hasLauncher;
-                            CharSequence rawLabel = info.loadLabel(pm);
+                                    && (info.flags & ApplicationInfo.FLAG_UPDATED_SYSTEM_APP) == 0;
+                            CharSequence rawLabel = null;
+                            try {
+                                rawLabel = info.loadLabel(pm);
+                            } catch (Throwable ignored) {
+                            }
                             String label = rawLabel != null && rawLabel.length() > 0
                                     ? rawLabel.toString()
                                     : info.packageName;
@@ -481,7 +656,9 @@ public final class GboardFastAccessBarSettingsFeature
                             result.add(new AppEntry(info.packageName, label, isSystem, icon));
                         }
                     }
+
                     Collator collator = Collator.getInstance(Locale.getDefault());
+                    collator.setStrength(Collator.PRIMARY);
                     Collections.sort(result, new Comparator<AppEntry>() {
                         @Override
                         public int compare(AppEntry a, AppEntry b) {
@@ -518,7 +695,8 @@ public final class GboardFastAccessBarSettingsFeature
             List<AppEntry> others = new ArrayList<AppEntry>();
             for (AppEntry entry : allApps) {
                 boolean isOverridden = overrides.contains(entry.packageName);
-                if (entry.isSystem && !showSystem && !isOverridden) {
+                // When actively searching, search across all visible apps (and system apps if user matches package name).
+                if (entry.isSystem && !showSystem && !isOverridden && query.isEmpty()) {
                     continue;
                 }
                 if (!query.isEmpty()) {
@@ -535,33 +713,49 @@ public final class GboardFastAccessBarSettingsFeature
                 }
             }
 
+            int total = pinned.size() + others.size();
+            if (!query.isEmpty()) {
+                resultCountChip.setText(GboardFastAccessBarSettings.localized(
+                        ctx, "Найдено: " + total, "Found: " + total));
+                resultCountChip.setVisibility(View.VISIBLE);
+            } else {
+                resultCountChip.setVisibility(View.GONE);
+            }
+
             listContainer.removeAllViews();
-            if (pinned.isEmpty() && others.isEmpty()) {
+            if (total == 0) {
                 emptyLabel.setVisibility(View.VISIBLE);
                 return;
             }
             emptyLabel.setVisibility(View.GONE);
 
-            for (AppEntry entry : pinned) {
-                listContainer.addView(createAppRow(ctx, entry, onlySelected));
-            }
-            for (AppEntry entry : others) {
-                listContainer.addView(createAppRow(ctx, entry, onlySelected));
+            List<AppEntry> combined = new ArrayList<AppEntry>(total);
+            combined.addAll(pinned);
+            combined.addAll(others);
+
+            for (int i = 0; i < combined.size(); i++) {
+                listContainer.addView(createAppRow(ctx, combined.get(i)));
+                if (i < combined.size() - 1) {
+                    View divider = new View(ctx);
+                    divider.setBackgroundColor(dividerColor);
+                    LayoutParams dvLp = new LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1) / 2));
+                    dvLp.leftMargin = dp(64);
+                    dvLp.rightMargin = dp(16);
+                    listContainer.addView(divider, dvLp);
+                }
             }
         }
 
-        private View createAppRow(Context ctx, AppEntry entry, boolean onlySelected) {
+        private View createAppRow(Context ctx, AppEntry entry) {
             LinearLayout row = new LinearLayout(ctx);
             row.setOrientation(HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(12), dp(10), dp(12), dp(10));
-            row.setBackground(ripple(rounded(cardBg, cardStroke, dp(18)), rippleColor));
-
-            LayoutParams rLp = new LayoutParams(
+            row.setPadding(dp(16), dp(12), dp(16), dp(12));
+            row.setBackground(ripple(null, rippleColor));
+            row.setLayoutParams(new LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
-            rLp.bottomMargin = dp(6);
-            row.setLayoutParams(rLp);
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
 
             ImageView iconView = new ImageView(ctx);
             iconView.setScaleType(ImageView.ScaleType.FIT_CENTER);
@@ -570,8 +764,8 @@ public final class GboardFastAccessBarSettingsFeature
             } else {
                 iconView.setImageResource(android.R.drawable.sym_def_app_icon);
             }
-            LayoutParams icLp = new LayoutParams(dp(40), dp(40));
-            icLp.rightMargin = dp(12);
+            LayoutParams icLp = new LayoutParams(dp(38), dp(38));
+            icLp.rightMargin = dp(14);
             row.addView(iconView, icLp);
 
             LinearLayout texts = new LinearLayout(ctx);
@@ -580,7 +774,7 @@ public final class GboardFastAccessBarSettingsFeature
 
             TextView title = new TextView(ctx);
             title.setText(entry.label);
-            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f);
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15.5f);
             title.setTextColor(textPrimary);
             title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             title.setMaxLines(1);
@@ -596,18 +790,23 @@ public final class GboardFastAccessBarSettingsFeature
             texts.addView(pkg);
 
             Switch toggle = new Switch(ctx);
+            applyUnifiedSwitchDrawables(toggle);
             boolean enabled = GboardFastAccessBarSettings.isAppEnabled(ctx, entry.packageName);
             toggle.setChecked(enabled);
             toggle.setClickable(false);
             toggle.setFocusable(false);
-            styleSwitch(toggle);
+            toggle.setEnabled(stockEnabled);
             LayoutParams swLp = new LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT);
-            swLp.leftMargin = dp(8);
+            swLp.leftMargin = dp(12);
             row.addView(toggle, swLp);
 
+            row.setEnabled(stockEnabled);
             row.setOnClickListener(v -> {
+                if (!stockEnabled) {
+                    return;
+                }
                 boolean next = !toggle.isChecked();
                 toggle.setChecked(next);
                 GboardFastAccessBarSettings.setAppEnabled(ctx, entry.packageName, next);
@@ -618,30 +817,26 @@ public final class GboardFastAccessBarSettingsFeature
             return row;
         }
 
-        private void styleSwitch(Switch s) {
-            try {
-                int[][] states = new int[][] {
-                        new int[] { android.R.attr.state_checked },
-                        new int[] {}
-                };
-                int[] thumbColors = new int[] {
-                        Color.WHITE,
-                        dark ? Color.parseColor("#CBD5E1") : Color.WHITE
-                };
-                int[] trackColors = new int[] {
-                        accent,
-                        dark ? Color.parseColor("#3E434E") : Color.parseColor("#CFD6E3")
-                };
-                s.setThumbTintList(new ColorStateList(states, thumbColors));
-                s.setTrackTintList(new ColorStateList(states, trackColors));
-            } catch (Throwable ignored) {
-            }
+        private void applyUnifiedSwitchDrawables(Switch switchView) {
+            float density = getResources().getDisplayMetrics().density;
+            int offTrack = dark ? Color.parseColor("#545963") : Color.parseColor("#9DA1A8");
+            GboardPatchesSwitchDrawables.Colors colors = new GboardPatchesSwitchDrawables.Colors(
+                    accent,
+                    offTrack,
+                    offTrack,
+                    Color.WHITE,
+                    Color.WHITE,
+                    accent);
+            switchView.setShowText(false);
+            switchView.setSwitchMinWidth(dp(GboardPatchesSwitchDrawables.TRACK_WIDTH_DP));
+            switchView.setThumbDrawable(new GboardPatchesSwitchDrawables.ThumbDrawable(density, colors));
+            switchView.setTrackDrawable(new GboardPatchesSwitchDrawables.TrackDrawable(density, colors));
         }
 
         private TextView makeTab(Context ctx, String text) {
             TextView tv = new TextView(ctx);
             tv.setText(text);
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
+            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
             tv.setGravity(Gravity.CENTER);
             tv.setMaxLines(1);
             tv.setEllipsize(TextUtils.TruncateAt.END);
@@ -650,7 +845,7 @@ public final class GboardFastAccessBarSettingsFeature
 
         private void styleTab(TextView tv, boolean active) {
             if (active) {
-                tv.setBackground(rounded(cardBg, 0, dp(11)));
+                tv.setBackground(rounded(cardBg, 0, dp(12)));
                 tv.setTextColor(accent);
                 tv.setTypeface(Typeface.DEFAULT_BOLD);
             } else {

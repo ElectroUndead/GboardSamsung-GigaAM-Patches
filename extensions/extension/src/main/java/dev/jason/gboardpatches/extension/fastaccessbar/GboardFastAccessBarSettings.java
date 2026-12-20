@@ -13,6 +13,7 @@ import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -39,9 +40,70 @@ public final class GboardFastAccessBarSettings {
     public static final String MODE_ONLY_SELECTED = "only_selected";
     public static final String ALL_APPS_VALUE = "*";
 
+    private static final String[] KNOWN_STOCK_KEYS = new String[] {
+            "pref_key_enable_fast_access_bar",
+            "enable_fast_access_bar",
+            "pref_key_fast_access_bar",
+            "fast_access_bar_enabled",
+            "show_fast_access_bar"
+    };
+
     private static volatile String cachedFlagValue;
 
     private GboardFastAccessBarSettings() {
+    }
+
+    /**
+     * Checks Gboard's own SharedPreferences toggle for the Emoji Fast-Access Bar.
+     * Returns {@code true} if the stock key is enabled or not yet explicitly stored.
+     */
+    public static boolean isStockFastAccessBarEnabled(Context context) {
+        if (context == null) {
+            return true;
+        }
+        try {
+            String pkg = context.getPackageName();
+            if (TextUtils.isEmpty(pkg)) {
+                return true;
+            }
+            SharedPreferences stock = GboardPatchesSettings.openPreferences(
+                    context, pkg + "_preferences");
+            if (stock == null) {
+                return true;
+            }
+            Map<String, ?> all = stock.getAll();
+            if (all == null || all.isEmpty()) {
+                return true;
+            }
+            for (String key : KNOWN_STOCK_KEYS) {
+                if (all.containsKey(key)) {
+                    Object val = all.get(key);
+                    if (val instanceof Boolean) {
+                        return (Boolean) val;
+                    }
+                    if (val instanceof String) {
+                        return Boolean.parseBoolean((String) val);
+                    }
+                }
+            }
+            // Fallback discovery: look for an unambiguous boolean fast_access_bar toggle key.
+            for (Map.Entry<String, ?> entry : all.entrySet()) {
+                String k = entry.getKey();
+                Object v = entry.getValue();
+                if (k == null || !(v instanceof Boolean)) {
+                    continue;
+                }
+                String lower = k.toLowerCase(Locale.ROOT);
+                if (lower.contains("fast_access_bar")
+                        && !lower.contains("frequently_used")
+                        && !lower.contains("whitelist")
+                        && !lower.contains("default_emoji")) {
+                    return (Boolean) v;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return true;
     }
 
     public static String getMode(Context context) {
@@ -195,17 +257,6 @@ public final class GboardFastAccessBarSettings {
             return result;
         }
         try {
-            List<ApplicationInfo> apps = pm.getInstalledApplications(0);
-            if (apps != null) {
-                for (ApplicationInfo info : apps) {
-                    if (info != null && !TextUtils.isEmpty(info.packageName)) {
-                        result.add(info.packageName);
-                    }
-                }
-            }
-        } catch (Throwable ignored) {
-        }
-        try {
             Intent mainIntent = new Intent(Intent.ACTION_MAIN);
             mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
             List<ResolveInfo> launchers = pm.queryIntentActivities(mainIntent, 0);
@@ -214,6 +265,17 @@ public final class GboardFastAccessBarSettings {
                     if (ri != null && ri.activityInfo != null
                             && !TextUtils.isEmpty(ri.activityInfo.packageName)) {
                         result.add(ri.activityInfo.packageName);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            List<ApplicationInfo> apps = pm.getInstalledApplications(0);
+            if (apps != null) {
+                for (ApplicationInfo info : apps) {
+                    if (info != null && !TextUtils.isEmpty(info.packageName)) {
+                        result.add(info.packageName);
                     }
                 }
             }
@@ -284,6 +346,12 @@ public final class GboardFastAccessBarSettings {
     }
 
     static String buildSummary(Context context) {
+        if (!isStockFastAccessBarEnabled(context)) {
+            return localized(
+                    context,
+                    "Доступно после включения панели эмодзи в штатных настройках Gboard",
+                    "Available after enabling the emoji bar in Gboard settings");
+        }
         String mode = getMode(context);
         if (MODE_ONLY_SELECTED.equals(mode)) {
             int count = getAllowedPackages(context).size();
