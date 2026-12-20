@@ -48,6 +48,7 @@ import java.util.concurrent.Executors;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesIcons;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSwitchDrawables;
+import dev.jason.gboardpatches.extension.settings.GboardRestartPendingChanges;
 
 /**
  * Samsung One UI-style per-app picker for Gboard's top Emoji Fast-Access Bar (#61).
@@ -104,8 +105,12 @@ public final class GboardFastAccessBarSettingsFeature
         List<GboardPatchesSettingsContract.Row> rows = new ArrayList<GboardPatchesSettingsContract.Row>();
         rows.add(new GboardPatchesSettingsContract.CustomViewRow(AppPickerView::new));
 
+        String toolbarTitle = GboardFastAccessBarSettings.localized(
+                ctx,
+                "Панель эмодзи",
+                "Emoji bar");
         return new GboardPatchesSettingsContract.Screen(
-                title,
+                toolbarTitle,
                 badge,
                 title,
                 summary,
@@ -200,6 +205,7 @@ public final class GboardFastAccessBarSettingsFeature
             buildSearchAndChips(ctx);
             buildListArea(ctx);
             updateModeUi();
+            observeRestartState(ctx);
 
             if (!stockEnabled) {
                 setControlsEnabled(false);
@@ -536,7 +542,20 @@ public final class GboardFastAccessBarSettingsFeature
             }
         }
 
+        private void observeRestartState(Context ctx) {
+            try {
+                Locale loc = Locale.getDefault();
+                String tag = loc != null ? loc.toLanguageTag() : "";
+                GboardRestartPendingChanges.observe(
+                        "fast_access_bar_policy",
+                        GboardFastAccessBarSettings.buildRestartStateToken(ctx),
+                        tag);
+            } catch (Throwable ignored) {
+            }
+        }
+
         private void markDirty() {
+            observeRestartState(getContext());
             if (applyBtn != null) {
                 applyBtn.setVisibility(View.VISIBLE);
             }

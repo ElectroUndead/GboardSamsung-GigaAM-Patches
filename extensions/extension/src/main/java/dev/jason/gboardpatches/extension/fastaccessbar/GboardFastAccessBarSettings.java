@@ -345,6 +345,15 @@ public final class GboardFastAccessBarSettings {
         return en;
     }
 
+    static String buildRestartStateToken(Context context) {
+        if (context == null) {
+            return MODE_ALL_EXCEPT + "||";
+        }
+        return getMode(context)
+                + "|" + joinSorted(getAllowedPackages(context))
+                + "|" + joinSorted(getExcludedPackages(context));
+    }
+
     static String buildSummary(Context context) {
         if (!isStockFastAccessBarEnabled(context)) {
             return localized(

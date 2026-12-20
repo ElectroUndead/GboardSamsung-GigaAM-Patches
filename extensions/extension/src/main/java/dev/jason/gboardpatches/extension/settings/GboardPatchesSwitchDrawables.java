@@ -13,13 +13,17 @@ import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
 /**
- * Unified Samsung One UI-style switch drawables used across all GboardSamsung settings screens.
+ * Unified Samsung One UI 8-style switch drawables used across all GboardSamsung settings screens.
+ *
+ * <p>Proportions match One UI 8 precisely: 36x20dp slim pill track with a 16dp circular white
+ * thumb. {@code THUMB_BOX_DP} is kept at 18dp so Android's {@code Switch.onMeasure()}
+ * ({@code max(mSwitchMinWidth, 2 * mThumbWidth)}) never stretches the track past 36dp.
  */
 public final class GboardPatchesSwitchDrawables {
-    public static final int TRACK_WIDTH_DP = 40;
-    public static final int TRACK_HEIGHT_DP = 22;
-    public static final int THUMB_BOX_DP = 24;
-    public static final int HORIZONTAL_PADDING_DP = 2;
+    public static final int TRACK_WIDTH_DP = 36;
+    public static final int TRACK_HEIGHT_DP = 20;
+    public static final int THUMB_BOX_DP = 18;
+    public static final int HORIZONTAL_PADDING_DP = 0;
     private static final long ANIMATION_DURATION_MS = 160L;
 
     private GboardPatchesSwitchDrawables() {
@@ -188,7 +192,6 @@ public final class GboardPatchesSwitchDrawables {
             rect.set(bounds.left, top, bounds.right, top + height);
             float radius = height / 2f;
 
-            // Smooth One UI 8 neutral gray OFF track -> vivid accent ON track, no heavy border.
             int offTrack = resolveOffTrackColor(colors.uncheckedTrack);
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(blend(offTrack, colors.checkedTrack, checkedProgress));
@@ -199,10 +202,8 @@ public final class GboardPatchesSwitchDrawables {
             float lum = (0.299f * Color.red(base) + 0.587f * Color.green(base)
                     + 0.114f * Color.blue(base)) / 255f;
             if (lum > 0.55f) {
-                // Light mode: crisp medium-soft One UI gray pill.
                 return Color.parseColor("#9DA1A8");
             }
-            // Dark mode: balanced slate pill.
             return Color.parseColor("#545963");
         }
     }
@@ -230,23 +231,23 @@ public final class GboardPatchesSwitchDrawables {
             }
             float centerX = bounds.exactCenterX();
             float centerY = bounds.exactCenterY();
-            // Sleek One UI circular thumb: 18dp resting, 19.5dp when pressed.
-            float radiusDp = 9f + (1.5f * pressedProgress);
+            // Crisp One UI 8 circular thumb: 16dp diameter resting inside 20dp track, 17.6dp pressed.
+            float radiusDp = 8f + (0.8f * pressedProgress);
             float radius = radiusDp * density;
 
-            // Soft subtle shadow halo so the pure white thumb pops cleanly like One UI 8.
+            // Soft shadow halo.
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(Color.argb(Math.round(28 + 10 * checkedProgress), 0, 0, 0));
-            canvas.drawCircle(centerX, centerY + (0.75f * density), radius + (0.4f * density), paint);
+            canvas.drawCircle(centerX, centerY + (0.65f * density), radius + (0.35f * density), paint);
 
-            // Crisp pure white circular thumb with no checkmark.
+            // Pure white circular thumb without checkmark.
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(Color.WHITE);
             canvas.drawCircle(centerX, centerY, radius, paint);
 
-            // Ultra-thin hairline border so white thumb stays defined on light tracks.
+            // Subtle hairline border.
             paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(Math.max(1f, 0.7f * density));
+            paint.setStrokeWidth(Math.max(1f, 0.65f * density));
             paint.setColor(blend(Color.argb(46, 0, 0, 0), Color.argb(24, 0, 0, 0), checkedProgress));
             canvas.drawCircle(centerX, centerY, radius, paint);
         }
