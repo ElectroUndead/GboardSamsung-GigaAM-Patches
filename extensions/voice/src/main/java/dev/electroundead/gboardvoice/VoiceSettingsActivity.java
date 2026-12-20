@@ -214,7 +214,7 @@ public final class VoiceSettingsActivity extends Activity {
         btnRow.setOrientation(LinearLayout.HORIZONTAL);
         downloadBtn = makePillButton("Скачать модель", true);
         downloadBtn.setOnClickListener(v -> onDownloadClicked());
-        delBtn = makePillButton("Удалить", false);
+        delBtn = makePillButton("Удалить модель", false);
         delBtn.setOnClickListener(v -> {
             VoiceModelManager.deleteAllModels(this);
             refreshModelStatus();
@@ -256,16 +256,13 @@ public final class VoiceSettingsActivity extends Activity {
         addSwitchRow(
                 spaceCard,
                 "Голос по правой части пробела",
-                "Быстрый запуск диктовки нажатием на правый край пробела",
+                "Удерживайте правый край пробела, пока говорите; отпустили — текст вставился",
                 VoiceSettings.isSpacebarVoiceEnabled(this),
-                c -> VoiceSettings.setSpacebarVoiceEnabled(this, c));
-        addDivider(spaceCard);
-        addSwitchRow(
-                spaceCard,
-                "Запись по удержанию пробела",
-                "Удерживайте пробел пока говорите; если выключено — нажатие старт/стоп",
-                VoiceSettings.isSpacebarHoldMode(this),
-                c -> VoiceSettings.setSpacebarHoldMode(this, c));
+                c -> {
+                    VoiceSettings.setSpacebarVoiceEnabled(this, c);
+                    // Push-to-talk is the only spacebar mode now; no separate toggle.
+                    VoiceSettings.setSpacebarHoldMode(this, true);
+                });
         addDivider(spaceCard);
         addSwitchRow(
                 spaceCard,
@@ -316,7 +313,7 @@ public final class VoiceSettingsActivity extends Activity {
             i.setType("*/*");
             startActivityForResult(i, REQ_IMPORT_YDIC);
         });
-        Button delDictBtn = makePillButton("Удалить", false);
+        Button delDictBtn = makePillButton("Удалить словарь", false);
         delDictBtn.setOnClickListener(v -> {
             File priv = dev.electroundead.gboardvoice.yandexdict.GboardYandexDictSettings.getPrivateDictFile(this);
             if (priv.exists()) priv.delete();

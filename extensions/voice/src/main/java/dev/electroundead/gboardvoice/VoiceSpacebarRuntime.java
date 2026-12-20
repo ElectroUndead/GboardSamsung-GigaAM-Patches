@@ -106,9 +106,8 @@ public final class VoiceSpacebarRuntime {
             cancelHoldTimer();
             if (sHoldingVoice) {
                 sHoldingVoice = false;
-                if (VoiceSettings.isSpacebarHoldMode(ctx)) {
-                    VoiceRuntime.stopFromSpacebar();
-                }
+                // Push-to-talk: releasing the spacebar always stops and inserts.
+                VoiceRuntime.stopFromSpacebar();
                 return true;
             }
         }
