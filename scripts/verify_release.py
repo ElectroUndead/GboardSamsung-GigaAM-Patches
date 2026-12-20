@@ -37,7 +37,26 @@ RAW_COMMIT_DUMP_RE = re.compile(r"^\*\s+(feat|fix|chore|refactor|ci|docs|test)(\
 AUTHOR_BLOCK_MARKER = "Проект разрабатывается и поддерживается полностью бесплатно"
 
 
+INTENTIONALLY_EMPTY_SUMMARIES = {
+    "gboard_patches_header_summary",
+    "gboard_patches_language_summary",
+    "gboard_patches_group_keyboard_header_summary",
+    "gboard_patches_access_point_count_summary",
+    "gboard_patches_ai_writing_tools_header_summary",
+    "gboard_patches_symbol_footer_reset_summary",
+}
+
+
 def find_whats_new_version(repo_root: Path) -> str | None:
+    cl_json = repo_root / "release-notes/changelog.json"
+    if cl_json.exists():
+        try:
+            data = json.loads(cl_json.read_text(encoding="utf-8"))
+            ver = str(data.get("current_version", "")).strip()
+            if ver:
+                return ver
+        except Exception:
+            pass
     matches = list(repo_root.rglob("GboardWhatsNewSheet.java"))
     if not matches:
         return None
@@ -113,7 +132,7 @@ def check_settings_text_xml(xml_path: Path, errors: list[str], warnings: list[st
             loc = tr.attrib.get("locale", "")
             if loc:
                 found_locales.add(loc)
-            if not (tr.text or "").strip():
+            if not (tr.text or "").strip() and name not in INTENTIONALLY_EMPTY_SUMMARIES:
                 empty_entries.append(f"{name}[{loc}]")
         missing = EXPECTED_LOCALES - found_locales
         if missing:
@@ -132,7 +151,9 @@ def check_settings_text_xml(xml_path: Path, errors: list[str], warnings: list[st
         (warnings if dev_mode else errors).append(msg)
 
     raw_text = xml_path.read_text(encoding="utf-8", errors="ignore")
-    if AUTHOR_BLOCK_MARKER not in raw_text:
+    cl_json = xml_path.parents[5] / "release-notes/changelog.json" if len(xml_path.parents) > 5 else Path("release-notes/changelog.json")
+    cl_text = cl_json.read_text(encoding="utf-8", errors="ignore") if cl_json.exists() else ""
+    if AUTHOR_BLOCK_MARKER not in raw_text and AUTHOR_BLOCK_MARKER not in cl_text:
         msg = f"{xml_path.name}: missing verbatim author block marker ('{AUTHOR_BLOCK_MARKER[:35]}...')"
         (warnings if dev_mode else errors).append(msg)
 

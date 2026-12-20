@@ -102,7 +102,7 @@ def build_github_release_md(data: dict[str, Any]) -> str:
     if data.get("closed_issues"):
         ru_parts.append("#### Закрытые issues\n" + "\n".join(_format_issues(data["closed_issues"], "ru")))
     if data.get("author_note_ru"):
-        ru_parts.append("#### От меня\n" + _clean_text(data["author_note_ru"]))
+        ru_parts.append("#### От автора\n" + _clean_text(data["author_note_ru"]))
 
     return "\n\n".join(en_parts) + "\n\n" + "\n\n".join(ru_parts) + "\n"
 
