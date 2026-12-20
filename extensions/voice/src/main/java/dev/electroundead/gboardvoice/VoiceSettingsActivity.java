@@ -315,11 +315,10 @@ public final class VoiceSettingsActivity extends Activity {
         });
         Button delDictBtn = makePillButton("Удалить словарь", false);
         delDictBtn.setOnClickListener(v -> {
-            File priv = dev.electroundead.gboardvoice.yandexdict.GboardYandexDictSettings.getPrivateDictFile(this);
-            if (priv.exists()) priv.delete();
-            dev.electroundead.gboardvoice.yandexdict.GboardYandexDictSettings.setCustomFilePath(this, null);
+            boolean ok = dev.electroundead.gboardvoice.yandexdict.GboardYandexDictSettings.deleteDict(this);
             refreshDictStatus();
-            Toast.makeText(this, "Локальная копия словаря удалена", Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, ok ? "Словарь удалён" : "Не удалось удалить файл словаря",
+                    Toast.LENGTH_SHORT).show();
         });
         dRow.addView(pickDictBtn, new LinearLayout.LayoutParams(0, dp(40), 1f));
         dRow.addView(new View(this), new LinearLayout.LayoutParams(dp(8), 1));
@@ -673,6 +672,9 @@ public final class VoiceSettingsActivity extends Activity {
             dictStatusView.setText(String.format("Файл: %s (%.1f МБ)",
                     active.getName(), active.length() / (1024f * 1024f)));
             dictStatusView.setTextColor(colorOk);
+        } else if (dev.electroundead.gboardvoice.yandexdict.GboardYandexDictSettings.isDownloadSuppressed(this)) {
+            dictStatusView.setText("Словарь удалён. Чтобы вернуть, выберите файл .ydic кнопкой ниже.");
+            dictStatusView.setTextColor(colorWarn);
         } else {
             dictStatusView.setText("Файл .ydic не найден (выберите файл или положите в /sdcard/Download/)");
             dictStatusView.setTextColor(colorWarn);

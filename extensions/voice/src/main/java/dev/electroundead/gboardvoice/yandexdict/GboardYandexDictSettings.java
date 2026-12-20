@@ -9,6 +9,7 @@ import java.io.File;
 public final class GboardYandexDictSettings {
     public static final String KEY_ENABLED = "yandex_dict_enabled";
     public static final String KEY_FILE_PATH = "yandex_dict_file_path";
+    public static final String KEY_DOWNLOAD_SUPPRESSED = "yandex_dict_download_suppressed";
     public static final String DEFAULT_FILE_NAME = "yandex_max_ru.ydic";
     public static final String DICT_SUBDIR = "yandex_dict";
 
@@ -47,6 +48,9 @@ public final class GboardYandexDictSettings {
         if (priv.isFile() && priv.length() > 32) {
             return priv;
         }
+        if (prefs.getBoolean(KEY_DOWNLOAD_SUPPRESSED, false)) {
+            return null;
+        }
         File download = new File("/sdcard/Download/" + DEFAULT_FILE_NAME);
         if (download.isFile() && download.length() > 32) {
             return download;
@@ -57,7 +61,29 @@ public final class GboardYandexDictSettings {
     public static void setCustomFilePath(Context context, String path) {
         if (context == null) return;
         SharedPreferences prefs = VoiceSettings.prefs(context);
-        prefs.edit().putString(KEY_FILE_PATH, path).apply();
+        SharedPreferences.Editor e = prefs.edit().putString(KEY_FILE_PATH, path);
+        if (path != null && !path.isEmpty()) {
+            e.putBoolean(KEY_DOWNLOAD_SUPPRESSED, false);
+        }
+        e.apply();
         GboardYandexDictRuntime.reloadAsync(context);
+    }
+
+    public static boolean isDownloadSuppressed(Context context) {
+        if (context == null) return false;
+        return VoiceSettings.prefs(context).getBoolean(KEY_DOWNLOAD_SUPPRESSED, false);
+    }
+
+    public static boolean deleteDict(Context context) {
+        if (context == null) return false;
+        File priv = getPrivateDictFile(context);
+        boolean ok = !priv.exists() || priv.delete();
+        SharedPreferences prefs = VoiceSettings.prefs(context);
+        prefs.edit()
+                .remove(KEY_FILE_PATH)
+                .putBoolean(KEY_DOWNLOAD_SUPPRESSED, true)
+                .apply();
+        GboardYandexDictRuntime.reloadAsync(context);
+        return ok;
     }
 }
