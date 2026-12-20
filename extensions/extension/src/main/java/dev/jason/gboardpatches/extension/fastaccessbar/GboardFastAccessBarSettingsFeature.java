@@ -54,7 +54,9 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import dev.jason.gboardpatches.extension.R;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesIcons;
+import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettingsContract;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSwitchDrawables;
 import dev.jason.gboardpatches.extension.settings.GboardRestartPendingChanges;
@@ -81,10 +83,7 @@ public final class GboardFastAccessBarSettingsFeature
 
     @Override
     public String getEntryTitle() {
-        return GboardFastAccessBarSettings.localized(
-                context,
-                "Панель эмодзи сверху",
-                "Top emoji fast-access bar");
+        return GboardSettingsText.get(context, R.string.gboard_patches_fast_access_bar_title);
     }
 
     @Override
@@ -107,21 +106,12 @@ public final class GboardFastAccessBarSettingsFeature
             GboardPatchesSettingsContract.FeatureHost host) {
         Context ctx = host != null && host.getContext() != null ? host.getContext() : context;
         String title = getEntryTitle();
-        String toolbarTitle = GboardFastAccessBarSettings.localized(
-                ctx,
-                "Панель эмодзи",
-                "Emoji bar");
+        String toolbarTitle = GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_toolbar_title);
         String badge = "EMOJI BAR";
         boolean stockEnabled = GboardFastAccessBarSettings.isStockFastAccessBarEnabled(ctx);
         String summary = stockEnabled
-                ? GboardFastAccessBarSettings.localized(
-                        ctx,
-                        "Выберите, в каких приложениях показывать верхнюю панель быстрого доступа к эмодзи.",
-                        "Choose which apps display the top emoji fast-access bar.")
-                : GboardFastAccessBarSettings.localized(
-                        ctx,
-                        "Эта опция активируется, когда панель эмодзи включена в штатных настройках Gboard (Эмодзи, стикеры и GIF -> Панель быстрого доступа).",
-                        "This option activates when the emoji bar is enabled in Gboard settings (Emoji, stickers & GIFs -> Fast access bar).");
+                ? GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_summary)
+                : GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_summary_disabled);
 
         List<GboardPatchesSettingsContract.Row> rows = new ArrayList<GboardPatchesSettingsContract.Row>();
         rows.add(new GboardPatchesSettingsContract.CustomViewRow(AppPickerView::new));
@@ -408,10 +398,7 @@ public final class GboardFastAccessBarSettingsFeature
             addView(notice, lp);
 
             TextView text = new TextView(ctx);
-            text.setText(GboardFastAccessBarSettings.localized(
-                    ctx,
-                    "Настройка временно неактивна: включите панель эмодзи в штатных настройках Gboard (Эмодзи, стикеры и GIF -> Панель быстрого доступа).",
-                    "Disabled: turn on the emoji bar in Gboard settings (Emoji, stickers & GIFs -> Fast access bar)."));
+            text.setText(GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_disabled_banner));
             text.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
             text.setTextColor(dark ? Color.parseColor("#F5D791") : Color.parseColor("#7A5600"));
             notice.addView(text);
@@ -436,8 +423,7 @@ public final class GboardFastAccessBarSettingsFeature
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
 
-            tabAllExcept = makeTab(ctx, GboardFastAccessBarSettings.localized(
-                    ctx, "Все, кроме", "All except"));
+            tabAllExcept = makeTab(ctx, GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_mode_all_except));
             tabAllExcept.setOnClickListener(v -> {
                 if (!stockEnabled) return;
                 if (!GboardFastAccessBarSettings.MODE_ALL_EXCEPT.equals(
@@ -451,8 +437,7 @@ public final class GboardFastAccessBarSettingsFeature
             });
             tabs.addView(tabAllExcept, new LayoutParams(0, dp(38), 1f));
 
-            tabOnlySelected = makeTab(ctx, GboardFastAccessBarSettings.localized(
-                    ctx, "Только выбранные", "Only selected"));
+            tabOnlySelected = makeTab(ctx, GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_mode_only_selected));
             tabOnlySelected.setOnClickListener(v -> {
                 if (!stockEnabled) return;
                 if (!GboardFastAccessBarSettings.MODE_ONLY_SELECTED.equals(
@@ -480,8 +465,7 @@ public final class GboardFastAccessBarSettingsFeature
 
         private void buildApplyBanner(Context ctx) {
             applyBtn = new TextView(ctx);
-            applyBtn.setText(GboardFastAccessBarSettings.localized(
-                    ctx, "Применить изменения (перезапустить Gboard)", "Apply changes (restart Gboard)"));
+            applyBtn.setText(GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_apply));
             applyBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.5f);
             applyBtn.setTypeface(Typeface.DEFAULT_BOLD);
             applyBtn.setTextColor(Color.WHITE);
@@ -528,8 +512,7 @@ public final class GboardFastAccessBarSettingsFeature
             searchInput.setTextColor(textPrimary);
             searchInput.setHintTextColor(textSecondary);
             searchInput.setHighlightColor(accentSoft);
-            searchInput.setHint(GboardFastAccessBarSettings.localized(
-                    ctx, "Поиск приложения или пакета", "Search app or package"));
+            searchInput.setHint(GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_search_hint));
             // Crisp visible Samsung One UI blue cursor in both dark and light modes.
             if (Build.VERSION.SDK_INT >= 29) {
                 GradientDrawable cursor = new GradientDrawable();
@@ -578,7 +561,7 @@ public final class GboardFastAccessBarSettingsFeature
             searchRow.addView(xBtn, new LayoutParams(dp(34), dp(34)));
 
             doneSearchBtn = new TextView(ctx);
-            doneSearchBtn.setText(GboardFastAccessBarSettings.localized(ctx, "Готово", "Done"));
+            doneSearchBtn.setText(GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_done));
             doneSearchBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f);
             doneSearchBtn.setTypeface(Typeface.DEFAULT_BOLD);
             doneSearchBtn.setTextColor(accent);
@@ -601,8 +584,7 @@ public final class GboardFastAccessBarSettingsFeature
             cLp.bottomMargin = dp(12);
             addView(chips, cLp);
 
-            chipSystem = makeChip(ctx, GboardFastAccessBarSettings.localized(
-                    ctx, "Системные", "System apps"));
+            chipSystem = makeChip(ctx, GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_chip_system));
             chipSystem.setOnClickListener(v -> {
                 if (!stockEnabled) return;
                 boolean next = !GboardFastAccessBarSettings.isShowSystemApps(ctx);
@@ -616,8 +598,7 @@ public final class GboardFastAccessBarSettingsFeature
             sysLp.rightMargin = dp(8);
             chips.addView(chipSystem, sysLp);
 
-            chipClear = makeChip(ctx, GboardFastAccessBarSettings.localized(
-                    ctx, "Сбросить список", "Reset list"));
+            chipClear = makeChip(ctx, GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_chip_reset));
             chipClear.setOnClickListener(v -> {
                 if (!stockEnabled) return;
                 String mode = GboardFastAccessBarSettings.getMode(ctx);
@@ -664,8 +645,7 @@ public final class GboardFastAccessBarSettingsFeature
                     ViewGroup.LayoutParams.WRAP_CONTENT));
 
             emptyLabel = new TextView(ctx);
-            emptyLabel.setText(GboardFastAccessBarSettings.localized(
-                    ctx, "Приложения не найдены", "No apps found"));
+            emptyLabel.setText(GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_empty));
             emptyLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
             emptyLabel.setTextColor(textSecondary);
             emptyLabel.setGravity(Gravity.CENTER);
@@ -774,25 +754,13 @@ public final class GboardFastAccessBarSettingsFeature
             if (onlySelected) {
                 int count = GboardFastAccessBarSettings.getAllowedPackages(ctx).size();
                 statusLabel.setText(count == 0
-                        ? GboardFastAccessBarSettings.localized(
-                                ctx,
-                                "Панель эмодзи скрыта везде. Включите нужные приложения ниже.",
-                                "Emoji bar is hidden everywhere. Turn on apps below.")
-                        : GboardFastAccessBarSettings.localized(
-                                ctx,
-                                "Панель эмодзи включена в " + count + " прил.",
-                                "Emoji bar is enabled in " + count + " apps."));
+                        ? GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_status_only_none)
+                        : GboardSettingsText.format(ctx, R.string.gboard_patches_fast_access_bar_status_only_count, count));
             } else {
                 int excluded = GboardFastAccessBarSettings.getExcludedPackages(ctx).size();
                 statusLabel.setText(excluded == 0
-                        ? GboardFastAccessBarSettings.localized(
-                                ctx,
-                                "Панель эмодзи работает во всех приложениях. Отключите лишние ниже.",
-                                "Emoji bar is shown in all apps. Turn off specific apps below.")
-                        : GboardFastAccessBarSettings.localized(
-                                ctx,
-                                "Работает везде, кроме " + excluded + " прил.",
-                                "Shown in all apps except " + excluded + "."));
+                        ? GboardSettingsText.get(ctx, R.string.gboard_patches_fast_access_bar_status_all)
+                        : GboardSettingsText.format(ctx, R.string.gboard_patches_fast_access_bar_status_all_except, excluded));
             }
         }
 
@@ -922,8 +890,7 @@ public final class GboardFastAccessBarSettingsFeature
 
             int total = pinned.size() + others.size();
             if (!query.isEmpty()) {
-                resultCountChip.setText(GboardFastAccessBarSettings.localized(
-                        ctx, "Найдено: " + total, "Found: " + total));
+                resultCountChip.setText(GboardSettingsText.format(ctx, R.string.gboard_patches_fast_access_bar_found_count, total));
                 resultCountChip.setVisibility(View.VISIBLE);
             } else {
                 resultCountChip.setVisibility(View.GONE);
@@ -957,10 +924,7 @@ public final class GboardFastAccessBarSettingsFeature
 
             int remaining = total - showCount;
             if (remaining > 0) {
-                loadMoreBtn.setText(GboardFastAccessBarSettings.localized(
-                        ctx,
-                        "Показать ещё (" + remaining + ")",
-                        "Show more (" + remaining + ")"));
+                loadMoreBtn.setText(GboardSettingsText.format(ctx, R.string.gboard_patches_fast_access_bar_show_more, remaining));
                 loadMoreBtn.setVisibility(View.VISIBLE);
             } else {
                 loadMoreBtn.setVisibility(View.GONE);

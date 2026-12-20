@@ -17,10 +17,12 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
+import dev.jason.gboardpatches.extension.R;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
+import dev.jason.gboardpatches.extension.settings.GboardSettingsText;
 
 /**
- * Per-app policy store for Gboard's top Emoji Fast-Access Bar (#61).
+ * Per-app policy store for Gboard's top emoji bar (#61).
  *
  * <p>Uses {@code fast_access_bar_app_whitelist} which accepts {@code "*"} for all apps or a
  * comma-separated allowlist of package names. In blacklist mode ({@link #MODE_ALL_EXCEPT}),
@@ -54,7 +56,7 @@ public final class GboardFastAccessBarSettings {
     }
 
     /**
-     * Checks Gboard's own SharedPreferences toggle for the Emoji Fast-Access Bar.
+     * Checks Gboard's own SharedPreferences toggle for the top emoji bar.
      * Returns {@code true} if the stock key is enabled or not yet explicitly stored.
      */
     public static boolean isStockFastAccessBarEnabled(Context context) {
@@ -333,18 +335,6 @@ public final class GboardFastAccessBarSettings {
         invalidateCache();
     }
 
-    static String localized(Context context, String ru, String en) {
-        try {
-            Locale locale = Locale.getDefault();
-            String lang = locale != null ? locale.getLanguage() : "";
-            if ("ru".equals(lang) || "be".equals(lang) || "kk".equals(lang) || "uk".equals(lang)) {
-                return ru;
-            }
-        } catch (Throwable ignored) {
-        }
-        return en;
-    }
-
     static String buildRestartStateToken(Context context) {
         if (context == null) {
             return MODE_ALL_EXCEPT + "||";
@@ -356,21 +346,23 @@ public final class GboardFastAccessBarSettings {
 
     static String buildSummary(Context context) {
         if (!isStockFastAccessBarEnabled(context)) {
-            return localized(
-                    context,
-                    "Доступно после включения панели эмодзи в штатных настройках Gboard",
-                    "Available after enabling the emoji bar in Gboard settings");
+            return GboardSettingsText.get(
+                    context, R.string.gboard_patches_fast_access_bar_disabled_entry);
         }
         String mode = getMode(context);
         if (MODE_ONLY_SELECTED.equals(mode)) {
             int count = getAllowedPackages(context).size();
             return count == 0
-                    ? localized(context, "Только выбранные (пока не выбрано)", "Only selected (none selected)")
-                    : localized(context, "Только выбранные: " + count, "Only selected: " + count);
+                    ? GboardSettingsText.get(
+                            context, R.string.gboard_patches_fast_access_bar_summary_only_none)
+                    : GboardSettingsText.format(
+                            context, R.string.gboard_patches_fast_access_bar_summary_only_count, count);
         }
         int excluded = getExcludedPackages(context).size();
         return excluded == 0
-                ? localized(context, "Все приложения", "All apps")
-                : localized(context, "Все, кроме " + excluded, "All except " + excluded);
+                ? GboardSettingsText.get(
+                        context, R.string.gboard_patches_fast_access_bar_summary_all)
+                : GboardSettingsText.format(
+                        context, R.string.gboard_patches_fast_access_bar_summary_all_except, excluded);
     }
 }
