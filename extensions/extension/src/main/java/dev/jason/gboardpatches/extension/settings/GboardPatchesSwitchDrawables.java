@@ -13,17 +13,25 @@ import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
 /**
- * Unified Samsung One UI 8-style switch drawables used across all GboardSamsung settings screens.
+ * Pixel-measured Samsung One UI 8 switch drawables used across all GboardSamsung settings screens.
  *
- * <p>Proportions match One UI 8 precisely: 36x20dp slim pill track with a 16dp circular white
- * thumb. {@code THUMB_BOX_DP} is kept at 18dp so Android's {@code Switch.onMeasure()}
- * ({@code max(mSwitchMinWidth, 2 * mThumbWidth)}) never stretches the track past 36dp.
+ * <p>Measured directly from Galaxy S22 (One UI 8, Android 16) Settings screenshots:
+ * <ul>
+ *   <li>Track: 36x21dp (92-94 x 53-55 px, ratio ~1.714)</li>
+ *   <li>Thumb: 15.8dp white circle (41x41 px, 0.745 of track height)</li>
+ *   <li>Uniform inset: ~2.6dp on top, bottom, and outer left/right ends</li>
+ *   <li>OFF track: #9A999E (light) / #646368 (dark)</li>
+ * </ul>
  */
 public final class GboardPatchesSwitchDrawables {
-    public static final int TRACK_WIDTH_DP = 34;
-    public static final int TRACK_HEIGHT_DP = 20;
-    public static final int THUMB_BOX_DP = 17;
+    public static final int TRACK_WIDTH_DP = 36;
+    public static final int TRACK_HEIGHT_DP = 21;
+    public static final int THUMB_BOX_DP = 18;
     public static final int HORIZONTAL_PADDING_DP = 0;
+    public static final float THUMB_RADIUS_DP = 7.85f;
+    public static final float THUMB_INSET_DP = 2.65f;
+    public static final int OFF_TRACK_LIGHT = 0xFF9A999E;
+    public static final int OFF_TRACK_DARK = 0xFF646368;
     private static final long ANIMATION_DURATION_MS = 160L;
 
     private GboardPatchesSwitchDrawables() {
@@ -201,10 +209,7 @@ public final class GboardPatchesSwitchDrawables {
         private static int resolveOffTrackColor(int base) {
             float lum = (0.299f * Color.red(base) + 0.587f * Color.green(base)
                     + 0.114f * Color.blue(base)) / 255f;
-            if (lum > 0.55f) {
-                return Color.parseColor("#9A999E");
-            }
-            return Color.parseColor("#545963");
+            return lum > 0.55f ? OFF_TRACK_LIGHT : OFF_TRACK_DARK;
         }
     }
 
@@ -229,27 +234,20 @@ public final class GboardPatchesSwitchDrawables {
             if (bounds.isEmpty()) {
                 return;
             }
-            float centerX = bounds.exactCenterX();
+            // Shift the thumb slightly inward from each outer end so the pill semicircle shows a uniform ~2.65dp ring.
+            float insetPx = THUMB_INSET_DP * density;
+            float radiusPx = THUMB_RADIUS_DP * density;
+            float halfBox = bounds.width() / 2f;
+            float desiredOffset = (insetPx + radiusPx) - halfBox;
+            float shiftX = desiredOffset * (1f - (2f * checkedProgress));
+            float centerX = bounds.exactCenterX() + shiftX;
             float centerY = bounds.exactCenterY();
-            // Crisp One UI 8 circular thumb: 16dp diameter resting inside 20dp track, 17.6dp pressed.
-            float radiusDp = 7.75f + (0.75f * pressedProgress);
-            float radius = radiusDp * density;
+            float drawRadius = radiusPx + (0.5f * density * pressedProgress);
 
-            // Soft shadow halo.
-            paint.setStyle(Paint.Style.FILL);
-            paint.setColor(Color.argb(Math.round(28 + 10 * checkedProgress), 0, 0, 0));
-            canvas.drawCircle(centerX, centerY + (0.65f * density), radius + (0.35f * density), paint);
-
-            // Pure white circular thumb without checkmark.
+            // Clean flat pure-white One UI 8 circle (no checkmark, no heavy border).
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(Color.WHITE);
-            canvas.drawCircle(centerX, centerY, radius, paint);
-
-            // Subtle hairline border.
-            paint.setStyle(Paint.Style.STROKE);
-            paint.setStrokeWidth(Math.max(1f, 0.65f * density));
-            paint.setColor(blend(Color.argb(46, 0, 0, 0), Color.argb(24, 0, 0, 0), checkedProgress));
-            canvas.drawCircle(centerX, centerY, radius, paint);
+            canvas.drawCircle(centerX, centerY, drawRadius, paint);
         }
     }
 

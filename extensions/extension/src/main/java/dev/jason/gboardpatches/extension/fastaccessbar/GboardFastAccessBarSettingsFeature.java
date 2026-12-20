@@ -1,5 +1,6 @@
 package dev.jason.gboardpatches.extension.fastaccessbar;
 
+import android.animation.ValueAnimator;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
@@ -7,7 +8,11 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.ColorStateList;
 import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.graphics.Typeface;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
@@ -23,6 +28,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.animation.DecelerateInterpolator;
 import android.view.inputmethod.EditorInfo;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
@@ -31,7 +37,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
 import android.widget.ScrollView;
-import android.widget.Switch;
 import android.widget.TextView;
 
 import java.text.Collator;
@@ -51,11 +56,12 @@ import dev.jason.gboardpatches.extension.settings.GboardPatchesSwitchDrawables;
 import dev.jason.gboardpatches.extension.settings.GboardRestartPendingChanges;
 
 /**
- * Samsung One UI-style per-app picker for Gboard's top Emoji Fast-Access Bar (#61).
+ * High-performance Samsung One UI 8-style per-app picker for Gboard's top Emoji Fast-Access Bar (#61).
  */
 public final class GboardFastAccessBarSettingsFeature
         implements GboardPatchesSettingsContract.Feature {
     private static final ExecutorService LOADER = Executors.newSingleThreadExecutor();
+    private static final int PAGE_SIZE = 50;
     private final Context context;
 
     public GboardFastAccessBarSettingsFeature(Context context) {
@@ -90,6 +96,10 @@ public final class GboardFastAccessBarSettingsFeature
             GboardPatchesSettingsContract.FeatureHost host) {
         Context ctx = host != null && host.getContext() != null ? host.getContext() : context;
         String title = getEntryTitle();
+        String toolbarTitle = GboardFastAccessBarSettings.localized(
+                ctx,
+                "Панель эмодзи",
+                "Emoji bar");
         String badge = "EMOJI BAR";
         boolean stockEnabled = GboardFastAccessBarSettings.isStockFastAccessBarEnabled(ctx);
         String summary = stockEnabled
@@ -105,10 +115,6 @@ public final class GboardFastAccessBarSettingsFeature
         List<GboardPatchesSettingsContract.Row> rows = new ArrayList<GboardPatchesSettingsContract.Row>();
         rows.add(new GboardPatchesSettingsContract.CustomViewRow(AppPickerView::new));
 
-        String toolbarTitle = GboardFastAccessBarSettings.localized(
-                ctx,
-                "Панель эмодзи",
-                "Emoji bar");
         return new GboardPatchesSettingsContract.Screen(
                 toolbarTitle,
                 badge,
@@ -124,14 +130,126 @@ public final class GboardFastAccessBarSettingsFeature
     private static final class AppEntry {
         final String packageName;
         final String label;
+        final String labelLower;
+        final String pkgLower;
         final boolean isSystem;
-        final Drawable icon;
+        final Bitmap iconBitmap;
 
-        AppEntry(String packageName, String label, boolean isSystem, Drawable icon) {
+        AppEntry(String packageName, String label, boolean isSystem, Bitmap iconBitmap) {
             this.packageName = packageName;
             this.label = label;
+            this.labelLower = label.toLowerCase(Locale.ROOT);
+            this.pkgLower = packageName.toLowerCase(Locale.ROOT);
             this.isSystem = isSystem;
-            this.icon = icon;
+            this.iconBitmap = iconBitmap;
+        }
+    }
+
+    /**
+     * Ultra-lightweight single-pass One UI 8 switch View (no android.widget.Switch overhead).
+     */
+    private static final class OneUiSwitchView extends View {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF trackRect = new RectF();
+        private final float density;
+        private final int onTrackColor;
+        private final int offTrackColor;
+        private boolean checked;
+        private float progress;
+        private ValueAnimator animator;
+
+        OneUiSwitchView(Context ctx, int onTrackColor, int offTrackColor, boolean initialChecked) {
+            super(ctx);
+            this.density = ctx.getResources().getDisplayMetrics().density;
+            this.onTrackColor = onTrackColor;
+            this.offTrackColor = offTrackColor;
+            this.checked = initialChecked;
+            this.progress = initialChecked ? 1f : 0f;
+            setClickable(false);
+            setFocusable(false);
+        }
+
+        boolean isChecked() {
+            return checked;
+        }
+
+        void setChecked(boolean next, boolean animate) {
+            if (this.checked == next) {
+                return;
+            }
+            this.checked = next;
+            if (animator != null) {
+                animator.cancel();
+            }
+            float target = next ? 1f : 0f;
+            if (!animate || !isAttachedToWindow()) {
+                progress = target;
+                invalidate();
+                return;
+            }
+            animator = ValueAnimator.ofFloat(progress, target);
+            animator.setDuration(150L);
+            animator.setInterpolator(new DecelerateInterpolator());
+            animator.addUpdateListener(a -> {
+                progress = (float) a.getAnimatedValue();
+                invalidate();
+            });
+            animator.start();
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            int w = Math.round(GboardPatchesSwitchDrawables.TRACK_WIDTH_DP * density);
+            int h = Math.round(GboardPatchesSwitchDrawables.TRACK_HEIGHT_DP * density);
+            setMeasuredDimension(resolveSize(w, widthMeasureSpec), resolveSize(h, heightMeasureSpec));
+        }
+
+        @Override
+        protected void onDraw(Canvas canvas) {
+            float w = getWidth();
+            float h = getHeight();
+            float trackH = Math.min(h, GboardPatchesSwitchDrawables.TRACK_HEIGHT_DP * density);
+            float top = (h - trackH) / 2f;
+            trackRect.set(0f, top, w, top + trackH);
+            float trackRadius = trackH / 2f;
+
+            paint.setColor(blend(offTrackColor, onTrackColor, progress));
+            canvas.drawRoundRect(trackRect, trackRadius, trackRadius, paint);
+
+            float inset = GboardPatchesSwitchDrawables.THUMB_INSET_DP * density;
+            float thumbR = GboardPatchesSwitchDrawables.THUMB_RADIUS_DP * density;
+            float minCx = inset + thumbR;
+            float maxCx = w - inset - thumbR;
+            float cx = minCx + ((maxCx - minCx) * progress);
+            float cy = h / 2f;
+
+            paint.setColor(Color.WHITE);
+            canvas.drawCircle(cx, cy, thumbR, paint);
+        }
+
+        private static int blend(int from, int to, float fraction) {
+            float c = Math.max(0f, Math.min(1f, fraction));
+            float inv = 1f - c;
+            return Color.argb(
+                    Math.round((Color.alpha(from) * inv) + (Color.alpha(to) * c)),
+                    Math.round((Color.red(from) * inv) + (Color.red(to) * c)),
+                    Math.round((Color.green(from) * inv) + (Color.green(to) * c)),
+                    Math.round((Color.blue(from) * inv) + (Color.blue(to) * c)));
+        }
+    }
+
+    private static Bitmap drawableToBitmap(Drawable drawable, int sizePx) {
+        if (drawable == null || sizePx <= 0) {
+            return null;
+        }
+        try {
+            Bitmap bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bmp);
+            drawable.setBounds(0, 0, sizePx, sizePx);
+            drawable.draw(canvas);
+            return bmp;
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 
@@ -144,6 +262,7 @@ public final class GboardFastAccessBarSettingsFeature
         private final int pillBg;
         private final int accent;
         private final int accentSoft;
+        private final int offTrackColor;
         private final int textPrimary;
         private final int textSecondary;
         private final int rippleColor;
@@ -167,10 +286,12 @@ public final class GboardFastAccessBarSettingsFeature
         private TextView emptyLabel;
         private LinearLayout listCard;
         private LinearLayout listContainer;
+        private TextView loadMoreBtn;
 
         private String query = "";
         private boolean searchFocused = false;
         private boolean loaded = false;
+        private int visibleLimit = PAGE_SIZE;
 
         AppPickerView(GboardPatchesSettingsContract.FeatureHost host) {
             super(host.getContext());
@@ -186,6 +307,9 @@ public final class GboardFastAccessBarSettingsFeature
             this.pillBg = dark ? Color.parseColor("#262A32") : Color.parseColor("#F0F3F9");
             this.accent = dark ? Color.parseColor("#8AB4F8") : Color.parseColor("#0B66FF");
             this.accentSoft = dark ? Color.parseColor("#233654") : Color.parseColor("#E8F0FE");
+            this.offTrackColor = dark
+                    ? GboardPatchesSwitchDrawables.OFF_TRACK_DARK
+                    : GboardPatchesSwitchDrawables.OFF_TRACK_LIGHT;
             this.textPrimary = dark ? Color.parseColor("#F1F3F6") : Color.parseColor("#1A1C20");
             this.textSecondary = dark ? Color.parseColor("#9AA3B2") : Color.parseColor("#5F6775");
             this.rippleColor = dark ? Color.parseColor("#2AFFFFFF") : Color.parseColor("#14000000");
@@ -194,7 +318,6 @@ public final class GboardFastAccessBarSettingsFeature
             setLayoutParams(new LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
-            // Extra bottom clearance so the floating keyboard preview button never covers the last switch.
             setPadding(0, dp(2), 0, dp(88));
 
             if (!stockEnabled) {
@@ -261,6 +384,7 @@ public final class GboardFastAccessBarSettingsFeature
                 if (!GboardFastAccessBarSettings.MODE_ALL_EXCEPT.equals(
                         GboardFastAccessBarSettings.getMode(ctx))) {
                     GboardFastAccessBarSettings.setMode(ctx, GboardFastAccessBarSettings.MODE_ALL_EXCEPT);
+                    visibleLimit = PAGE_SIZE;
                     markDirty();
                     updateModeUi();
                     renderList();
@@ -275,6 +399,7 @@ public final class GboardFastAccessBarSettingsFeature
                 if (!GboardFastAccessBarSettings.MODE_ONLY_SELECTED.equals(
                         GboardFastAccessBarSettings.getMode(ctx))) {
                     GboardFastAccessBarSettings.setMode(ctx, GboardFastAccessBarSettings.MODE_ONLY_SELECTED);
+                    visibleLimit = PAGE_SIZE;
                     markDirty();
                     updateModeUi();
                     renderList();
@@ -364,6 +489,7 @@ public final class GboardFastAccessBarSettingsFeature
                 @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
                 @Override public void afterTextChanged(Editable s) {
                     query = s != null ? s.toString().trim().toLowerCase(Locale.ROOT) : "";
+                    visibleLimit = PAGE_SIZE;
                     clearSearchBtn.setVisibility(query.isEmpty() ? View.GONE : View.VISIBLE);
                     updateSearchCompactMode();
                     renderList();
@@ -415,6 +541,7 @@ public final class GboardFastAccessBarSettingsFeature
                 if (!stockEnabled) return;
                 boolean next = !GboardFastAccessBarSettings.isShowSystemApps(ctx);
                 GboardFastAccessBarSettings.setShowSystemApps(ctx, next);
+                visibleLimit = PAGE_SIZE;
                 updateChipsUi();
                 renderList();
             });
@@ -485,6 +612,21 @@ public final class GboardFastAccessBarSettingsFeature
             listContainer = new LinearLayout(ctx);
             listContainer.setOrientation(VERTICAL);
             listCard.addView(listContainer, new LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            loadMoreBtn = new TextView(ctx);
+            loadMoreBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+            loadMoreBtn.setTypeface(Typeface.DEFAULT_BOLD);
+            loadMoreBtn.setTextColor(accent);
+            loadMoreBtn.setGravity(Gravity.CENTER);
+            loadMoreBtn.setPadding(dp(16), dp(14), dp(16), dp(14));
+            loadMoreBtn.setVisibility(View.GONE);
+            loadMoreBtn.setOnClickListener(v -> {
+                visibleLimit += PAGE_SIZE;
+                renderList();
+            });
+            listCard.addView(loadMoreBtn, new LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
         }
@@ -597,13 +739,11 @@ public final class GboardFastAccessBarSettingsFeature
         private void updateChipsUi() {
             Context ctx = getContext();
             boolean showSys = GboardFastAccessBarSettings.isShowSystemApps(ctx);
-            chipSystem.setBackground(ripple(
-                    rounded(showSys ? accentSoft : cardBg, 0, dp(17)),
-                    rippleColor));
+            chipSystem.setBackground(rounded(showSys ? accentSoft : cardBg, 0, dp(17)));
             chipSystem.setTextColor(showSys ? accent : textSecondary);
             chipSystem.setTypeface(showSys ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
 
-            chipClear.setBackground(ripple(rounded(cardBg, 0, dp(17)), rippleColor));
+            chipClear.setBackground(rounded(cardBg, 0, dp(17)));
             chipClear.setTextColor(textSecondary);
         }
 
@@ -611,6 +751,7 @@ public final class GboardFastAccessBarSettingsFeature
             final Context appCtx = getContext().getApplicationContext() != null
                     ? getContext().getApplicationContext()
                     : getContext();
+            final int iconSizePx = dp(38);
             LOADER.execute(() -> {
                 List<AppEntry> result = new ArrayList<AppEntry>();
                 try {
@@ -618,7 +759,7 @@ public final class GboardFastAccessBarSettingsFeature
                     Set<String> seen = new HashSet<String>();
                     String selfPkg = appCtx.getPackageName();
 
-                    // 1. Load ALL launcher apps first so Termux, Telegram, browsers, etc. always appear with real icons.
+                    // 1. ALL launcher apps first, pre-rendering icons to flat compact Bitmaps for 120 FPS scroll.
                     Intent mainIntent = new Intent(Intent.ACTION_MAIN);
                     mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
                     List<ResolveInfo> launchers = pm.queryIntentActivities(mainIntent, 0);
@@ -639,16 +780,16 @@ public final class GboardFastAccessBarSettingsFeature
                             String label = rawLabel != null && rawLabel.length() > 0
                                     ? rawLabel.toString()
                                     : pkg;
-                            Drawable icon = null;
+                            Bitmap bmp = null;
                             try {
-                                icon = ri.loadIcon(pm);
+                                bmp = drawableToBitmap(ri.loadIcon(pm), iconSizePx);
                             } catch (Throwable ignored) {
                             }
-                            result.add(new AppEntry(pkg, label, false, icon));
+                            result.add(new AppEntry(pkg, label, false, bmp));
                         }
                     }
 
-                    // 2. Merge remaining installed packages (mostly system apps without launcher icon).
+                    // 2. Remaining installed packages (system apps without launcher icon).
                     List<ApplicationInfo> installed = pm.getInstalledApplications(0);
                     if (installed != null) {
                         for (ApplicationInfo info : installed) {
@@ -667,12 +808,12 @@ public final class GboardFastAccessBarSettingsFeature
                             String label = rawLabel != null && rawLabel.length() > 0
                                     ? rawLabel.toString()
                                     : info.packageName;
-                            Drawable icon = null;
+                            Bitmap bmp = null;
                             try {
-                                icon = info.loadIcon(pm);
+                                bmp = drawableToBitmap(info.loadIcon(pm), iconSizePx);
                             } catch (Throwable ignored) {
                             }
-                            result.add(new AppEntry(info.packageName, label, isSystem, icon));
+                            result.add(new AppEntry(info.packageName, label, isSystem, bmp));
                         }
                     }
 
@@ -714,16 +855,13 @@ public final class GboardFastAccessBarSettingsFeature
             List<AppEntry> others = new ArrayList<AppEntry>();
             for (AppEntry entry : allApps) {
                 boolean isOverridden = overrides.contains(entry.packageName);
-                // When actively searching, search across all visible apps (and system apps if user matches package name).
                 if (entry.isSystem && !showSystem && !isOverridden && query.isEmpty()) {
                     continue;
                 }
-                if (!query.isEmpty()) {
-                    String l = entry.label.toLowerCase(Locale.ROOT);
-                    String p = entry.packageName.toLowerCase(Locale.ROOT);
-                    if (!l.contains(query) && !p.contains(query)) {
-                        continue;
-                    }
+                if (!query.isEmpty()
+                        && !entry.labelLower.contains(query)
+                        && !entry.pkgLower.contains(query)) {
+                    continue;
                 }
                 if (isOverridden) {
                     pinned.add(entry);
@@ -744,6 +882,7 @@ public final class GboardFastAccessBarSettingsFeature
             listContainer.removeAllViews();
             if (total == 0) {
                 emptyLabel.setVisibility(View.VISIBLE);
+                loadMoreBtn.setVisibility(View.GONE);
                 return;
             }
             emptyLabel.setVisibility(View.GONE);
@@ -752,17 +891,29 @@ public final class GboardFastAccessBarSettingsFeature
             combined.addAll(pinned);
             combined.addAll(others);
 
-            for (int i = 0; i < combined.size(); i++) {
+            int showCount = query.isEmpty() ? Math.min(total, visibleLimit) : total;
+            for (int i = 0; i < showCount; i++) {
                 listContainer.addView(createAppRow(ctx, combined.get(i)));
-                if (i < combined.size() - 1) {
+                if (i < showCount - 1) {
                     View divider = new View(ctx);
                     divider.setBackgroundColor(dividerColor);
                     LayoutParams dvLp = new LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(1) / 2));
-                    dvLp.leftMargin = dp(64);
+                    dvLp.leftMargin = dp(68);
                     dvLp.rightMargin = dp(16);
                     listContainer.addView(divider, dvLp);
                 }
+            }
+
+            int remaining = total - showCount;
+            if (remaining > 0) {
+                loadMoreBtn.setText(GboardFastAccessBarSettings.localized(
+                        ctx,
+                        "Показать ещё (" + remaining + ")",
+                        "Show more (" + remaining + ")"));
+                loadMoreBtn.setVisibility(View.VISIBLE);
+            } else {
+                loadMoreBtn.setVisibility(View.GONE);
             }
         }
 
@@ -770,16 +921,15 @@ public final class GboardFastAccessBarSettingsFeature
             LinearLayout row = new LinearLayout(ctx);
             row.setOrientation(HORIZONTAL);
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.setPadding(dp(16), dp(12), dp(16), dp(12));
-            row.setBackground(ripple(null, rippleColor));
+            row.setPadding(dp(16), dp(11), dp(16), dp(11));
             row.setLayoutParams(new LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
 
             ImageView iconView = new ImageView(ctx);
             iconView.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            if (entry.icon != null) {
-                iconView.setImageDrawable(entry.icon);
+            if (entry.iconBitmap != null) {
+                iconView.setImageBitmap(entry.iconBitmap);
             } else {
                 iconView.setImageResource(android.R.drawable.sym_def_app_icon);
             }
@@ -808,16 +958,11 @@ public final class GboardFastAccessBarSettingsFeature
             pkg.setEllipsize(TextUtils.TruncateAt.END);
             texts.addView(pkg);
 
-            Switch toggle = new Switch(ctx);
-            applyUnifiedSwitchDrawables(toggle);
             boolean enabled = GboardFastAccessBarSettings.isAppEnabled(ctx, entry.packageName);
-            toggle.setChecked(enabled);
-            toggle.setClickable(false);
-            toggle.setFocusable(false);
-            toggle.setEnabled(stockEnabled);
+            OneUiSwitchView toggle = new OneUiSwitchView(ctx, accent, offTrackColor, enabled);
             LayoutParams swLp = new LayoutParams(
-                    ViewGroup.LayoutParams.WRAP_CONTENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
+                    dp(GboardPatchesSwitchDrawables.TRACK_WIDTH_DP),
+                    dp(GboardPatchesSwitchDrawables.TRACK_HEIGHT_DP));
             swLp.leftMargin = dp(12);
             row.addView(toggle, swLp);
 
@@ -827,29 +972,13 @@ public final class GboardFastAccessBarSettingsFeature
                     return;
                 }
                 boolean next = !toggle.isChecked();
-                toggle.setChecked(next);
+                toggle.setChecked(next, true);
                 GboardFastAccessBarSettings.setAppEnabled(ctx, entry.packageName, next);
                 markDirty();
                 updateModeUi();
             });
 
             return row;
-        }
-
-        private void applyUnifiedSwitchDrawables(Switch switchView) {
-            float density = getResources().getDisplayMetrics().density;
-            int offTrack = dark ? Color.parseColor("#545963") : Color.parseColor("#9A999E");
-            GboardPatchesSwitchDrawables.Colors colors = new GboardPatchesSwitchDrawables.Colors(
-                    accent,
-                    offTrack,
-                    offTrack,
-                    Color.WHITE,
-                    Color.WHITE,
-                    accent);
-            switchView.setShowText(false);
-            switchView.setSwitchMinWidth(dp(GboardPatchesSwitchDrawables.TRACK_WIDTH_DP));
-            switchView.setThumbDrawable(new GboardPatchesSwitchDrawables.ThumbDrawable(density, colors));
-            switchView.setTrackDrawable(new GboardPatchesSwitchDrawables.TrackDrawable(density, colors));
         }
 
         private TextView makeTab(Context ctx, String text) {
