@@ -50,9 +50,6 @@ final class GboardAboutDialog {
     private static final String LATEST_RELEASE_API =
             "https://api.github.com/repos/vortexnode/GboardSamsung/releases/latest";
 
-    private static final String AUTHOR_NAME = "Jason Wu";
-    private static final String ADAPTER_NAME = "Vortex Node";
-
     private GboardAboutDialog() {
     }
 
@@ -167,7 +164,7 @@ final class GboardAboutDialog {
             sLp.bottomMargin = dp(activity, 24);
             center.addView(statusTv, sLp);
 
-            // 4-row Info card: Author, Adapted by, Gboard Base, Package
+            // Clean 2-row technical info card (Gboard Base + Package)
             LinearLayout infoCard = new LinearLayout(activity);
             infoCard.setOrientation(LinearLayout.VERTICAL);
             infoCard.setPadding(dp(activity, 18), dp(activity, 16), dp(activity, 18), dp(activity, 16));
@@ -178,14 +175,6 @@ final class GboardAboutDialog {
             infoCard.setBackground(icBg);
 
             infoCard.addView(buildInfoRow(
-                    activity, ui.about_author_label, AUTHOR_NAME,
-                    textSecondary, textPrimary, false));
-            infoCard.addView(makeDivider(activity, dividerColor));
-            infoCard.addView(buildInfoRow(
-                    activity, ui.about_adapter_label, ADAPTER_NAME,
-                    textSecondary, textPrimary, false));
-            infoCard.addView(makeDivider(activity, dividerColor));
-            infoCard.addView(buildInfoRow(
                     activity, ui.about_base_label, GboardChangelogLocales.GBOARD_BASE_VERSION,
                     textSecondary, textPrimary, false));
             infoCard.addView(makeDivider(activity, dividerColor));
@@ -195,6 +184,16 @@ final class GboardAboutDialog {
 
             center.addView(infoCard, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+
+            TextView creditsTv = new TextView(activity);
+            creditsTv.setText(ui.about_credits_footer);
+            creditsTv.setTextColor(textSecondary);
+            creditsTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            creditsTv.setGravity(Gravity.CENTER);
+            LinearLayout.LayoutParams crLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            crLp.topMargin = dp(activity, 14);
+            center.addView(creditsTv, crLp);
             scroll.addView(center);
 
             root.addView(scroll, new LinearLayout.LayoutParams(

@@ -1,5 +1,5 @@
 {
-  "current_version": "4.26.0-test4",
+  "current_version": "4.26.0-test5",
   "gboard_base_version": "18.8.3.1022711984",
   "ui": {
     "en": {
@@ -36,7 +36,8 @@
       "ok": "OK",
       "about_author_label": "Author",
       "about_adapter_label": "Adapted by",
-      "about_row_subtitle_fmt": "v%s • Updates • GitHub • Telegram • Morphe"
+      "about_row_subtitle_fmt": "v%s • Updates • GitHub • Telegram • Morphe",
+      "about_credits_footer": "Vortex Node • Based on gboard-patches (Jason Wu)"
     },
     "ru": {
       "support_title": "Поддержать автора",
@@ -72,7 +73,8 @@
       "ok": "OK",
       "about_author_label": "Автор",
       "about_adapter_label": "Адаптация",
-      "about_row_subtitle_fmt": "v%s • Обновления • GitHub • Telegram • Morphe"
+      "about_row_subtitle_fmt": "v%s • Обновления • GitHub • Telegram • Morphe",
+      "about_credits_footer": "Vortex Node • На базе gboard-patches (Jason Wu)"
     },
     "uk": {
       "support_title": "Підтримати автора",
@@ -108,7 +110,8 @@
       "ok": "OK",
       "about_author_label": "Автор",
       "about_adapter_label": "Адаптація",
-      "about_row_subtitle_fmt": "v%s • Оновлення • GitHub • Telegram • Morphe"
+      "about_row_subtitle_fmt": "v%s • Оновлення • GitHub • Telegram • Morphe",
+      "about_credits_footer": "Vortex Node • На базі gboard-patches (Jason Wu)"
     }
   },
   "author_note": {
