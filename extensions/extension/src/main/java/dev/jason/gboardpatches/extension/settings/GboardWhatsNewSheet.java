@@ -56,6 +56,8 @@ final class GboardWhatsNewSheet {
             "settings-previews/whatsnew/top_emoji_bar_picker_en.webp";
     private static final String ASSET_CURSOR_MAGNIFIER =
             "settings-previews/whatsnew/cursor_magnifier_settings_en.webp";
+    private static final String ASSET_ISSUE_71 =
+            "settings-previews/whatsnew/issue71_whatsnew_en.webp";
     private static final String ASSET_ISSUE_76 =
             "settings-previews/whatsnew/issue76_whatsnew_en.webp";
     private static final String ASSET_ISSUE_81 =
@@ -234,73 +236,78 @@ final class GboardWhatsNewSheet {
             LinearLayout cardsColumn = new LinearLayout(activity);
             cardsColumn.setOrientation(LinearLayout.VERTICAL);
 
-            // 1. Green card: Hero highlight + video + New features + inline screenshots
+            // 1. Coral-red card: Highlights + tightly framed hero video
             boolean hasHighlights = release.highlights != null && !release.highlights.isEmpty();
+            if (hasHighlights) {
+                LinearLayout heroCard = makeCardBox(
+                        activity,
+                        nightMode ? 0x24F87171 : 0x14DC2626,
+                        nightMode ? 0x99F87171 : 0x77DC2626);
+                heroCard.addView(makeSectionTitle(
+                        activity,
+                        ui.section_highlights,
+                        nightMode ? 0xFFF87171 : 0xFFDC2626));
+
+                TextView heroTv = new TextView(activity);
+                heroTv.setText(release.highlights);
+                heroTv.setTextColor(textPrimary);
+                heroTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+                heroTv.setLineSpacing(dp(activity, 3), 1.08f);
+                heroCard.addView(heroTv, cardMarginLp(activity, 12));
+
+                View heroVideo = buildInlineVideoCard(
+                        activity, nightMode, ASSET_HERO_VIDEO, ui.tap_to_expand, inlineVideos);
+                if (heroVideo != null) {
+                    LinearLayout.LayoutParams hvLp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                    hvLp.gravity = Gravity.CENTER_HORIZONTAL;
+                    heroCard.addView(heroVideo, hvLp);
+                }
+                cardsColumn.addView(heroCard, cardMarginLp(activity, 12));
+            }
+
+            // 2. Emerald green card: New features + inline screenshots
             boolean hasFeatures = release.features != null && release.features.length > 0;
-            if (hasHighlights || hasFeatures) {
+            if (hasFeatures) {
                 LinearLayout greenCard = makeCardBox(
                         activity,
                         nightMode ? 0x220E5E4B : 0x14059669,
                         nightMode ? 0xAA10B981 : 0x77059669);
                 greenCard.addView(makeSectionTitle(
                         activity,
-                        hasHighlights ? ui.section_highlights : ui.section_features,
+                        ui.section_features,
                         nightMode ? 0xFF34D399 : 0xFF059669));
+                for (int i = 0; i < release.features.length; i++) {
+                    TextView tv = makeBulletText(activity, release.features[i], textBody);
+                    boolean hasMedia = (i == 1) || (i == 2);
+                    greenCard.addView(tv, cardMarginLp(
+                            activity, hasMedia ? 8 : (i < release.features.length - 1 ? 10 : 0)));
 
-                if (hasHighlights) {
-                    TextView heroTv = new TextView(activity);
-                    heroTv.setText(release.highlights);
-                    heroTv.setTextColor(textPrimary);
-                    heroTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
-                    heroTv.setLineSpacing(dp(activity, 3), 1.08f);
-                    greenCard.addView(heroTv, cardMarginLp(activity, 10));
-
-                    View heroVideo = buildInlineVideoCard(
-                            activity, nightMode, ASSET_HERO_VIDEO, ui.tap_to_expand, inlineVideos);
-                    if (heroVideo != null) {
-                        greenCard.addView(heroVideo, cardMarginLp(activity, hasFeatures ? 14 : 0));
-                    }
-                }
-
-                if (hasFeatures) {
-                    if (hasHighlights) {
-                        greenCard.addView(makeSectionTitle(
-                                activity,
-                                ui.section_features,
-                                nightMode ? 0xFF34D399 : 0xFF059669));
-                    }
-                    for (int i = 0; i < release.features.length; i++) {
-                        TextView tv = makeBulletText(activity, release.features[i], textBody);
-                        boolean hasMedia = (i == 1) || (i == 2);
-                        greenCard.addView(tv, cardMarginLp(
-                                activity, hasMedia ? 8 : (i < release.features.length - 1 ? 10 : 0)));
-
-                        if (i == 1) {
-                            // Top emoji bar (#61): entry banner + picker screen
-                            View entryImg = buildInlineImageCard(
-                                    activity, nightMode, ASSET_TOP_EMOJI_ENTRY, ui.tap_to_expand, 80);
-                            if (entryImg != null) {
-                                greenCard.addView(entryImg, cardMarginLp(activity, 8));
-                            }
-                            View pickerImg = buildInlineImageCard(
-                                    activity, nightMode, ASSET_TOP_EMOJI_PICKER, ui.tap_to_expand, 220);
-                            if (pickerImg != null) {
-                                greenCard.addView(pickerImg, cardMarginLp(activity, 12));
-                            }
-                        } else if (i == 2) {
-                            // Cursor magnifier near-cursor settings
-                            View magImg = buildInlineImageCard(
-                                    activity, nightMode, ASSET_CURSOR_MAGNIFIER, ui.tap_to_expand, 200);
-                            if (magImg != null) {
-                                greenCard.addView(magImg, cardMarginLp(activity, 12));
-                            }
+                    if (i == 1) {
+                        // Top emoji bar (#61): entry banner + picker screen
+                        View entryImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_TOP_EMOJI_ENTRY, ui.tap_to_expand, 80);
+                        if (entryImg != null) {
+                            greenCard.addView(entryImg, cardMarginLp(activity, 8));
+                        }
+                        View pickerImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_TOP_EMOJI_PICKER, ui.tap_to_expand, 220);
+                        if (pickerImg != null) {
+                            greenCard.addView(pickerImg, cardMarginLp(activity, 12));
+                        }
+                    } else if (i == 2) {
+                        // Cursor magnifier near-cursor settings
+                        View magImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_CURSOR_MAGNIFIER, ui.tap_to_expand, 200);
+                        if (magImg != null) {
+                            greenCard.addView(magImg, cardMarginLp(activity, 12));
                         }
                     }
                 }
                 cardsColumn.addView(greenCard, cardMarginLp(activity, 12));
             }
 
-            // 2. Blue card: Fixes & improvements + inline screenshots
+            // 3. One UI blue card: Fixes & improvements + inline screenshots
             if (release.fixes != null && release.fixes.length > 0) {
                 LinearLayout blueCard = makeCardBox(
                         activity,
@@ -310,11 +317,17 @@ final class GboardWhatsNewSheet {
                         activity, ui.section_fixes, nightMode ? 0xFF60A5FA : 0xFF0381FE));
                 for (int i = 0; i < release.fixes.length; i++) {
                     TextView tv = makeBulletText(activity, release.fixes[i], textBody);
-                    boolean hasMedia = (i == 1) || (i == 3);
+                    boolean hasMedia = (i == 0) || (i == 1) || (i == 3);
                     blueCard.addView(tv, cardMarginLp(
                             activity, hasMedia ? 8 : (i < release.fixes.length - 1 ? 10 : 0)));
 
-                    if (i == 1) {
+                    if (i == 0) {
+                        View img71 = buildInlineImageCard(
+                                activity, nightMode, ASSET_ISSUE_71, ui.tap_to_expand, 200);
+                        if (img71 != null) {
+                            blueCard.addView(img71, cardMarginLp(activity, 12));
+                        }
+                    } else if (i == 1) {
                         View img76 = buildInlineImageCard(
                                 activity, nightMode, ASSET_ISSUE_76, ui.tap_to_expand, 190);
                         if (img76 != null) {
@@ -331,15 +344,15 @@ final class GboardWhatsNewSheet {
                 cardsColumn.addView(blueCard, cardMarginLp(activity, 12));
             }
 
-            // 3. Teal card: Closed issues
+            // 4. Amber-gold card: Closed issues (distinct from emerald green)
             if (release.issues != null && release.issues.length > 0) {
                 cardsColumn.addView(buildBulletsCard(
                         activity,
                         ui.section_issues,
                         release.issues,
-                        nightMode ? 0xFF2DD4BF : 0xFF0D9488,
-                        nightMode ? 0x220D4F49 : 0x140D9488,
-                        nightMode ? 0x9914B8A6 : 0x770D9488,
+                        nightMode ? 0xFFFBBF24 : 0xFFD97706,
+                        nightMode ? 0x22F59E0B : 0x14D97706,
+                        nightMode ? 0x99F59E0B : 0x77D97706,
                         textBody),
                         cardMarginLp(activity, 12));
             }
@@ -523,6 +536,7 @@ final class GboardWhatsNewSheet {
         if (cacheFile == null) {
             return null;
         }
+        int initialSide = dp(activity, 260);
         FrameLayout frame = new FrameLayout(activity);
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(nightMode ? 0xFF0B0F16 : 0xFF111827);
@@ -544,15 +558,25 @@ final class GboardWhatsNewSheet {
                 int vh = mp.getVideoHeight();
                 if (vw > 0 && vh > 0) {
                     frame.post(() -> {
-                        int cw = frame.getWidth();
-                        if (cw <= 0) {
-                            cw = dp(activity, 320);
+                        View parent = (View) frame.getParent();
+                        int maxW = parent != null && parent.getWidth() > 0
+                                ? parent.getWidth() - parent.getPaddingLeft() - parent.getPaddingRight()
+                                : dp(activity, 300);
+                        int maxH = dp(activity, 280);
+                        float scale = Math.min((float) maxW / vw, (float) maxH / vh);
+                        int targetW = Math.max(dp(activity, 140), Math.round(vw * scale));
+                        int targetH = Math.max(dp(activity, 140), Math.round(vh * scale));
+                        ViewGroup.LayoutParams fLp = frame.getLayoutParams();
+                        if (fLp != null) {
+                            fLp.width = targetW;
+                            fLp.height = targetH;
+                            frame.setLayoutParams(fLp);
                         }
-                        int targetH = Math.min(dp(activity, 300), Math.round((float) cw * ((float) vh / vw)));
-                        ViewGroup.LayoutParams lp = frame.getLayoutParams();
-                        if (lp != null && lp.height != targetH) {
-                            lp.height = Math.max(dp(activity, 160), targetH);
-                            frame.setLayoutParams(lp);
+                        ViewGroup.LayoutParams vLp = vv.getLayoutParams();
+                        if (vLp != null) {
+                            vLp.width = targetW;
+                            vLp.height = targetH;
+                            vv.setLayoutParams(vLp);
                         }
                     });
                 }
@@ -563,7 +587,7 @@ final class GboardWhatsNewSheet {
         vv.setOnErrorListener((mp, what, extra) -> true);
 
         FrameLayout.LayoutParams vvLp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 240), Gravity.CENTER);
+                initialSide, initialSide, Gravity.CENTER);
         frame.addView(vv, vvLp);
         frame.addView(makeExpandBadge(activity), makeExpandBadgeLp(activity));
 
@@ -576,22 +600,26 @@ final class GboardWhatsNewSheet {
         TextView badge = new TextView(context);
         badge.setText("\u2922");
         badge.setTextColor(Color.WHITE);
-        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 19f);
+        badge.setTypeface(Typeface.DEFAULT_BOLD);
         badge.setGravity(Gravity.CENTER);
+        badge.setIncludeFontPadding(false);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0x99000000);
+        bg.setColor(0xCC0F172A);
         bg.setCornerRadius(dp(context, 999));
+        bg.setStroke(
+                Math.max(1, Math.round(1.5f * context.getResources().getDisplayMetrics().density)),
+                0xB3FFFFFF);
         badge.setBackground(bg);
-        badge.setPadding(dp(context, 7), dp(context, 3), dp(context, 7), dp(context, 3));
         return badge;
     }
 
     private static FrameLayout.LayoutParams makeExpandBadgeLp(Context context) {
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                dp(context, 36), dp(context, 36),
                 Gravity.BOTTOM | Gravity.END);
-        lp.rightMargin = dp(context, 8);
-        lp.bottomMargin = dp(context, 8);
+        lp.rightMargin = dp(context, 10);
+        lp.bottomMargin = dp(context, 10);
         return lp;
     }
 

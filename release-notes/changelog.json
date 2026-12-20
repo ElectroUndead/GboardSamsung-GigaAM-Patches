@@ -1,5 +1,5 @@
 {
-  "current_version": "4.26.0-rc1",
+  "current_version": "4.26.0-rc2",
   "gboard_base_version": "18.8.3.1022711984",
   "ui": {
     "en": {
@@ -868,7 +868,7 @@
   "current": {
     "highlights": {
       "en": "Main highlight of 4.26.0: Liquid Glass now works seamlessly with Keys Cafe key effects (#78)! Soft under-key glow stays clipped inside key gaps, tap colors render beneath the glass sheen, and Goo stretching resets cleanly when switching layouts.",
-      "ru": "Гвоздь выпуска 4.26.0: «Жидкое стекло» (Liquid Glass) теперь идеально сочетается с эффектами клавиш Keys Cafe (#78)! Свечение подложки обрезано строго по зазорам под сеткой клавиш, цвет нажатия виден внутри стеклянной капсулы под бликами, а растяжение Goo чисто сбрасывается при открытии символов.",
+      "ru": "Ключевое обновление 4.26.0: «Жидкое стекло» (Liquid Glass) теперь идеально сочетается с эффектами клавиш Keys Cafe (#78)! Свечение подложки обрезано строго по зазорам под сеткой клавиш, цвет нажатия виден внутри стеклянной капсулы под бликами, а растяжение Goo чисто сбрасывается при открытии символов.",
       "uk": "Головна новинка 4.26.0: Liquid Glass тепер бездоганно працює з ефектами клавіш Keys Cafe (#78)! Світіння підкладки обрізане строго за зазорами під сіткою клавіш, колір натискання видно всередині скляної капсули під відблисками, а розтягування Goo чисто скидається при відкритті символів.",
       "es": "Lo principal de 4.26.0: Liquid Glass ahora funciona de maravilla con los efectos de Keys Cafe (#78). El brillo queda recortado en los espacios entre teclas, el color se muestra bajo el reflejo del cristal y el efecto Goo se reinicia limpiamente.",
       "pt": "Destaque da 4.26.0: Liquid Glass agora funciona perfeitamente com os efeitos do Keys Cafe (#78). O brilho fica recortado nos espaços entre teclas, a cor aparece sob o reflexo do vidro e o efeito Goo reinicia de forma limpa.",
@@ -890,77 +890,77 @@
     },
     "features": {
       "en": [
-        "Emoji Kitchen Browse: enabled by default as a standalone patch with the expand button in Emoji Studio and a full searchable grid.",
-        "Top emoji bar (#61): choose which apps show the quick emoji bar (All except / Only selected), with fast caching, System apps filter, live search, and One UI 8 switches.",
-        "Cursor magnifier near cursor: toggle to show a compact floating magnifier (152x92dp, unified across Stock, Frosted Glass, and Liquid Glass) right by the cursor without conflicting with spacebar cursor swipe, with a refined shorter and brighter caret.",
-        "Redesigned One UI 8 What's New dialog with inline expandable screenshots and video, standalone Version History, fullscreen About GboardSamsung with update check, compact Support dialog, and a clean 4-card bottom section."
+        "Emoji Kitchen Browse (#84): moved into its own patch enabled by default with an expand button to Emoji Studio and a full searchable grid.",
+        "Top emoji bar (#61): per-app picker for where the emoji strip is shown ('All except' and 'Only selected' modes), cached app list, 'System' filter, live search, and One UI 8 toggles.",
+        "Cursor magnifier near cursor: new toggle for the compact magnifier window (152x92dp, unified look across Stock, Frosted Glass, and Liquid Glass) beside the cursor with no spacebar gesture conflict and a cleaner, brighter caret.",
+        "Refreshed One UI 8 What's New dialog with inline expandable screenshots and hero video, dedicated Version history screen, full-screen About GboardSamsung with update checks, compact Support dialog, and a clean 4-card bottom section."
       ],
       "ru": [
-        "Emoji Kitchen Browse: перенесён отдельным патчем и включён по умолчанию с кнопкой разворачивания в Emoji Studio и полной сеткой с поиском.",
+        "Emoji Kitchen Browse (#84): перенесён отдельным патчем и включён по умолчанию с кнопкой разворачивания в Emoji Studio и полной сеткой с поиском.",
         "Верхняя панель эмодзи (#61): выбор приложений для отображения полосы эмодзи (режимы «Все, кроме» и «Только выбранные»), кэширование списка, фильтр «Системные», живой поиск и тумблеры One UI 8.",
         "Лупа возле курсора: новый переключатель компактного окна лупы (152x92dp, единый стиль для Stock, Frosted Glass и Liquid Glass) рядом с курсором без конфликтов с жестом по пробелу, с более аккуратной и яркой кареткой.",
         "Обновлённое окно «Что нового» в стиле One UI 8 со встроенными скриншотами и видео (открываются на весь экран по нажатию), отдельная «История версий», полноэкранный экран «О GboardSamsung» с проверкой обновлений, компактная поддержка и чистый нижний блок из 4 карточек."
       ],
       "uk": [
-        "Emoji Kitchen Browse: перенесено окремим патчем і ввімкнено за замовчуванням із кнопкою розгортання в Emoji Studio та повною сіткою з пошуком.",
-        "Верхня панель емодзі (#61): вибір застосунків для відображення смуги емодзі («Усі, крім» і «Лише вибрані»), кешування списку, фільтр «Системні», живий пошук і перемикачі One UI 8.",
-        "Лупа біля курсора: новий перемикач компактного вікна лупи (152x92dp, єдиний стиль для Stock, Frosted Glass і Liquid Glass) поруч із курсором без конфліктів із жестом по пробілу, з акуратнішою та яскравішою кареткою.",
-        "Оновлене вікно «Що нового» у стилі One UI 8 із вбудованими скриншотами та відео (відкриваються на весь екран натисканням), окрема «Історія версій», повноекранний «Про GboardSamsung» із перевіркою оновлень, компактна підтримка та чистий нижній блок із 4 карток."
+        "Emoji Kitchen Browse (#84): перенесено окремим патчем і ввімкнено за замовчуванням із кнопкою розгортання в Emoji Studio та повною сіткою з пошуком.",
+        "Верхня панель емодзі (#61): вибір застосунків для відображення смуги емодзі (режими «Усі, крім» і «Лише вибрані»), кешування списку, фільтр «Системні», живий пошук і перемикачі One UI 8.",
+        "Лупа біля курсора: новий перемикач компактного вікна лупи (152x92dp, єдиний стиль для Stock, Frosted Glass і Liquid Glass) поруч із курсором без конфліктів із жестом по пробілу, з охайнішою та яскравішою кареткою.",
+        "Оновлене вікно «Що нового» у стилі One UI 8 із вбудованими скриншотами та відео (відкриваються на весь екран натисканням), окрема «Історія версій», повноекранний екран «Про GboardSamsung» із перевіркою оновлень, компактна підтримка та чистий нижній блок із 4 карток."
       ]
     },
     "fixes": {
       "en": [
-        "Fixed excessive whiteness on the clipboard chip over colored themes when Frosted Glass is enabled (#71).",
-        "Fixed vertical centering of top row letters when number hints are hidden (#76).",
-        "Ignored taps on empty gaps between keys for both key sounds and visual effects (#80, #84).",
-        "Added repeat sound and haptic feedback while holding Delete, synced with deletion speed and active custom sound pack (#81).",
-        "Added defensive SDK/bounds guards for Android 11 / MIUI Key Colors stability (#83).",
-        "Localized all remaining custom sound settings and cursor magnifier descriptions across all 20 languages, and ensured full search indexing inside settings."
+        "Fixed overly white clipboard chip on colored themes when Frosted Glass is enabled (#71).",
+        "Fixed vertical centering of top-row letters when digit hints are hidden (#76).",
+        "Ignored taps in empty gaps between keys for custom key sounds and press effects (#80).",
+        "Repeated sound and haptic feedback while holding Delete, synced with deletion speed and custom sound packs (#81).",
+        "Added Android 11 / MIUI safety guards around GradientDrawable.getCornerRadii() in both key effects and Frosted Glass shapes (#83)."
       ],
       "ru": [
         "Исправлена излишняя белизна чипа буфера обмена на цветных темах при включённом Frosted Glass (#71).",
         "Исправлено вертикальное центрирование букв верхнего ряда при скрытых цифровых подсказках (#76).",
-        "Игнорирование нажатий по пустым промежуткам между клавишами для звуков и эффектов нажатий (#80, #84).",
+        "Игнорирование нажатий по пустым промежуткам между клавишами для звуков и эффектов нажатий (#80).",
         "Повторный звук и виброотклик при удержании Delete с синхронизацией по скорости удаления и поддержкой кастомных звуковых паков (#81).",
-        "Добавлены защитные проверки для стабильности цветов клавиш на Android 11 / MIUI (#83).",
-        "Переведены все оставшиеся настройки удержания Delete и описания лупы на все 20 языков, обновлена полная индексация поиска по настройкам."
+        "Добавлены защитные проверки GradientDrawable.getCornerRadii() для Android 11 / MIUI в эффектах клавиш и Frosted Glass (#83)."
       ],
       "uk": [
-        "Виправлено зайву білизну чипа буфера обміну на кольорових темах із увімкненим Frosted Glass (#71).",
-        "Виправлено вертикальне центрування літер верхнього ряду за прихованих цифрових підказок (#76).",
-        "Ігнорування натискань по порожніх проміжках між клавішами для звуків і ефектів (#80, #84).",
-        "Повторний звук і вібровідгук під час утримання Delete із синхронізацією швидкості та підтримкою власних звукових паків (#81).",
-        "Додано захисні перевірки для стабільності кольорів клавіш на Android 11 / MIUI (#83).",
-        "Перекладено всі решту налаштувань утримання Delete та описи лупи на всі 20 мов, оновлено індексацію пошуку."
+        "Виправлено надмірну білизну чипа буфера обміну на кольорових темах з увімкненим Frosted Glass (#71).",
+        "Виправлено вертикальне центрування літер верхнього ряду при прихованих цифрових підказках (#76).",
+        "Ігнорування натискань по порожніх проміжках між клавішами для звуків і ефектів натискань (#80).",
+        "Повторний звук і вібровідгук при утриманні Delete із синхронізацією за швидкістю видалення та підтримкою користувацьких звукових паків (#81).",
+        "Додано захисні перевірки GradientDrawable.getCornerRadii() для Android 11 / MIUI в ефектах клавіш і Frosted Glass (#83)."
       ]
     },
     "issues": {
       "en": [
-        "#61: Top emoji bar per-app selector",
-        "#71: Clipboard chip opacity on Frosted Glass",
-        "#76: Top row letter vertical centering",
-        "#78: Keys Cafe compatibility with Liquid Glass",
-        "#80: Ignore taps on empty gaps between keys",
-        "#81: Repeat sound and haptic while holding Delete",
-        "#84: Recursive actionable key hit detection"
+        "#61: Force enable emoji fast access row for all apps",
+        "#71: Clipboard chip color on Frosted Glass",
+        "#76: Top-row letters vertical centering",
+        "#78: Keys Cafe + Liquid Glass compatibility",
+        "#80: Ignore empty-area taps for custom key sounds",
+        "#81: Repeated sound and haptic while holding Delete",
+        "#84: Emoji Kitchen Browse (expand to Emoji Studio & search)",
+        "#85: Keys Cafe sounds support"
       ],
       "ru": [
-        "#61: Верхняя панель эмодзи (выбор приложений)",
+        "#61: Верхняя панель эмодзи (принудительное включение для всех приложений)",
         "#71: Прозрачность чипа буфера обмена на Frosted Glass",
         "#76: Вертикальное центрирование букв верхнего ряда",
         "#78: Совместимость Keys Cafe и Liquid Glass",
         "#80: Игнорирование нажатий по промежуткам между клавишами",
         "#81: Повтор звука и вибрации при удержании Delete",
-        "#84: Рекурсивная проверка попадания по активной клавише"
+        "#84: Emoji Kitchen Browse (разворачивание в Emoji Studio и поиск)",
+        "#85: Звуки Keys Cafe (поддержка звуковых паков)"
       ],
       "uk": [
-        "#61: Верхня панель емодзі (вибір застосунків)",
+        "#61: Верхня панель емодзі (примусове ввімкнення для всіх застосунків)",
         "#71: Прозорість чипа буфера обміну на Frosted Glass",
         "#76: Вертикальне центрування літер верхнього ряду",
         "#78: Сумісність Keys Cafe і Liquid Glass",
         "#80: Ігнорування натискань по проміжках між клавішами",
-        "#81: Повтор звуку та вібрації під час утримання Delete",
-        "#84: Рекурсивна перевірка потрапляння по активній клавіші"
+        "#81: Повтор звуку та вібрації при утриманні Delete",
+        "#84: Emoji Kitchen Browse (розгортання в Emoji Studio і пошук)",
+        "#85: Звуки Keys Cafe (підтримка звукових паків)"
       ]
     }
   },

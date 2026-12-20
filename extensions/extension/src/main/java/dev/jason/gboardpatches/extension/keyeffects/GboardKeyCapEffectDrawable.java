@@ -215,18 +215,22 @@ public final class GboardKeyCapEffectDrawable extends DrawableWrapper {
                 }
 
                 if (current instanceof GradientDrawable gd) {
+                    float[] radii = null;
                     try {
-                        float[] radii = gd.getCornerRadii();
-                        if (radii != null && radii.length >= 2 && Float.isFinite(radii[0]) && radii[0] >= 0f) {
-                            if (resolvedRadius < 0f) resolvedRadius = radii[0];
-                        } else {
+                        radii = gd.getCornerRadii();
+                    } catch (Throwable ignored) {
+                        // Android 11 / MIUI GradientDrawable.getCornerRadii() throws NPE when mRadiusArray is null
+                    }
+                    if (radii != null && radii.length >= 2 && Float.isFinite(radii[0]) && radii[0] >= 0f) {
+                        if (resolvedRadius < 0f) resolvedRadius = radii[0];
+                    } else {
+                        try {
                             float r = gd.getCornerRadius();
                             if (Float.isFinite(r) && r >= 0f && resolvedRadius < 0f) {
                                 resolvedRadius = r;
                             }
+                        } catch (Throwable ignored) {
                         }
-                    } catch (Throwable ignored) {
-                        // Some OEM Android 11 GradientDrawable implementations throw on getCornerRadii()
                     }
                 }
 
