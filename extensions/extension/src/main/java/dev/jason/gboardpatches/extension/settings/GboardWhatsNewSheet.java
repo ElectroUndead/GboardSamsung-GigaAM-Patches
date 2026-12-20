@@ -65,6 +65,8 @@ final class GboardWhatsNewSheet {
             "settings-previews/whatsnew/issue76_whatsnew_en.webp";
     private static final String ASSET_ISSUE_81 =
             "settings-previews/whatsnew/issue81_whatsnew_en.webp";
+    private static final String ASSET_ABOUT_SCREEN =
+            "settings-previews/whatsnew/about_gboardsamsung_en.webp";
 
     static final class ReleaseEntry {
         final String version;
@@ -282,7 +284,7 @@ final class GboardWhatsNewSheet {
                         nightMode ? 0xFF34D399 : 0xFF059669));
                 for (int i = 0; i < release.features.length; i++) {
                     TextView tv = makeBulletText(activity, release.features[i], textBody);
-                    boolean hasMedia = (i == 1) || (i == 2);
+                    boolean hasMedia = (i == 1) || (i == 2) || (i == 3);
                     greenCard.addView(tv, cardMarginLp(
                             activity, hasMedia ? 8 : (i < release.features.length - 1 ? 10 : 0)));
 
@@ -304,6 +306,13 @@ final class GboardWhatsNewSheet {
                                 activity, nightMode, ASSET_CURSOR_MAGNIFIER, ui.tap_to_expand, 200);
                         if (magImg != null) {
                             greenCard.addView(magImg, centeredMediaLp(activity, 12));
+                        }
+                    } else if (i == 3) {
+                        // Fullscreen About GboardSamsung screen
+                        View aboutImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_ABOUT_SCREEN, ui.tap_to_expand, 280);
+                        if (aboutImg != null) {
+                            greenCard.addView(aboutImg, centeredMediaLp(activity, 0));
                         }
                     }
                 }
