@@ -15,12 +15,11 @@ import android.view.animation.DecelerateInterpolator;
 /**
  * Pixel-measured Samsung One UI 8 switch drawables used across all GboardSamsung settings screens.
  *
- * <p>Measured directly from Galaxy S22 (One UI 8, Android 16) Settings screenshots:
+ * <p>Signature One UI Blue:
  * <ul>
- *   <li>Track: 36x21dp (92-94 x 53-55 px, ratio ~1.714)</li>
- *   <li>Thumb: 15.8dp white circle (41x41 px, 0.745 of track height)</li>
- *   <li>Uniform inset: ~2.6dp on top, bottom, and outer left/right ends</li>
+ *   <li>ON track: #0381FE (light) / #3E91FF (dark)</li>
  *   <li>OFF track: #9A999E (light) / #646368 (dark)</li>
+ *   <li>Track: 36x21dp, thumb: 15.7dp pure white circle, uniform ~2.65dp inset</li>
  * </ul>
  */
 public final class GboardPatchesSwitchDrawables {
@@ -30,6 +29,8 @@ public final class GboardPatchesSwitchDrawables {
     public static final int HORIZONTAL_PADDING_DP = 0;
     public static final float THUMB_RADIUS_DP = 7.85f;
     public static final float THUMB_INSET_DP = 2.65f;
+    public static final int ONE_UI_BLUE_LIGHT = 0xFF0381FE;
+    public static final int ONE_UI_BLUE_DARK = 0xFF3E91FF;
     public static final int OFF_TRACK_LIGHT = 0xFF9A999E;
     public static final int OFF_TRACK_DARK = 0xFF646368;
     private static final long ANIMATION_DURATION_MS = 160L;
@@ -200,16 +201,18 @@ public final class GboardPatchesSwitchDrawables {
             rect.set(bounds.left, top, bounds.right, top + height);
             float radius = height / 2f;
 
-            int offTrack = resolveOffTrackColor(colors.uncheckedTrack);
+            boolean isLight = isLightColor(colors.uncheckedTrack);
+            int offTrack = isLight ? OFF_TRACK_LIGHT : OFF_TRACK_DARK;
+            int onTrack = isLight ? ONE_UI_BLUE_LIGHT : ONE_UI_BLUE_DARK;
             paint.setStyle(Paint.Style.FILL);
-            paint.setColor(blend(offTrack, colors.checkedTrack, checkedProgress));
+            paint.setColor(blend(offTrack, onTrack, checkedProgress));
             canvas.drawRoundRect(rect, radius, radius, paint);
         }
 
-        private static int resolveOffTrackColor(int base) {
+        private static boolean isLightColor(int base) {
             float lum = (0.299f * Color.red(base) + 0.587f * Color.green(base)
                     + 0.114f * Color.blue(base)) / 255f;
-            return lum > 0.55f ? OFF_TRACK_LIGHT : OFF_TRACK_DARK;
+            return lum > 0.55f;
         }
     }
 
@@ -234,7 +237,6 @@ public final class GboardPatchesSwitchDrawables {
             if (bounds.isEmpty()) {
                 return;
             }
-            // Shift the thumb slightly inward from each outer end so the pill semicircle shows a uniform ~2.65dp ring.
             float insetPx = THUMB_INSET_DP * density;
             float radiusPx = THUMB_RADIUS_DP * density;
             float halfBox = bounds.width() / 2f;
@@ -244,7 +246,6 @@ public final class GboardPatchesSwitchDrawables {
             float centerY = bounds.exactCenterY();
             float drawRadius = radiusPx + (0.5f * density * pressedProgress);
 
-            // Clean flat pure-white One UI 8 circle (no checkmark, no heavy border).
             paint.setStyle(Paint.Style.FILL);
             paint.setColor(Color.WHITE);
             canvas.drawCircle(centerX, centerY, drawRadius, paint);
