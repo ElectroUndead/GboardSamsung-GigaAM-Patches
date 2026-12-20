@@ -44,7 +44,7 @@ public final class GboardClipboardSettingsFeatureTest {
         Assert.assertTrue(GboardClipboardSettings.readClipboardSamsungMode(preferences));
         GboardPatchesSettingsContract.ToggleRow clearAllRow =
                 (GboardPatchesSettingsContract.ToggleRow) sections.get(0).getItems().get(2);
-        Assert.assertEquals("Clear unpinned clipboard button", clearAllRow.getTitle());
+        Assert.assertEquals("Clear clipboard button", clearAllRow.getTitle());
         Assert.assertFalse(clearAllRow.isChecked());
         Assert.assertTrue(preferences.contains(
                 GboardClipboardSettings.PREF_KEY_CLIPBOARD_CLEAR_ALL_BUTTON));

@@ -37,8 +37,8 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Injects a native-styled "Clear all unpinned" trash button into Gboard's Clipboard header.
- * Deletes strictly unpinned items (item_type = 0), preserving all pinned items (item_type = 1).
+ * Injects a native-styled trash button into Gboard's Clipboard header.
+ * Deletes every clipboard item (all item_types, including pinned and special), leaving the panel empty.
  */
 final class GboardClipboardClearAllButton {
     static final String BUTTON_TAG = "gboard_patches_clipboard_clear_all_btn";
@@ -86,14 +86,14 @@ final class GboardClipboardClearAllButton {
                     }
                     attachButton(headerContainer, button);
                 }
-                button.setOnClickListener(v -> clearUnpinnedItems(context, recycler, support));
+                button.setOnClickListener(v -> clearAllItems(context, recycler, support));
                 ViewGroup headerScope = findHeaderScope(headerContainer, root, recycler);
                 updateButtonVisibility(button, headerContainer, headerScope, recycler);
                 installSelectionWatcher(button, headerContainer, headerScope, recycler);
                 return;
             }
             ImageButton button = createButton(context, iconColor,
-                    () -> clearUnpinnedItems(context, recycler, support));
+                    () -> clearAllItems(context, recycler, support));
             applySiblingChipStyle(headerContainer, button, iconColor);
             attachButton(headerContainer, button);
             ViewGroup headerScope = findHeaderScope(headerContainer, root, recycler);
@@ -104,14 +104,14 @@ final class GboardClipboardClearAllButton {
         }
     }
 
-    static void clearUnpinnedItems(
+    static void clearAllItems(
             Context context,
             View recycler,
             GboardClipboardRuntimeSupport support) {
         if (context == null || support == null) {
             return;
         }
-        support.runSafely("clear unpinned clipboard items", () -> {
+        support.runSafely("clear all clipboard items", () -> {
             ClassLoader classLoader = recycler != null
                     ? recycler.getClass().getClassLoader()
                     : context.getClassLoader();
@@ -121,23 +121,23 @@ final class GboardClipboardClearAllButton {
             if (clipboardUri == null) {
                 return;
             }
-            List<Long> unpinnedIds = queryUnpinnedIds(context, clipboardUri, support);
-            if (unpinnedIds.isEmpty()) {
+            List<Long> allIds = queryAllIds(context, clipboardUri, support);
+            if (allIds.isEmpty()) {
                 showToast(context, isRussian(context)
-                        ? "Нет незакреплённых записей"
-                        : "No unpinned items to clear");
+                        ? "Буфер обмена уже пуст"
+                        : "Clipboard is already empty");
                 return;
             }
-            handles.deleteClipsMethod.invoke(null, context, unpinnedIds);
+            handles.deleteClipsMethod.invoke(null, context, allIds);
             refreshRecyclerAdapter(recycler, handles);
-            int count = unpinnedIds.size();
+            int count = allIds.size();
             showToast(context, isRussian(context)
                     ? "Очищено записей: " + count
-                    : "Cleared " + count + " unpinned item" + (count == 1 ? "" : "s"));
+                    : "Cleared " + count + " item" + (count == 1 ? "" : "s"));
         });
     }
 
-    static List<Long> queryUnpinnedIds(
+    static List<Long> queryAllIds(
             Context context,
             Uri clipboardUri,
             GboardClipboardRuntimeSupport support) {
@@ -148,8 +148,8 @@ final class GboardClipboardClearAllButton {
                     context,
                     clipboardUri,
                     new String[] { "_id" },
-                    "item_type = ?",
-                    new String[] { "0" },
+                    "1=1",
+                    null,
                     null);
             if (cursor != null && !cursor.isClosed()) {
                 int idColumn = cursor.getColumnIndex("_id");
@@ -174,8 +174,24 @@ final class GboardClipboardClearAllButton {
         try {
             Method getAdapter = recycler.getClass().getMethod("getAdapter");
             Object adapter = getAdapter.invoke(recycler);
-            if (adapter != null && handles.adapterRefreshMethod.getDeclaringClass().isInstance(adapter)) {
-                handles.adapterRefreshMethod.invoke(adapter);
+            if (adapter == null) {
+                return;
+            }
+            boolean refreshed = false;
+            try {
+                if (handles.adapterRefreshMethod.getDeclaringClass().isInstance(adapter)) {
+                    handles.adapterRefreshMethod.invoke(adapter);
+                    refreshed = true;
+                }
+            } catch (Throwable ignored) {
+                // Fall through to the generic notify below.
+            }
+            if (!refreshed) {
+                try {
+                    adapter.getClass().getMethod("notifyDataSetChanged").invoke(adapter);
+                } catch (Throwable ignored) {
+                    // Best-effort immediate UI refresh; ContentObserver also updates stock list.
+                }
             }
         } catch (Throwable ignored) {
             // Best-effort immediate UI refresh; ContentObserver also updates stock list.
@@ -186,8 +202,8 @@ final class GboardClipboardClearAllButton {
         ImageButton button = new ImageButton(context);
         button.setTag(BUTTON_TAG);
         button.setContentDescription(isRussian(context)
-                ? "Очистить незакреплённые записи"
-                : "Clear unpinned clipboard items");
+                ? "Очистить буфер обмена полностью"
+                : "Clear clipboard completely");
         button.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         int padPx = dpToPx(context, ICON_PADDING_DP);
         button.setPadding(padPx, padPx, padPx, padPx);

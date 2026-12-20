@@ -40,7 +40,7 @@ public final class GboardClipboardClearAllSelectionTest {
         LinearLayout rightButtons = new LinearLayout(activity);
         ImageButton clearAll = new ImageButton(activity);
         clearAll.setTag(GboardClipboardClearAllButton.BUTTON_TAG);
-        clearAll.setContentDescription("Очистить незакреплённые записи");
+        clearAll.setContentDescription("Очистить буфер обмена полностью");
         rightButtons.addView(clearAll);
         fullHeader.addView(rightButtons);
         root.addView(fullHeader);

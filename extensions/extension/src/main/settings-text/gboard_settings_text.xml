@@ -3587,9 +3587,9 @@
         <translation locale="sw">Hifadhi maandishi yaliyonakiliwa kama fungu moja kamili, kama Kibodi ya Samsung. Tofauti na ubao wa kunakili wa kawaida wa Google, Gboard haitagawa maandishi kuwa kadi tofauti za viungo, nambari za simu, anwani au barua pepe.</translation>
     </string>
     <string name="gboard_patches_clipboard_clear_all_button_title">
-        <translation locale="en">Clear unpinned clipboard button</translation>
+        <translation locale="en">Clear clipboard button</translation>
         <translation locale="ru">Кнопка очистки буфера обмена</translation>
-        <translation locale="uk">Кнопка очищення незакріплених записів</translation>
+        <translation locale="uk">Кнопка очищення буфера обміну</translation>
         <translation locale="es">Botón para vaciar elementos sin fijar</translation>
         <translation locale="pt">Botão para limpar itens não fixados</translation>
         <translation locale="de">Taste zum Löschen unangehefteter Einträge</translation>
@@ -3609,9 +3609,9 @@
         <translation locale="sw">Kitufe cha kufuta visivyobandikwa</translation>
     </string>
     <string name="gboard_patches_clipboard_clear_all_button_summary">
-        <translation locale="en">Show a trash button in the Clipboard header to delete all unpinned items in one tap while keeping pinned items intact.</translation>
-        <translation locale="ru">Добавляет кнопку корзины в шапку буфера обмена для удаления всех незакреплённых записей одним нажатием (закреплённые сохраняются).</translation>
-        <translation locale="uk">Показувати кнопку кошика в заголовку буфера обміну, щоб одним дотиком видаляти всі незакріплені записи, залишаючи закріплені.</translation>
+        <translation locale="en">Show a trash button in the Clipboard header to delete every clipboard item in one tap, including pinned ones.</translation>
+        <translation locale="ru">Добавляет кнопку корзины в шапку буфера обмена для его полной очистки одним нажатием, включая закреплённые записи.</translation>
+        <translation locale="uk">Показувати кнопку кошика в заголовку буфера обміну, щоб одним дотиком повністю очищати буфер, включно із закріпленими записами.</translation>
         <translation locale="es">Muestra un botón de papelera en el encabezado del portapapeles para eliminar todos los elementos sin fijar con un toque, manteniendo intactos los fijados.</translation>
         <translation locale="pt">Exibe um botão de lixeira no cabeçalho da área de transferência para apagar todos os itens não fixados com um toque, mantendo os fixados intactos.</translation>
         <translation locale="de">Zeigt ein Papierkorb-Symbol in der Kopfzeile der Zwischenablage an, um alle nicht angehefteten Einträge mit einem Tippen zu löschen; angeheftete Einträge bleiben erhalten.</translation>
