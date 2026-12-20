@@ -75,6 +75,7 @@ import dev.jason.gboardpatches.patches.gboard.features.splitkeyboard.gboardSplit
 import dev.jason.gboardpatches.patches.gboard.features.splitkeyboard.gboardSplitKeyboardModePatch
 import dev.jason.gboardpatches.patches.gboard.features.spacebargesture.gboardSpacebarGestureFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.cursormagnifier.gboardCursorMagnifierFeatureMarkerPatch
+import dev.jason.gboardpatches.patches.gboard.features.cursormagnifier.gboardCursorAnchorInfoBytecodePatch
 import dev.jason.gboardpatches.patches.gboard.features.shiftcase.gboardShiftCaseFeatureMarkerPatch
 import dev.jason.gboardpatches.patches.gboard.features.spacebargesture.gboardSpacebarGestureBytecodePatch
 import dev.jason.gboardpatches.patches.gboard.features.spacebargesture.gboardSpacebarGestureResourcePatch
@@ -538,6 +539,7 @@ val gboardCursorMagnifierPatch = gboardPublicResourcePatch(
         gboardPatchesSettingsPatch,
         gboardCursorMagnifierFeatureMarkerPatch,
         gboardSpacebarGestureBytecodePatch,
+        gboardCursorAnchorInfoBytecodePatch,
     )
 }
 

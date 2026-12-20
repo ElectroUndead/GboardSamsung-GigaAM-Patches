@@ -60,21 +60,27 @@ public final class GboardCursorMagnifierSettingsFeature
                 text(ctx, R.string.gboard_patches_cursor_magnifier_summary),
                 true,
                 enabled,
-                value -> GboardCursorMagnifierSettings.writeEnabled(ctx, value));
+                value -> {
+                    GboardCursorMagnifierSettings.writeEnabled(ctx, value);
+                    GboardPatchesSettingsContract.refresh(host);
+                });
         GboardPatchesSettingsContract.ToggleRow nearCursorToggle = new GboardPatchesSettingsContract.ToggleRow(
                 text(ctx, R.string.gboard_patches_cursor_magnifier_near_cursor_title),
                 text(ctx, R.string.gboard_patches_cursor_magnifier_near_cursor_summary),
-                true,
+                enabled,
                 nearCursor,
-                value -> GboardCursorMagnifierSettings.writePositionMode(
-                        ctx,
-                        value
-                                ? GboardCursorMagnifierSettings.POSITION_NEAR_CURSOR
-                                : GboardCursorMagnifierSettings.POSITION_ABOVE_KEYBOARD));
+                value -> {
+                    GboardCursorMagnifierSettings.writePositionMode(
+                            ctx,
+                            value
+                                    ? GboardCursorMagnifierSettings.POSITION_NEAR_CURSOR
+                                    : GboardCursorMagnifierSettings.POSITION_ABOVE_KEYBOARD);
+                    GboardPatchesSettingsContract.refresh(host);
+                });
         GboardPatchesSettingsContract.ToggleRow centerToggle = new GboardPatchesSettingsContract.ToggleRow(
                 text(ctx, R.string.gboard_patches_cursor_magnifier_center_title),
                 text(ctx, R.string.gboard_patches_cursor_magnifier_center_summary),
-                true,
+                enabled && !nearCursor,
                 centerLocked,
                 value -> GboardCursorMagnifierSettings.writeCenterLocked(ctx, value));
 
