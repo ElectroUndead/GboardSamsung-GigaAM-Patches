@@ -1,0 +1,264 @@
+package dev.jason.gboardpatches.extension.fastaccessbar;
+
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
+import android.text.TextUtils;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Locale;
+import java.util.Set;
+import java.util.TreeSet;
+
+/**
+ * Per-app policy store for Gboard's top Emoji Fast-Access Bar (#61).
+ *
+ * <p>Uses {@code fast_access_bar_app_whitelist} which accepts {@code "*"} for all apps or a
+ * comma-separated allowlist of package names. In blacklist mode ({@link #MODE_ALL_EXCEPT}),
+ * when no apps are excluded we return {@code "*"} with zero overhead; when at least one app
+ * is excluded we build the concrete allowlist from installed packages minus excluded ones.
+ */
+public final class GboardFastAccessBarSettings {
+    public static final String PREFS_NAME = "gboard_patches_fast_access_bar";
+    public static final String KEY_MODE = "mode";
+    public static final String KEY_EXCLUDED_PACKAGES = "excluded_packages";
+    public static final String KEY_ALLOWED_PACKAGES = "allowed_packages";
+    public static final String KEY_SHOW_SYSTEM_APPS = "show_system_apps";
+
+    public static final String MODE_ALL_EXCEPT = "all_except";
+    public static final String MODE_ONLY_SELECTED = "only_selected";
+    public static final String ALL_APPS_VALUE = "*";
+
+    private static volatile String cachedFlagValue;
+
+    private GboardFastAccessBarSettings() {
+    }
+
+    public static SharedPreferences prefs(Context context) {
+        Context app = context.getApplicationContext();
+        return (app != null ? app : context)
+                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    public static String getMode(Context context) {
+        if (context == null) {
+            return MODE_ALL_EXCEPT;
+        }
+        String mode = prefs(context).getString(KEY_MODE, MODE_ALL_EXCEPT);
+        return MODE_ONLY_SELECTED.equals(mode) ? MODE_ONLY_SELECTED : MODE_ALL_EXCEPT;
+    }
+
+    public static void setMode(Context context, String mode) {
+        if (context == null) {
+            return;
+        }
+        String normalized = MODE_ONLY_SELECTED.equals(mode) ? MODE_ONLY_SELECTED : MODE_ALL_EXCEPT;
+        prefs(context).edit().putString(KEY_MODE, normalized).apply();
+        invalidateCache();
+    }
+
+    public static Set<String> getExcludedPackages(Context context) {
+        return readPackageSet(context, KEY_EXCLUDED_PACKAGES);
+    }
+
+    public static Set<String> getAllowedPackages(Context context) {
+        return readPackageSet(context, KEY_ALLOWED_PACKAGES);
+    }
+
+    public static void setExcludedPackages(Context context, Set<String> packages) {
+        writePackageSet(context, KEY_EXCLUDED_PACKAGES, packages);
+    }
+
+    public static void setAllowedPackages(Context context, Set<String> packages) {
+        writePackageSet(context, KEY_ALLOWED_PACKAGES, packages);
+    }
+
+    public static boolean isShowSystemApps(Context context) {
+        return context != null && prefs(context).getBoolean(KEY_SHOW_SYSTEM_APPS, false);
+    }
+
+    public static void setShowSystemApps(Context context, boolean show) {
+        if (context == null) {
+            return;
+        }
+        prefs(context).edit().putBoolean(KEY_SHOW_SYSTEM_APPS, show).apply();
+    }
+
+    public static boolean isAppEnabled(Context context, String packageName) {
+        if (TextUtils.isEmpty(packageName)) {
+            return true;
+        }
+        if (MODE_ONLY_SELECTED.equals(getMode(context))) {
+            return getAllowedPackages(context).contains(packageName);
+        }
+        return !getExcludedPackages(context).contains(packageName);
+    }
+
+    public static void setAppEnabled(Context context, String packageName, boolean enabled) {
+        if (context == null || TextUtils.isEmpty(packageName)) {
+            return;
+        }
+        if (MODE_ONLY_SELECTED.equals(getMode(context))) {
+            Set<String> allowed = new HashSet<String>(getAllowedPackages(context));
+            if (enabled) {
+                allowed.add(packageName);
+            } else {
+                allowed.remove(packageName);
+            }
+            setAllowedPackages(context, allowed);
+        } else {
+            Set<String> excluded = new HashSet<String>(getExcludedPackages(context));
+            if (enabled) {
+                excluded.remove(packageName);
+            } else {
+                excluded.add(packageName);
+            }
+            setExcludedPackages(context, excluded);
+        }
+    }
+
+    public static void invalidateCache() {
+        cachedFlagValue = null;
+    }
+
+    public static String resolveWhitelistFlagValue(Context context) {
+        String cached = cachedFlagValue;
+        if (cached != null) {
+            return cached;
+        }
+        if (context == null) {
+            return ALL_APPS_VALUE;
+        }
+        try {
+            String mode = getMode(context);
+            String resolved;
+            if (MODE_ONLY_SELECTED.equals(mode)) {
+                resolved = joinSorted(getAllowedPackages(context));
+            } else {
+                Set<String> excluded = getExcludedPackages(context);
+                if (excluded.isEmpty()) {
+                    resolved = ALL_APPS_VALUE;
+                } else {
+                    Set<String> installed = collectInstalledPackageNames(context);
+                    if (installed.isEmpty()) {
+                        resolved = ALL_APPS_VALUE;
+                    } else {
+                        installed.removeAll(excluded);
+                        resolved = joinSorted(installed);
+                    }
+                }
+            }
+            cachedFlagValue = resolved;
+            return resolved;
+        } catch (Throwable ignored) {
+            return ALL_APPS_VALUE;
+        }
+    }
+
+    static Set<String> collectInstalledPackageNames(Context context) {
+        Set<String> result = new LinkedHashSet<String>();
+        PackageManager pm = context.getPackageManager();
+        if (pm == null) {
+            return result;
+        }
+        try {
+            List<ApplicationInfo> apps = pm.getInstalledApplications(0);
+            if (apps != null) {
+                for (ApplicationInfo info : apps) {
+                    if (info != null && !TextUtils.isEmpty(info.packageName)) {
+                        result.add(info.packageName);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
+            Intent mainIntent = new Intent(Intent.ACTION_MAIN);
+            mainIntent.addCategory(Intent.CATEGORY_LAUNCHER);
+            List<ResolveInfo> launchers = pm.queryIntentActivities(mainIntent, 0);
+            if (launchers != null) {
+                for (ResolveInfo ri : launchers) {
+                    if (ri != null && ri.activityInfo != null
+                            && !TextUtils.isEmpty(ri.activityInfo.packageName)) {
+                        result.add(ri.activityInfo.packageName);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return result;
+    }
+
+    static String joinSorted(Set<String> packages) {
+        if (packages == null || packages.isEmpty()) {
+            return "";
+        }
+        TreeSet<String> sorted = new TreeSet<String>(packages);
+        StringBuilder sb = new StringBuilder();
+        for (String pkg : sorted) {
+            if (pkg == null || pkg.isEmpty()) {
+                continue;
+            }
+            if (sb.length() > 0) {
+                sb.append(',');
+            }
+            sb.append(pkg);
+        }
+        return sb.toString();
+    }
+
+    private static Set<String> readPackageSet(Context context, String key) {
+        if (context == null) {
+            return Collections.emptySet();
+        }
+        Set<String> raw = prefs(context).getStringSet(key, null);
+        if (raw == null || raw.isEmpty()) {
+            return Collections.emptySet();
+        }
+        return Collections.unmodifiableSet(new HashSet<String>(raw));
+    }
+
+    private static void writePackageSet(Context context, String key, Set<String> packages) {
+        if (context == null) {
+            return;
+        }
+        Set<String> copy = packages == null
+                ? new HashSet<String>()
+                : new HashSet<String>(packages);
+        prefs(context).edit().putStringSet(key, copy).apply();
+        invalidateCache();
+    }
+
+    static String localized(Context context, String ru, String en) {
+        try {
+            Locale locale = Locale.getDefault();
+            String lang = locale != null ? locale.getLanguage() : "";
+            if ("ru".equals(lang) || "be".equals(lang) || "kk".equals(lang) || "uk".equals(lang)) {
+                return ru;
+            }
+        } catch (Throwable ignored) {
+        }
+        return en;
+    }
+
+    static String buildSummary(Context context) {
+        String mode = getMode(context);
+        if (MODE_ONLY_SELECTED.equals(mode)) {
+            int count = getAllowedPackages(context).size();
+            return count == 0
+                    ? localized(context, "Только выбранные (пока не выбрано)", "Only selected (none selected)")
+                    : localized(context, "Только выбранные: " + count, "Only selected: " + count);
+        }
+        int excluded = getExcludedPackages(context).size();
+        return excluded == 0
+                ? localized(context, "Все приложения", "All apps")
+                : localized(context, "Все, кроме " + excluded, "All except " + excluded);
+    }
+}
