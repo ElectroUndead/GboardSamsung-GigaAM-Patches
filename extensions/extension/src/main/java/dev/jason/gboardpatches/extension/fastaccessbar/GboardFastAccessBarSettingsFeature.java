@@ -184,7 +184,7 @@ public final class GboardFastAccessBarSettingsFeature
             this.cardBg = dark ? Color.parseColor("#1D1F24") : Color.parseColor("#FFFFFF");
             this.dividerColor = dark ? Color.parseColor("#2B2F38") : Color.parseColor("#ECEFF5");
             this.pillBg = dark ? Color.parseColor("#262A32") : Color.parseColor("#F0F3F9");
-            this.accent = dark ? Color.parseColor("#8AB4F8") : Color.parseColor("#0B57D0");
+            this.accent = dark ? Color.parseColor("#8AB4F8") : Color.parseColor("#0B66FF");
             this.accentSoft = dark ? Color.parseColor("#233654") : Color.parseColor("#E8F0FE");
             this.textPrimary = dark ? Color.parseColor("#F1F3F6") : Color.parseColor("#1A1C20");
             this.textSecondary = dark ? Color.parseColor("#9AA3B2") : Color.parseColor("#5F6775");
@@ -838,7 +838,7 @@ public final class GboardFastAccessBarSettingsFeature
 
         private void applyUnifiedSwitchDrawables(Switch switchView) {
             float density = getResources().getDisplayMetrics().density;
-            int offTrack = dark ? Color.parseColor("#545963") : Color.parseColor("#9DA1A8");
+            int offTrack = dark ? Color.parseColor("#545963") : Color.parseColor("#9A999E");
             GboardPatchesSwitchDrawables.Colors colors = new GboardPatchesSwitchDrawables.Colors(
                     accent,
                     offTrack,

@@ -20,9 +20,9 @@ import android.view.animation.DecelerateInterpolator;
  * ({@code max(mSwitchMinWidth, 2 * mThumbWidth)}) never stretches the track past 36dp.
  */
 public final class GboardPatchesSwitchDrawables {
-    public static final int TRACK_WIDTH_DP = 36;
+    public static final int TRACK_WIDTH_DP = 34;
     public static final int TRACK_HEIGHT_DP = 20;
-    public static final int THUMB_BOX_DP = 18;
+    public static final int THUMB_BOX_DP = 17;
     public static final int HORIZONTAL_PADDING_DP = 0;
     private static final long ANIMATION_DURATION_MS = 160L;
 
@@ -202,7 +202,7 @@ public final class GboardPatchesSwitchDrawables {
             float lum = (0.299f * Color.red(base) + 0.587f * Color.green(base)
                     + 0.114f * Color.blue(base)) / 255f;
             if (lum > 0.55f) {
-                return Color.parseColor("#9DA1A8");
+                return Color.parseColor("#9A999E");
             }
             return Color.parseColor("#545963");
         }
@@ -232,7 +232,7 @@ public final class GboardPatchesSwitchDrawables {
             float centerX = bounds.exactCenterX();
             float centerY = bounds.exactCenterY();
             // Crisp One UI 8 circular thumb: 16dp diameter resting inside 20dp track, 17.6dp pressed.
-            float radiusDp = 8f + (0.8f * pressedProgress);
+            float radiusDp = 7.75f + (0.75f * pressedProgress);
             float radius = radiusDp * density;
 
             // Soft shadow halo.
