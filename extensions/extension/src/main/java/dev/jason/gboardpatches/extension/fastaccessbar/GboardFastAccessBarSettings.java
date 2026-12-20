@@ -8,7 +8,6 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.text.TextUtils;
 
-import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
@@ -17,6 +16,8 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
+import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
+
 /**
  * Per-app policy store for Gboard's top Emoji Fast-Access Bar (#61).
  *
@@ -24,13 +25,15 @@ import java.util.TreeSet;
  * comma-separated allowlist of package names. In blacklist mode ({@link #MODE_ALL_EXCEPT}),
  * when no apps are excluded we return {@code "*"} with zero overhead; when at least one app
  * is excluded we build the concrete allowlist from installed packages minus excluded ones.
+ *
+ * <p>All runtime reads go through {@link GboardPatchesSettings#readRuntimeSetting} for Direct Boot
+ * safety and compliance with {@code GboardSettingsAccessArchitectureTest}.
  */
 public final class GboardFastAccessBarSettings {
-    public static final String PREFS_NAME = "gboard_patches_fast_access_bar";
-    public static final String KEY_MODE = "mode";
-    public static final String KEY_EXCLUDED_PACKAGES = "excluded_packages";
-    public static final String KEY_ALLOWED_PACKAGES = "allowed_packages";
-    public static final String KEY_SHOW_SYSTEM_APPS = "show_system_apps";
+    public static final String KEY_MODE = "fast_access_bar_mode";
+    public static final String KEY_EXCLUDED_PACKAGES = "fast_access_bar_excluded_packages";
+    public static final String KEY_ALLOWED_PACKAGES = "fast_access_bar_allowed_packages";
+    public static final String KEY_SHOW_SYSTEM_APPS = "fast_access_bar_show_system_apps";
 
     public static final String MODE_ALL_EXCEPT = "all_except";
     public static final String MODE_ONLY_SELECTED = "only_selected";
@@ -41,17 +44,17 @@ public final class GboardFastAccessBarSettings {
     private GboardFastAccessBarSettings() {
     }
 
-    public static SharedPreferences prefs(Context context) {
-        Context app = context.getApplicationContext();
-        return (app != null ? app : context)
-                .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
-    }
-
     public static String getMode(Context context) {
         if (context == null) {
             return MODE_ALL_EXCEPT;
         }
-        String mode = prefs(context).getString(KEY_MODE, MODE_ALL_EXCEPT);
+        String mode = GboardPatchesSettings.readRuntimeSetting(
+                context,
+                prefs -> {
+                    Object raw = prefs.getAll().get(KEY_MODE);
+                    return raw instanceof String ? (String) raw : MODE_ALL_EXCEPT;
+                },
+                MODE_ALL_EXCEPT);
         return MODE_ONLY_SELECTED.equals(mode) ? MODE_ONLY_SELECTED : MODE_ALL_EXCEPT;
     }
 
@@ -60,7 +63,11 @@ public final class GboardFastAccessBarSettings {
             return;
         }
         String normalized = MODE_ONLY_SELECTED.equals(mode) ? MODE_ONLY_SELECTED : MODE_ALL_EXCEPT;
-        prefs(context).edit().putString(KEY_MODE, normalized).apply();
+        SharedPreferences prefs = GboardPatchesSettings.openPreferences(
+                context, GboardPatchesSettings.PREF_FILE);
+        if (prefs != null) {
+            prefs.edit().putString(KEY_MODE, normalized).apply();
+        }
         invalidateCache();
     }
 
@@ -81,14 +88,33 @@ public final class GboardFastAccessBarSettings {
     }
 
     public static boolean isShowSystemApps(Context context) {
-        return context != null && prefs(context).getBoolean(KEY_SHOW_SYSTEM_APPS, false);
+        if (context == null) {
+            return false;
+        }
+        return GboardPatchesSettings.readRuntimeSetting(
+                context,
+                prefs -> {
+                    Object raw = prefs.getAll().get(KEY_SHOW_SYSTEM_APPS);
+                    if (raw instanceof Boolean) {
+                        return (Boolean) raw;
+                    }
+                    if (raw instanceof String) {
+                        return Boolean.parseBoolean((String) raw);
+                    }
+                    return false;
+                },
+                false);
     }
 
     public static void setShowSystemApps(Context context, boolean show) {
         if (context == null) {
             return;
         }
-        prefs(context).edit().putBoolean(KEY_SHOW_SYSTEM_APPS, show).apply();
+        SharedPreferences prefs = GboardPatchesSettings.openPreferences(
+                context, GboardPatchesSettings.PREF_FILE);
+        if (prefs != null) {
+            prefs.edit().putBoolean(KEY_SHOW_SYSTEM_APPS, show).apply();
+        }
     }
 
     public static boolean isAppEnabled(Context context, String packageName) {
@@ -218,11 +244,16 @@ public final class GboardFastAccessBarSettings {
         if (context == null) {
             return Collections.emptySet();
         }
-        Set<String> raw = prefs(context).getStringSet(key, null);
-        if (raw == null || raw.isEmpty()) {
-            return Collections.emptySet();
-        }
-        return Collections.unmodifiableSet(new HashSet<String>(raw));
+        return GboardPatchesSettings.readRuntimeSetting(
+                context,
+                prefs -> {
+                    Set<String> raw = prefs.getStringSet(key, null);
+                    if (raw == null || raw.isEmpty()) {
+                        return Collections.<String>emptySet();
+                    }
+                    return Collections.unmodifiableSet(new HashSet<String>(raw));
+                },
+                Collections.<String>emptySet());
     }
 
     private static void writePackageSet(Context context, String key, Set<String> packages) {
@@ -232,7 +263,11 @@ public final class GboardFastAccessBarSettings {
         Set<String> copy = packages == null
                 ? new HashSet<String>()
                 : new HashSet<String>(packages);
-        prefs(context).edit().putStringSet(key, copy).apply();
+        SharedPreferences prefs = GboardPatchesSettings.openPreferences(
+                context, GboardPatchesSettings.PREF_FILE);
+        if (prefs != null) {
+            prefs.edit().putStringSet(key, copy).apply();
+        }
         invalidateCache();
     }
 
