@@ -1,5 +1,5 @@
 {
-  "current_version": "4.26.0-dev",
+  "current_version": "4.26.0-test4",
   "gboard_base_version": "18.8.3.1022711984",
   "ui": {
     "en": {
@@ -33,7 +33,10 @@
       "section_issues": "Closed issues",
       "section_author": "From the author",
       "history_card_title": "Previous versions",
-      "ok": "OK"
+      "ok": "OK",
+      "about_author_label": "Author",
+      "about_adapter_label": "Adapted by",
+      "about_row_subtitle_fmt": "v%s • Updates • GitHub • Telegram • Morphe"
     },
     "ru": {
       "support_title": "Поддержать автора",
@@ -66,7 +69,10 @@
       "section_issues": "Закрытые issues",
       "section_author": "От меня",
       "history_card_title": "История предыдущих версий",
-      "ok": "OK"
+      "ok": "OK",
+      "about_author_label": "Автор",
+      "about_adapter_label": "Адаптация",
+      "about_row_subtitle_fmt": "v%s • Обновления • GitHub • Telegram • Morphe"
     },
     "uk": {
       "support_title": "Підтримати автора",
@@ -99,7 +105,10 @@
       "section_issues": "Закриті issues",
       "section_author": "Від мене",
       "history_card_title": "Історія попередніх версій",
-      "ok": "OK"
+      "ok": "OK",
+      "about_author_label": "Автор",
+      "about_adapter_label": "Адаптація",
+      "about_row_subtitle_fmt": "v%s • Оновлення • GitHub • Telegram • Morphe"
     }
   },
   "author_note": {
@@ -109,36 +118,39 @@
   },
   "current": {
     "highlights": {
-      "en": "Redesigned What's New dialog, standalone Version History window, native About GboardSamsung screen with live update checks, and a compact Support dialog adapted to GboardSamsung's One UI 8 palette.",
-      "ru": "Переработал окно «Что нового», вынес историю версий в отдельное окно, добавил экран «О GboardSamsung» с проверкой обновлений и компактное окно поддержки в родной палитре One UI 8.",
-      "uk": "Переробив вікно «Що нового», виніс історію версій в окреме вікно, додав екран «Про GboardSamsung» з перевіркою оновлень і компактне вікно підтримки в рідній палітрі One UI 8."
+      "en": "Cleaned up the bottom of patches settings into 4 native cards, moved Author and Adapter credits into the About GboardSamsung screen, fixed system bar insets, and added a native back arrow.",
+      "ru": "Убрал дубли внизу настроек патчей (осталось 4 чистые карточки), перенёс автора и адаптацию в «О GboardSamsung», поправил отступ от навбара и поставил родную стрелку назад.",
+      "uk": "Прибрав дублі внизу налаштувань патчів (залишилось 4 чисті картки), переніс автора й адаптацію в «Про GboardSamsung», виправив відступ від навбару та додав рідну стрілку назад."
     },
     "features": {
       "en": [
-        "New native rows at the bottom of patches settings for Support, About GboardSamsung, What's New, and Version History (with teal highlight dots).",
-        "Updated What's New popup with a blue version badge, color-tinted bordered cards, sticky OK button, no blocking checkbox, and no embedded history accordion.",
-        "Dedicated Version History dialog with an amber card and expandable rows for past releases."
+        "Streamlined bottom section: About GboardSamsung, What's New, Version History, and Support the author (no duplicated Patch Version or author cards).",
+        "About GboardSamsung info card now shows Author, Adapted by, Gboard Base, and Package.",
+        "Standalone Version History dialog with an amber card and expandable past release rows."
       ],
       "ru": [
-        "Новые родные карточки внизу настроек патчей: «Поддержать автора», «О GboardSamsung», «Что нового» и «История версий» с бирюзовыми точками новинок.",
-        "Обновлённое окно «Что нового»: синий бейдж версии справа, цветные карточки с рамками, липкая синяя кнопка OK без галочки и без встроенной истории.",
+        "Чистый нижний блок без дублей: «О GboardSamsung», «Что нового», «История версий» и «Поддержать автора».",
+        "В карточке «О GboardSamsung» теперь собраны 4 строки: Автор, Адаптация, База Gboard и Пакет.",
         "Отдельное окно «История версий» с янтарной карточкой и раскрываемыми строками прошлых обновлений."
       ],
       "uk": [
-        "Нові рідні картки внизу налаштувань патчів: «Підтримати автора», «Про GboardSamsung», «Що нового» та «Історія версій» з бірюзовими крапками новинок.",
-        "Оновлене вікно «Що нового»: синій бейдж версії праворуч, кольорові картки з рамками, фіксована синя кнопка OK без галочки та без вбудованої історії.",
+        "Чистий нижній блок без дублів: «Про GboardSamsung», «Що нового», «Історія версій» і «Підтримати автора».",
+        "У картці «Про GboardSamsung» тепер зібрані 4 рядки: Автор, Адаптація, База Gboard і Пакет.",
         "Окреме вікно «Історія версій» з бурштиновою карткою та розкривними рядками минулих оновлень."
       ]
     },
     "fixes": {
       "en": [
-        "About screen checks GitHub Releases for updates in the background and links to GitHub, Telegram, and the Morphe patches source."
+        "Fixed bottom button overlap with the navigation bar on About GboardSamsung via WindowInsets.",
+        "Replaced the thin '<' character with a crisp native Material back arrow (←)."
       ],
       "ru": [
-        "Экран «О GboardSamsung» проверяет обновления на GitHub Releases в фоне и ведёт на GitHub, Telegram и источник патчей для Morphe."
+        "Поправил наезд нижней кнопки Morphe на навбар в «О GboardSamsung» через WindowInsets.",
+        "Заменил тонкий символ '<' на родную стрелку назад (←) как в тулбаре настроек."
       ],
       "uk": [
-        "Екран «Про GboardSamsung» перевіряє оновлення на GitHub Releases у фоні та веде на GitHub, Telegram і джерело патчів для Morphe."
+        "Виправив наїзд нижньої кнопки Morphe на навбар у «Про GboardSamsung» через WindowInsets.",
+        "Замінив тонкий символ '<' на рідну стрілку назад (←) як у тулбарі налаштувань."
       ]
     },
     "issues": {

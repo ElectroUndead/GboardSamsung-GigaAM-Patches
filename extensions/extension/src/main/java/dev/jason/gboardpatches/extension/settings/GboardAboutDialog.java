@@ -4,11 +4,18 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
@@ -17,8 +24,11 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
+import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.json.JSONObject;
@@ -29,7 +39,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * Full-screen "About GboardSamsung" dialog matching SBrowserX's layout and live GitHub update check.
+ * Full-screen "About GboardSamsung" dialog adapted to GboardSamsung's native One UI 8 blue palette,
+ * with WindowInsets handling, a crisp Material back arrow, credits card, and live GitHub update check.
  */
 final class GboardAboutDialog {
     static final String GITHUB_URL = "https://github.com/vortexnode/GboardSamsung";
@@ -38,6 +49,9 @@ final class GboardAboutDialog {
             "https://raw.githubusercontent.com/vortexnode/GboardSamsung/main/patches-bundle.json";
     private static final String LATEST_RELEASE_API =
             "https://api.github.com/repos/vortexnode/GboardSamsung/releases/latest";
+
+    private static final String AUTHOR_NAME = "Jason Wu";
+    private static final String ADAPTER_NAME = "Vortex Node";
 
     private GboardAboutDialog() {
     }
@@ -60,31 +74,68 @@ final class GboardAboutDialog {
             int accentBlue = nightMode ? 0xFF7AB2FF : 0xFF0A66FF;
             int btnCheckBg = nightMode ? 0xFF1F3354 : 0xFFDCE8FF;
 
+            int basePadH = dp(activity, 20);
+            int basePadTop = dp(activity, 12);
+            int basePadBottom = dp(activity, 20);
+
             LinearLayout root = new LinearLayout(activity);
             root.setOrientation(LinearLayout.VERTICAL);
             root.setBackgroundColor(bg);
-            root.setPadding(dp(activity, 18), dp(activity, 18), dp(activity, 18), dp(activity, 24));
+            root.setPadding(basePadH, basePadTop, basePadH, basePadBottom);
 
-            // Top bar with back chevron
+            // Respect status bar & navigation bar insets so bottom buttons never hide under navbar
+            root.setOnApplyWindowInsetsListener((v, insets) -> {
+                int topInset;
+                int bottomInset;
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    android.graphics.Insets sys = insets.getInsets(WindowInsets.Type.systemBars());
+                    topInset = sys.top;
+                    bottomInset = sys.bottom;
+                } else {
+                    topInset = insets.getSystemWindowInsetTop();
+                    bottomInset = insets.getSystemWindowInsetBottom();
+                }
+                v.setPadding(
+                        basePadH,
+                        basePadTop + topInset,
+                        basePadH,
+                        basePadBottom + bottomInset);
+                return insets;
+            });
+
+            // Top bar with authentic Material back arrow (←)
             LinearLayout topBar = new LinearLayout(activity);
             topBar.setOrientation(LinearLayout.HORIZONTAL);
             topBar.setGravity(Gravity.CENTER_VERTICAL);
-            TextView back = new TextView(activity);
-            back.setText("\u2039");
-            back.setTextColor(accentBlue);
-            back.setTextSize(TypedValue.COMPLEX_UNIT_SP, 36);
-            back.setPadding(dp(activity, 4), 0, dp(activity, 16), 0);
-            back.setClickable(true);
-            back.setFocusable(true);
-            back.setOnClickListener(v -> dialog.dismiss());
-            topBar.addView(back);
+
+            ImageView backBtn = new ImageView(activity);
+            backBtn.setImageDrawable(new BackArrowDrawable(textPrimary, dp(activity, 24)));
+            backBtn.setScaleType(ImageView.ScaleType.CENTER);
+            int backTouch = dp(activity, 44);
+            backBtn.setClickable(true);
+            backBtn.setFocusable(true);
+            backBtn.setContentDescription("Back");
+            backBtn.setOnClickListener(v -> dialog.dismiss());
+            TypedValue outVal = new TypedValue();
+            if (activity.getTheme().resolveAttribute(
+                    android.R.attr.selectableItemBackgroundBorderless, outVal, true)) {
+                backBtn.setBackgroundResource(outVal.resourceId);
+            }
+            LinearLayout.LayoutParams backLp = new LinearLayout.LayoutParams(backTouch, backTouch);
+            backLp.leftMargin = -dp(activity, 10);
+            topBar.addView(backBtn, backLp);
             root.addView(topBar, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 48)));
 
-            // Centered identity & info block
+            // Scrollable center block for small screens
+            ScrollView scroll = new ScrollView(activity);
+            scroll.setFillViewport(true);
+            scroll.setVerticalScrollBarEnabled(false);
+
             LinearLayout center = new LinearLayout(activity);
             center.setOrientation(LinearLayout.VERTICAL);
             center.setGravity(Gravity.CENTER);
+            center.setPadding(0, dp(activity, 8), 0, dp(activity, 18));
 
             TextView brand = new TextView(activity);
             brand.setText("GboardSamsung");
@@ -113,10 +164,10 @@ final class GboardAboutDialog {
             LinearLayout.LayoutParams sLp = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
             sLp.topMargin = dp(activity, 8);
-            sLp.bottomMargin = dp(activity, 26);
+            sLp.bottomMargin = dp(activity, 24);
             center.addView(statusTv, sLp);
 
-            // Info card (Base Gboard + Package)
+            // 4-row Info card: Author, Adapted by, Gboard Base, Package
             LinearLayout infoCard = new LinearLayout(activity);
             infoCard.setOrientation(LinearLayout.VERTICAL);
             infoCard.setPadding(dp(activity, 18), dp(activity, 16), dp(activity, 18), dp(activity, 16));
@@ -127,25 +178,26 @@ final class GboardAboutDialog {
             infoCard.setBackground(icBg);
 
             infoCard.addView(buildInfoRow(
+                    activity, ui.about_author_label, AUTHOR_NAME,
+                    textSecondary, textPrimary, false));
+            infoCard.addView(makeDivider(activity, dividerColor));
+            infoCard.addView(buildInfoRow(
+                    activity, ui.about_adapter_label, ADAPTER_NAME,
+                    textSecondary, textPrimary, false));
+            infoCard.addView(makeDivider(activity, dividerColor));
+            infoCard.addView(buildInfoRow(
                     activity, ui.about_base_label, GboardChangelogLocales.GBOARD_BASE_VERSION,
                     textSecondary, textPrimary, false));
-
-            View div = new View(activity);
-            div.setBackgroundColor(dividerColor);
-            LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(activity, 1)));
-            divLp.topMargin = dp(activity, 12);
-            divLp.bottomMargin = dp(activity, 12);
-            infoCard.addView(div, divLp);
-
+            infoCard.addView(makeDivider(activity, dividerColor));
             infoCard.addView(buildInfoRow(
                     activity, ui.about_package_label, activity.getPackageName(),
                     textSecondary, textPrimary, true));
 
             center.addView(infoCard, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            scroll.addView(center);
 
-            root.addView(center, new LinearLayout.LayoutParams(
+            root.addView(scroll, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
             // Bottom 4 pill buttons
@@ -153,6 +205,9 @@ final class GboardAboutDialog {
 
             LinearLayout buttons = new LinearLayout(activity);
             buttons.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams btnsLp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            btnsLp.topMargin = dp(activity, 10);
 
             buttons.addView(buildPillButton(
                     activity,
@@ -190,7 +245,7 @@ final class GboardAboutDialog {
                     () -> openUrl(activity, MORPHE_SOURCE_URL)),
                     pillLp(activity, 0));
 
-            root.addView(buttons);
+            root.addView(buttons, btnsLp);
             dialog.setContentView(root);
 
             Window window = dialog.getWindow();
@@ -198,13 +253,31 @@ final class GboardAboutDialog {
                 window.setBackgroundDrawable(new ColorDrawable(bg));
                 window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
                 window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+                window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                    window.setDecorFitsSystemWindows(false);
+                }
+                window.setStatusBarColor(bg);
+                window.setNavigationBarColor(bg);
             }
 
             statusTv.setOnClickListener(v -> openUrl(activity, latestReleaseUrl[0]));
             dialog.show();
+            root.requestApplyInsets();
             checkForUpdates(activity, ui, statusTv, latestReleaseUrl);
         } catch (Throwable ignored) {
         }
+    }
+
+    private static View makeDivider(Context context, int color) {
+        View div = new View(context);
+        div.setBackgroundColor(color);
+        LinearLayout.LayoutParams divLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, Math.max(1, dp(context, 1)));
+        divLp.topMargin = dp(context, 12);
+        divLp.bottomMargin = dp(context, 12);
+        div.setLayoutParams(divLp);
+        return div;
     }
 
     private static View buildInfoRow(
@@ -277,7 +350,7 @@ final class GboardAboutDialog {
 
     private static LinearLayout.LayoutParams pillLp(Context context, int bottomDp) {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 50));
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(context, 48));
         lp.bottomMargin = dp(context, bottomDp);
         return lp;
     }
@@ -361,5 +434,62 @@ final class GboardAboutDialog {
 
     private static int dp(Context context, int value) {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
+    }
+
+    /** Crisp Material-style left arrow matching the native settings toolbar (←). */
+    private static final class BackArrowDrawable extends Drawable {
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final int sizePx;
+
+        BackArrowDrawable(int color, int sizePx) {
+            this.sizePx = sizePx;
+            paint.setColor(color);
+            paint.setStyle(Paint.Style.STROKE);
+            paint.setStrokeWidth(Math.max(2f, sizePx * 0.088f));
+            paint.setStrokeCap(Paint.Cap.ROUND);
+            paint.setStrokeJoin(Paint.Join.ROUND);
+        }
+
+        @Override
+        public void draw(Canvas canvas) {
+            float w = getBounds().width();
+            float h = getBounds().height();
+            float cx = getBounds().left + w * 0.5f;
+            float cy = getBounds().top + h * 0.5f;
+            float r = Math.min(w, h) * 0.30f;
+
+            Path path = new Path();
+            path.moveTo(cx + r, cy);
+            path.lineTo(cx - r, cy);
+            path.moveTo(cx - r * 0.08f, cy - r * 0.92f);
+            path.lineTo(cx - r, cy);
+            path.lineTo(cx - r * 0.08f, cy + r * 0.92f);
+            canvas.drawPath(path, paint);
+        }
+
+        @Override
+        public int getIntrinsicWidth() {
+            return sizePx;
+        }
+
+        @Override
+        public int getIntrinsicHeight() {
+            return sizePx;
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            paint.setAlpha(alpha);
+        }
+
+        @Override
+        public void setColorFilter(ColorFilter colorFilter) {
+            paint.setColorFilter(colorFilter);
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
     }
 }

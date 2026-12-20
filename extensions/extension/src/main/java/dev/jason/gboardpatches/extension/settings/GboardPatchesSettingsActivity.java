@@ -4319,9 +4319,6 @@ public final class GboardPatchesSettingsActivity extends Activity
         sections.add(new GboardPatchesSettingsContract.Section(
                 GboardSettingsText.get(context, R.string.gboard_patches_section_preferences),
                 preferenceRows));
-        sections.add(new GboardPatchesSettingsContract.Section(
-                GboardSettingsText.get(context, R.string.gboard_patches_section_about),
-                aboutRows));
         if (!supportRows.isEmpty()) {
             GboardChangelogLocales.Ui ui = GboardChangelogLocales.ui(context);
             boolean dark = context != null
@@ -4329,27 +4326,11 @@ public final class GboardPatchesSettingsActivity extends Activity
                     & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                     == android.content.res.Configuration.UI_MODE_NIGHT_YES;
 
-            List<GboardPatchesSettingsContract.Row> supportCards =
-                    new ArrayList<GboardPatchesSettingsContract.Row>();
-            supportCards.add(new GboardPatchesSettingsContract.CommandRow(
-                    ui.support_title,
-                    ui.support_subtitle,
-                    true,
-                    () -> {
-                        Activity a = findHostActivity(host != null ? host.getContext() : context);
-                        if (a != null) {
-                            GboardSupportCoffeeDialog.show(a, dark);
-                        }
-                    })
-                    .setDecoration(new GboardPatchesSettingsContract.RowDecoration()
-                            .leadingIcon(GboardPatchesIcons.HEART, "pink")));
-            sections.add(new GboardPatchesSettingsContract.Section("", supportCards));
-
             List<GboardPatchesSettingsContract.Row> infoCards =
                     new ArrayList<GboardPatchesSettingsContract.Row>();
             infoCards.add(new GboardPatchesSettingsContract.CommandRow(
                     ui.about_row_title,
-                    ui.about_row_subtitle,
+                    String.format(ui.about_row_subtitle_fmt, GboardWhatsNewSheet.CURRENT_PATCHES_VERSION),
                     true,
                     () -> {
                         Activity a = findHostActivity(host != null ? host.getContext() : context);
@@ -4386,10 +4367,32 @@ public final class GboardPatchesSettingsActivity extends Activity
                         }
                     })
                     .setDecoration(new GboardPatchesSettingsContract.RowDecoration()
-                            .leadingIcon(GboardPatchesIcons.PERSON, "slate")
+                            .leadingIcon(GboardPatchesIcons.SEARCH, "slate")
                             .highlightDot(GboardNewSettingsHighlight.isItemHighlighted(
                                     context, GboardNewSettingsHighlight.ITEM_HISTORY_V426))));
-            sections.add(new GboardPatchesSettingsContract.Section("", infoCards));
+            sections.add(new GboardPatchesSettingsContract.Section(
+                    GboardSettingsText.get(context, R.string.gboard_patches_section_about),
+                    infoCards));
+
+            List<GboardPatchesSettingsContract.Row> supportCards =
+                    new ArrayList<GboardPatchesSettingsContract.Row>();
+            supportCards.add(new GboardPatchesSettingsContract.CommandRow(
+                    ui.support_title,
+                    ui.support_subtitle,
+                    true,
+                    () -> {
+                        Activity a = findHostActivity(host != null ? host.getContext() : context);
+                        if (a != null) {
+                            GboardSupportCoffeeDialog.show(a, dark);
+                        }
+                    })
+                    .setDecoration(new GboardPatchesSettingsContract.RowDecoration()
+                            .leadingIcon(GboardPatchesIcons.HEART, "pink")));
+            sections.add(new GboardPatchesSettingsContract.Section("", supportCards));
+        } else {
+            sections.add(new GboardPatchesSettingsContract.Section(
+                    GboardSettingsText.get(context, R.string.gboard_patches_section_about),
+                    aboutRows));
         }
         return sections;
     }
