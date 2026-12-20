@@ -364,6 +364,20 @@ final class GboardWhatsNewSheet {
             cardsColumn.addView(buildChannelCard(activity, ui, nightMode, textBody),
                     cardMarginLp(activity, 12));
 
+            // 4b. One-release-only thank-you card (4.26.0 cycle only, all 20 locales)
+            if (CURRENT_PATCHES_VERSION.startsWith("4.26.0")) {
+                String[] thanks = resolveReleaseThanks(java.util.Locale.getDefault().getLanguage());
+                cardsColumn.addView(buildTextCard(
+                        activity,
+                        thanks[0],
+                        thanks[1],
+                        nightMode ? 0xFFF472B6 : 0xFFDB2777,
+                        nightMode ? 0x24DB2777 : 0x14DB2777,
+                        nightMode ? 0x99F472B6 : 0x77DB2777,
+                        textBody),
+                        cardMarginLp(activity, 12));
+            }
+
             // 5. Purple card: Author note
             if (release.authorNote != null && !release.authorNote.isEmpty()) {
                 cardsColumn.addView(buildTextCard(
@@ -913,5 +927,112 @@ final class GboardWhatsNewSheet {
 
     private static int dp(Context context, int value) {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
+    }
+
+    private static String[] resolveReleaseThanks(String rawLang) {
+        String lang = rawLang == null ? "en" : rawLang.toLowerCase(java.util.Locale.ROOT);
+        if ("in".equals(lang)) lang = "id";
+        switch (lang) {
+            case "ru":
+                return new String[] {
+                    "Благодарность",
+                    "Отдельное спасибо Konstantin Pertsev за помощь и содействие в подготовке этого выпуска. Очень ценю время, свежие идеи и поддержку, благодаря этому 4.26.0 получился заметно лучше!"
+                };
+            case "uk":
+                return new String[] {
+                    "Подяка",
+                    "Окреме спасибі Konstantin Pertsev за допомогу та сприяння у підготовці цього випуску. Дуже ціную час, свіжі ідеї та підтримку, завдяки цьому 4.26.0 вийшов помітно кращим!"
+                };
+            case "es":
+                return new String[] {
+                    "Agradecimiento especial",
+                    "Muchas gracias a Konstantin Pertsev por su ayuda y apoyo en la preparación de esta versión. Valoro mucho el tiempo, las ideas y la colaboración que hicieron que 4.26.0 sea mucho mejor."
+                };
+            case "pt":
+                return new String[] {
+                    "Agradecimento especial",
+                    "Um grande obrigado a Konstantin Pertsev pela ajuda e apoio na preparação desta versão. Agradeço muito o tempo, as ideias e a colaboração que tornaram a 4.26.0 muito melhor."
+                };
+            case "de":
+                return new String[] {
+                    "Besonderer Dank",
+                    "Ein herzliches Dankeschön an Konstantin Pertsev für die Hilfe und Unterstützung bei dieser Version. Ich schätze die Zeit, die Ideen und den Einsatz sehr, die 4.26.0 deutlich besser gemacht haben."
+                };
+            case "fr":
+                return new String[] {
+                    "Remerciements",
+                    "Un grand merci à Konstantin Pertsev pour son aide et sa contribution à cette version. J'apprécie vraiment le temps, les idées et le soutien qui ont rendu 4.26.0 nettement meilleur."
+                };
+            case "it":
+                return new String[] {
+                    "Ringraziamento speciale",
+                    "Un grande grazie a Konstantin Pertsev per l'aiuto e il supporto nella preparazione di questa versione. Apprezzo molto il tempo, le idee e la collaborazione che hanno reso 4.26.0 decisamente migliore."
+                };
+            case "pl":
+                return new String[] {
+                    "Podziękowania",
+                    "Szczególne podziękowania dla Konstantin Pertsev za pomoc i wsparcie w przygotowaniu tego wydania. Bardzo doceniam poświęcony czas, pomysły i zaangażowanie, dzięki którym 4.26.0 jest znacznie lepszy."
+                };
+            case "tr":
+                return new String[] {
+                    "Özel teşekkür",
+                    "Bu sürümün hazırlanmasındaki yardımı ve desteği için Konstantin Pertsev'e çok teşekkürler. 4.26.0 sürümünü çok daha iyi hale getiren zaman, fikirler ve destek için gerçekten minnettarım."
+                };
+            case "ar":
+                return new String[] {
+                    "شكر خاص",
+                    "شكر خاص لـ Konstantin Pertsev على مساعدته ودعمه في إعداد هذا الإصدار. أقدّر كثيراً الوقت والأفكار والدعم الذي جعل 4.26.0 أفضل بشكل ملحوظ."
+                };
+            case "fa":
+                return new String[] {
+                    "سپاس ویژه",
+                    "سپاس ویژه از Konstantin Pertsev برای کمک و همراهی در آماده‌سازی این نسخه. از زمان، ایده‌ها و پشتیبانی او که باعث شد 4.26.0 بسیار بهتر شود صمیمانه قدردانی می‌کنم."
+                };
+            case "hi":
+                return new String[] {
+                    "विशेष धन्यवाद",
+                    "इस रिलीज़ की तैयारी में मदद और सहयोग के लिए Konstantin Pertsev का बहुत धन्यवाद। समय, नए विचारों और समर्थन की मैं दिल से सराहना करता हूँ, जिनकी वजह से 4.26.0 और भी बेहतर बना।"
+                };
+            case "zh":
+                return new String[] {
+                    "特别致谢",
+                    "特别感谢 Konstantin Pertsev 在本版本准备过程中的帮助与支持。非常感谢投入的时间、想法和协助，让 4.26.0 变得明显更好。"
+                };
+            case "ja":
+                return new String[] {
+                    "スペシャルサンクス",
+                    "このリリースの準備に協力し支えてくれた Konstantin Pertsev に心より感謝します。4.26.0 をより良いものにできた時間、アイデア、サポートにとても感謝しています。"
+                };
+            case "ko":
+                return new String[] {
+                    "특별 감사",
+                    "이번 릴리스 준비에 도움과 지원을 아끼지 않은 Konstantin Pertsev에게 진심으로 감사드립니다. 4.26.0을 훨씬 더 좋게 만들어 준 시간과 아이디어, 응원에 깊이 감사합니다."
+                };
+            case "id":
+                return new String[] {
+                    "Terima kasih khusus",
+                    "Terima kasih banyak kepada Konstantin Pertsev atas bantuan dan dukungannya dalam menyiapkan rilis ini. Saya sangat menghargai waktu, ide, dan dukungan yang membuat 4.26.0 jauh lebih baik."
+                };
+            case "vi":
+                return new String[] {
+                    "Lời cảm ơn đặc biệt",
+                    "Xin chân thành cảm ơn Konstantin Pertsev đã giúp đỡ và đồng hành trong bản phát hành này. Tôi rất trân trọng thời gian, ý tưởng và sự hỗ trợ giúp 4.26.0 hoàn thiện hơn nhiều."
+                };
+            case "nl":
+                return new String[] {
+                    "Speciale dank",
+                    "Hartelijk dank aan Konstantin Pertsev voor de hulp en steun bij deze release. Ik waardeer de tijd, ideeën en inzet enorm waarmee 4.26.0 merkbaar beter is geworden."
+                };
+            case "sw":
+                return new String[] {
+                    "Shukrani za pekee",
+                    "Shukrani nyingi kwa Konstantin Pertsev kwa msaada na ushirikiano katika kuandaa toleo hili. Ninathamini sana muda, mawazo na msaada uliolifanya 4.26.0 kuwa bora zaidi."
+                };
+            default:
+                return new String[] {
+                    "Special thanks",
+                    "A big thank you to Konstantin Pertsev for his help and contribution to this release. I really appreciate the time, ideas, and support that helped make 4.26.0 noticeably better!"
+                };
+        }
     }
 }

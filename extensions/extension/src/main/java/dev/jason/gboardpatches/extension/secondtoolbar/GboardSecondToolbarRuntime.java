@@ -42,6 +42,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import dev.jason.gboardpatches.extension.toolbarroundchips.GboardToolbarRoundChipsRuntime;
+import dev.jason.gboardpatches.extension.frostedglass.GboardFrostedGlassSettingsRuntime;
 import dev.jason.gboardpatches.extension.liquidglass.GboardLiquidGlassSettings;
 
 import java.lang.ref.WeakReference;
@@ -1112,6 +1113,16 @@ public final class GboardSecondToolbarRuntime {
             } else {
                 toolbarView.setBackground(new ColorDrawable(color));
             }
+            View surfaceView = toolbarView.findViewWithTag(SURFACE_TAG);
+            if (surfaceView != null) {
+                surfaceView.setBackground(null);
+            }
+            return;
+        }
+        if (GboardFrostedGlassSettingsRuntime.isEnabled()) {
+            // Do not 1x1-sample translucent Frosted Glass headers; keep the strip transparent
+            // so live frosted glass shows through evenly with zero random color jumps while typing.
+            toolbarView.setBackground(null);
             View surfaceView = toolbarView.findViewWithTag(SURFACE_TAG);
             if (surfaceView != null) {
                 surfaceView.setBackground(null);
