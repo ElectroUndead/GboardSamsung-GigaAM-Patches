@@ -183,7 +183,9 @@ def generate_java(data: dict) -> str:
         "        switch (normalizeLocale(context)) {",
     ])
 
-    for loc in ("ru", "uk"):
+    for loc in ALL_LOCALES:
+        if loc == "en":
+            continue
         entries_code = []
         for entry in history:
             v = java_str(entry["version"])

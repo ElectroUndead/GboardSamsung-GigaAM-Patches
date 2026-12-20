@@ -3,10 +3,15 @@ package dev.jason.gboardpatches.extension.settings;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Context;
+import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.media.MediaPlayer;
+import android.net.Uri;
 import android.os.Build;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -17,23 +22,44 @@ import android.view.Window;
 import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
+import android.widget.VideoView;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 /**
- * Displays the SBrowserX-styled "What's New" dialog backed by GboardChangelogLocales:
- * rounded dark/light container, blue version pill badge, color-tinted bordered cards,
- * verbatim "From the author" card, and sticky blue OK button (no blocking checkbox,
- * no embedded history accordion).
+ * Displays the One UI 8 "What's New" dialog backed by GboardChangelogLocales:
+ * rounded dark/light container, blue version badge, color-tinted bordered cards,
+ * inline expandable screenshots and hero video, Telegram/GitHub links card,
+ * verbatim author note card, and sticky blue OK button.
  */
 final class GboardWhatsNewSheet {
     static final String CURRENT_PATCHES_VERSION = GboardChangelogLocales.CURRENT_VERSION;
+
+    private static final String GITHUB_URL = "https://github.com/vortexnode/GboardSamsung";
+    private static final String TELEGRAM_URL = "https://t.me/vortex_node";
+
+    private static final String ASSET_HERO_VIDEO =
+            "settings-previews/whatsnew/liquid_glass_keys_cafe.mp4";
+    private static final String ASSET_TOP_EMOJI_ENTRY =
+            "settings-previews/whatsnew/top_emoji_bar_entry_en.webp";
+    private static final String ASSET_TOP_EMOJI_PICKER =
+            "settings-previews/whatsnew/top_emoji_bar_picker_en.webp";
+    private static final String ASSET_CURSOR_MAGNIFIER =
+            "settings-previews/whatsnew/cursor_magnifier_settings_en.webp";
+    private static final String ASSET_ISSUE_76 =
+            "settings-previews/whatsnew/issue76_whatsnew_en.webp";
+    private static final String ASSET_ISSUE_81 =
+            "settings-previews/whatsnew/issue81_whatsnew_en.webp";
 
     static final class ReleaseEntry {
         final String version;
@@ -146,6 +172,8 @@ final class GboardWhatsNewSheet {
             dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
             dialog.setCanceledOnTouchOutside(true);
 
+            List<VideoView> inlineVideos = new ArrayList<>();
+
             int outerSurface = nightMode ? 0xFF161B24 : 0xFFFFFFFF;
             int outerStroke = nightMode ? 0x22FFFFFF : 0x18243348;
             int textPrimary = nightMode ? 0xFFEDF1F7 : 0xFF141820;
@@ -154,13 +182,13 @@ final class GboardWhatsNewSheet {
             int okBtnColor = nightMode ? 0xFF4B8BF5 : 0xFF0A66FF;
 
             FrameLayout root = new FrameLayout(activity);
-            int padH = dp(activity, 16);
-            int padV = dp(activity, 22);
+            int padH = dp(activity, 14);
+            int padV = dp(activity, 20);
             root.setPadding(padH, padV, padH, padV);
 
             LinearLayout card = new LinearLayout(activity);
             card.setOrientation(LinearLayout.VERTICAL);
-            int cardPad = dp(activity, 18);
+            int cardPad = dp(activity, 16);
             card.setPadding(cardPad, cardPad, cardPad, cardPad);
             GradientDrawable cardBg = new GradientDrawable();
             cardBg.setColor(outerSurface);
@@ -168,7 +196,7 @@ final class GboardWhatsNewSheet {
             cardBg.setStroke(dp(activity, 1), outerStroke);
             card.setBackground(cardBg);
 
-            // Header: title + blue version badge pill
+            // Header: title + blue rounded version badge
             LinearLayout header = new LinearLayout(activity);
             header.setOrientation(LinearLayout.HORIZONTAL);
             header.setGravity(Gravity.CENTER_VERTICAL);
@@ -189,7 +217,7 @@ final class GboardWhatsNewSheet {
             TextView badge = new TextView(activity);
             badge.setText("v" + CURRENT_PATCHES_VERSION);
             badge.setTextColor(Color.WHITE);
-            badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12.5f);
+            badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
             badge.setTypeface(Typeface.DEFAULT_BOLD);
             badge.setPadding(dp(activity, 10), dp(activity, 4), dp(activity, 10), dp(activity, 4));
             GradientDrawable badgeBg = new GradientDrawable();
@@ -206,61 +234,128 @@ final class GboardWhatsNewSheet {
             LinearLayout cardsColumn = new LinearLayout(activity);
             cardsColumn.setOrientation(LinearLayout.VERTICAL);
 
-            if (release.highlights != null && !release.highlights.isEmpty()) {
-                cardsColumn.addView(buildTextCard(
+            // 1. Green card: Hero highlight + video + New features + inline screenshots
+            boolean hasHighlights = release.highlights != null && !release.highlights.isEmpty();
+            boolean hasFeatures = release.features != null && release.features.length > 0;
+            if (hasHighlights || hasFeatures) {
+                LinearLayout greenCard = makeCardBox(
                         activity,
-                        ui.section_highlights,
-                        release.highlights,
-                        nightMode ? 0xFFF87171 : 0xFFDC2626,
-                        nightMode ? 0x24F87171 : 0x14DC2626,
-                        nightMode ? 0x99F87171 : 0x77DC2626,
-                        textBody),
-                        cardMarginLp(activity, 12));
+                        nightMode ? 0x220E5E4B : 0x14059669,
+                        nightMode ? 0xAA10B981 : 0x77059669);
+                greenCard.addView(makeSectionTitle(
+                        activity,
+                        hasHighlights ? ui.section_highlights : ui.section_features,
+                        nightMode ? 0xFF34D399 : 0xFF059669));
+
+                if (hasHighlights) {
+                    TextView heroTv = new TextView(activity);
+                    heroTv.setText(release.highlights);
+                    heroTv.setTextColor(textPrimary);
+                    heroTv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+                    heroTv.setLineSpacing(dp(activity, 3), 1.08f);
+                    greenCard.addView(heroTv, cardMarginLp(activity, 10));
+
+                    View heroVideo = buildInlineVideoCard(
+                            activity, nightMode, ASSET_HERO_VIDEO, ui.tap_to_expand, inlineVideos);
+                    if (heroVideo != null) {
+                        greenCard.addView(heroVideo, cardMarginLp(activity, hasFeatures ? 14 : 0));
+                    }
+                }
+
+                if (hasFeatures) {
+                    if (hasHighlights) {
+                        greenCard.addView(makeSectionTitle(
+                                activity,
+                                ui.section_features,
+                                nightMode ? 0xFF34D399 : 0xFF059669));
+                    }
+                    for (int i = 0; i < release.features.length; i++) {
+                        TextView tv = makeBulletText(activity, release.features[i], textBody);
+                        boolean hasMedia = (i == 1) || (i == 2);
+                        greenCard.addView(tv, cardMarginLp(
+                                activity, hasMedia ? 8 : (i < release.features.length - 1 ? 10 : 0)));
+
+                        if (i == 1) {
+                            // Top emoji bar (#61): entry banner + picker screen
+                            View entryImg = buildInlineImageCard(
+                                    activity, nightMode, ASSET_TOP_EMOJI_ENTRY, ui.tap_to_expand, 80);
+                            if (entryImg != null) {
+                                greenCard.addView(entryImg, cardMarginLp(activity, 8));
+                            }
+                            View pickerImg = buildInlineImageCard(
+                                    activity, nightMode, ASSET_TOP_EMOJI_PICKER, ui.tap_to_expand, 220);
+                            if (pickerImg != null) {
+                                greenCard.addView(pickerImg, cardMarginLp(activity, 12));
+                            }
+                        } else if (i == 2) {
+                            // Cursor magnifier near-cursor settings
+                            View magImg = buildInlineImageCard(
+                                    activity, nightMode, ASSET_CURSOR_MAGNIFIER, ui.tap_to_expand, 200);
+                            if (magImg != null) {
+                                greenCard.addView(magImg, cardMarginLp(activity, 12));
+                            }
+                        }
+                    }
+                }
+                cardsColumn.addView(greenCard, cardMarginLp(activity, 12));
             }
 
-            if (release.features != null && release.features.length > 0) {
-                cardsColumn.addView(buildBulletsCard(
-                        activity,
-                        ui.section_features,
-                        release.features,
-                        nightMode ? 0xFF34D399 : 0xFF059669,
-                        nightMode ? 0x2210B981 : 0x14059669,
-                        nightMode ? 0x9910B981 : 0x77059669,
-                        textBody),
-                        cardMarginLp(activity, 12));
-            }
-
+            // 2. Blue card: Fixes & improvements + inline screenshots
             if (release.fixes != null && release.fixes.length > 0) {
-                cardsColumn.addView(buildBulletsCard(
+                LinearLayout blueCard = makeCardBox(
                         activity,
-                        ui.section_fixes,
-                        release.fixes,
-                        nightMode ? 0xFF60A5FA : 0xFF0381FE,
-                        nightMode ? 0x223B82F6 : 0x140381FE,
-                        nightMode ? 0x993B82F6 : 0x770381FE,
-                        textBody),
-                        cardMarginLp(activity, 12));
+                        nightMode ? 0x241E3A6E : 0x140381FE,
+                        nightMode ? 0xAA3B82F6 : 0x770381FE);
+                blueCard.addView(makeSectionTitle(
+                        activity, ui.section_fixes, nightMode ? 0xFF60A5FA : 0xFF0381FE));
+                for (int i = 0; i < release.fixes.length; i++) {
+                    TextView tv = makeBulletText(activity, release.fixes[i], textBody);
+                    boolean hasMedia = (i == 1) || (i == 3);
+                    blueCard.addView(tv, cardMarginLp(
+                            activity, hasMedia ? 8 : (i < release.fixes.length - 1 ? 10 : 0)));
+
+                    if (i == 1) {
+                        View img76 = buildInlineImageCard(
+                                activity, nightMode, ASSET_ISSUE_76, ui.tap_to_expand, 190);
+                        if (img76 != null) {
+                            blueCard.addView(img76, cardMarginLp(activity, 12));
+                        }
+                    } else if (i == 3) {
+                        View img81 = buildInlineImageCard(
+                                activity, nightMode, ASSET_ISSUE_81, ui.tap_to_expand, 190);
+                        if (img81 != null) {
+                            blueCard.addView(img81, cardMarginLp(activity, 12));
+                        }
+                    }
+                }
+                cardsColumn.addView(blueCard, cardMarginLp(activity, 12));
             }
 
+            // 3. Teal card: Closed issues
             if (release.issues != null && release.issues.length > 0) {
                 cardsColumn.addView(buildBulletsCard(
                         activity,
                         ui.section_issues,
                         release.issues,
                         nightMode ? 0xFF2DD4BF : 0xFF0D9488,
-                        nightMode ? 0x2214B8A6 : 0x140D9488,
+                        nightMode ? 0x220D4F49 : 0x140D9488,
                         nightMode ? 0x9914B8A6 : 0x770D9488,
                         textBody),
                         cardMarginLp(activity, 12));
             }
 
+            // 4. Channel & source code card: Telegram + GitHub buttons
+            cardsColumn.addView(buildChannelCard(activity, ui, nightMode, textBody),
+                    cardMarginLp(activity, 12));
+
+            // 5. Purple card: Author note
             if (release.authorNote != null && !release.authorNote.isEmpty()) {
                 cardsColumn.addView(buildTextCard(
                         activity,
                         ui.section_author,
                         release.authorNote,
                         nightMode ? 0xFFC084FC : 0xFF7C3AED,
-                        nightMode ? 0x24A855F7 : 0x147C3AED,
+                        nightMode ? 0x284C1D95 : 0x147C3AED,
                         nightMode ? 0x99A855F7 : 0x777C3AED,
                         textBody),
                         cardMarginLp(activity, 0));
@@ -290,6 +385,16 @@ final class GboardWhatsNewSheet {
             btnLp.topMargin = dp(activity, 14);
             card.addView(okBtn, btnLp);
 
+            dialog.setOnDismissListener(d -> {
+                for (VideoView vv : inlineVideos) {
+                    try {
+                        vv.stopPlayback();
+                    } catch (Throwable ignored) {
+                    }
+                }
+                inlineVideos.clear();
+            });
+
             root.addView(card, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
             dialog.setContentView(root);
@@ -299,10 +404,10 @@ final class GboardWhatsNewSheet {
                 window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
                 DisplayMetrics dm = activity.getResources().getDisplayMetrics();
                 int width = Math.min(dm.widthPixels, dp(activity, 480));
-                int maxHeight = Math.round(dm.heightPixels * 0.82f);
+                int maxHeight = Math.round(dm.heightPixels * 0.86f);
                 window.setLayout(width, maxHeight);
                 window.addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-                window.setDimAmount(nightMode ? 0.68f : 0.45f);
+                window.setDimAmount(nightMode ? 0.72f : 0.48f);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                     window.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND);
                     window.getAttributes().setBlurBehindRadius(dp(activity, 20));
@@ -310,6 +415,336 @@ final class GboardWhatsNewSheet {
             }
 
             dialog.show();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static View buildChannelCard(
+            Activity activity,
+            GboardChangelogLocales.Ui ui,
+            boolean nightMode,
+            int bodyColor) {
+        LinearLayout box = makeCardBox(
+                activity,
+                nightMode ? 0x220C3A4E : 0x140284C7,
+                nightMode ? 0xAA0EA5E9 : 0x770284C7);
+        box.addView(makeSectionTitle(
+                activity, ui.section_channel_title, nightMode ? 0xFF38BDF8 : 0xFF0284C7));
+
+        TextView body = new TextView(activity);
+        body.setText(ui.section_channel_body);
+        body.setTextColor(bodyColor);
+        body.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        body.setLineSpacing(dp(activity, 2), 1.06f);
+        box.addView(body, cardMarginLp(activity, 12));
+
+        LinearLayout row = new LinearLayout(activity);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+
+        Button tgBtn = makeActionButton(
+                activity, ui.btn_telegram, nightMode ? 0xFF0EA5E9 : 0xFF0284C7,
+                () -> openUrl(activity, TELEGRAM_URL));
+        LinearLayout.LayoutParams tgLp = new LinearLayout.LayoutParams(
+                0, dp(activity, 42), 1f);
+        tgLp.rightMargin = dp(activity, 6);
+        row.addView(tgBtn, tgLp);
+
+        Button ghBtn = makeActionButton(
+                activity, ui.btn_github, nightMode ? 0xFF7C3AED : 0xFF6D28D9,
+                () -> openUrl(activity, GITHUB_URL));
+        LinearLayout.LayoutParams ghLp = new LinearLayout.LayoutParams(
+                0, dp(activity, 42), 1f);
+        ghLp.leftMargin = dp(activity, 6);
+        row.addView(ghBtn, ghLp);
+
+        box.addView(row);
+        return box;
+    }
+
+    private static Button makeActionButton(
+            Context context, String label, int bgColor, Runnable onClick) {
+        Button btn = new Button(context);
+        btn.setAllCaps(false);
+        btn.setText(label);
+        btn.setTextColor(Color.WHITE);
+        btn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f);
+        btn.setTypeface(Typeface.DEFAULT_BOLD);
+        btn.setStateListAnimator(null);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(bgColor);
+        bg.setCornerRadius(dp(context, 999));
+        btn.setBackground(bg);
+        btn.setOnClickListener(v -> onClick.run());
+        return btn;
+    }
+
+    private static View buildInlineImageCard(
+            Activity activity,
+            boolean nightMode,
+            String assetPath,
+            String expandLabel,
+            int maxHeightDp) {
+        Bitmap bitmap = decodeAssetBitmap(activity, assetPath);
+        if (bitmap == null) {
+            return null;
+        }
+        FrameLayout frame = new FrameLayout(activity);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(nightMode ? 0xFF0E131B : 0xFFF1F5F9);
+        bg.setCornerRadius(dp(activity, 14));
+        bg.setStroke(dp(activity, 1), nightMode ? 0x33FFFFFF : 0x22000000);
+        frame.setBackground(bg);
+        frame.setClipToOutline(true);
+        frame.setClickable(true);
+        frame.setFocusable(true);
+
+        ImageView iv = new ImageView(activity);
+        iv.setImageBitmap(bitmap);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.setAdjustViewBounds(true);
+        iv.setMaxHeight(dp(activity, maxHeightDp));
+        iv.setContentDescription(expandLabel);
+        FrameLayout.LayoutParams ivLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        frame.addView(iv, ivLp);
+
+        frame.addView(makeExpandBadge(activity), makeExpandBadgeLp(activity));
+        frame.setOnClickListener(v -> showFullscreenImage(activity, assetPath));
+        return frame;
+    }
+
+    private static View buildInlineVideoCard(
+            Activity activity,
+            boolean nightMode,
+            String assetPath,
+            String expandLabel,
+            List<VideoView> inlineVideos) {
+        File cacheFile = materializeVideoAsset(activity, assetPath);
+        if (cacheFile == null) {
+            return null;
+        }
+        FrameLayout frame = new FrameLayout(activity);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(nightMode ? 0xFF0B0F16 : 0xFF111827);
+        bg.setCornerRadius(dp(activity, 16));
+        bg.setStroke(dp(activity, 1), nightMode ? 0x44FFFFFF : 0x33000000);
+        frame.setBackground(bg);
+        frame.setClipToOutline(true);
+        frame.setClickable(true);
+        frame.setFocusable(true);
+
+        VideoView vv = new VideoView(activity);
+        vv.setVideoURI(Uri.fromFile(cacheFile));
+        vv.setContentDescription(expandLabel);
+        vv.setOnPreparedListener(mp -> {
+            try {
+                mp.setVolume(0f, 0f);
+                mp.setLooping(true);
+                int vw = mp.getVideoWidth();
+                int vh = mp.getVideoHeight();
+                if (vw > 0 && vh > 0) {
+                    frame.post(() -> {
+                        int cw = frame.getWidth();
+                        if (cw <= 0) {
+                            cw = dp(activity, 320);
+                        }
+                        int targetH = Math.min(dp(activity, 300), Math.round((float) cw * ((float) vh / vw)));
+                        ViewGroup.LayoutParams lp = frame.getLayoutParams();
+                        if (lp != null && lp.height != targetH) {
+                            lp.height = Math.max(dp(activity, 160), targetH);
+                            frame.setLayoutParams(lp);
+                        }
+                    });
+                }
+                vv.start();
+            } catch (Throwable ignored) {
+            }
+        });
+        vv.setOnErrorListener((mp, what, extra) -> true);
+
+        FrameLayout.LayoutParams vvLp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, dp(activity, 240), Gravity.CENTER);
+        frame.addView(vv, vvLp);
+        frame.addView(makeExpandBadge(activity), makeExpandBadgeLp(activity));
+
+        inlineVideos.add(vv);
+        frame.setOnClickListener(v -> showFullscreenVideo(activity, cacheFile, inlineVideos));
+        return frame;
+    }
+
+    private static View makeExpandBadge(Context context) {
+        TextView badge = new TextView(context);
+        badge.setText("\u2922");
+        badge.setTextColor(Color.WHITE);
+        badge.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f);
+        badge.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0x99000000);
+        bg.setCornerRadius(dp(context, 999));
+        badge.setBackground(bg);
+        badge.setPadding(dp(context, 7), dp(context, 3), dp(context, 7), dp(context, 3));
+        return badge;
+    }
+
+    private static FrameLayout.LayoutParams makeExpandBadgeLp(Context context) {
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM | Gravity.END);
+        lp.rightMargin = dp(context, 8);
+        lp.bottomMargin = dp(context, 8);
+        return lp;
+    }
+
+    private static void showFullscreenImage(Activity activity, String assetPath) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        Bitmap bitmap = decodeAssetBitmap(activity, assetPath);
+        if (bitmap == null) {
+            return;
+        }
+        try {
+            Dialog viewer = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+            viewer.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            FrameLayout root = new FrameLayout(activity);
+            root.setBackgroundColor(0xE6000000);
+            root.setPadding(dp(activity, 12), dp(activity, 24), dp(activity, 12), dp(activity, 24));
+
+            ImageView iv = new ImageView(activity);
+            iv.setImageBitmap(bitmap);
+            iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            root.addView(iv, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.CENTER));
+
+            root.addView(makeCloseOverlayButton(activity, viewer), makeCloseOverlayLp(activity));
+            root.setOnClickListener(v -> viewer.dismiss());
+            viewer.setContentView(root);
+            Window window = viewer.getWindow();
+            if (window != null) {
+                window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            }
+            viewer.show();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void showFullscreenVideo(
+            Activity activity, File cacheFile, List<VideoView> inlineVideos) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) {
+            return;
+        }
+        for (VideoView vv : inlineVideos) {
+            try {
+                vv.pause();
+            } catch (Throwable ignored) {
+            }
+        }
+        try {
+            Dialog viewer = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
+            viewer.requestWindowFeature(Window.FEATURE_NO_TITLE);
+            FrameLayout root = new FrameLayout(activity);
+            root.setBackgroundColor(0xF0000000);
+            root.setPadding(dp(activity, 8), dp(activity, 24), dp(activity, 8), dp(activity, 24));
+
+            VideoView vv = new VideoView(activity);
+            vv.setVideoURI(Uri.fromFile(cacheFile));
+            vv.setOnPreparedListener(mp -> {
+                try {
+                    mp.setVolume(0f, 0f);
+                    mp.setLooping(true);
+                    vv.start();
+                } catch (Throwable ignored) {
+                }
+            });
+            vv.setOnErrorListener((mp, what, extra) -> true);
+            root.addView(vv, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
+
+            root.addView(makeCloseOverlayButton(activity, viewer), makeCloseOverlayLp(activity));
+            root.setOnClickListener(v -> viewer.dismiss());
+            viewer.setOnDismissListener(d -> {
+                try {
+                    vv.stopPlayback();
+                } catch (Throwable ignored) {
+                }
+                for (VideoView inline : inlineVideos) {
+                    try {
+                        inline.start();
+                    } catch (Throwable ignored) {
+                    }
+                }
+            });
+            viewer.setContentView(root);
+            Window window = viewer.getWindow();
+            if (window != null) {
+                window.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+                window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            }
+            viewer.show();
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static View makeCloseOverlayButton(Context context, Dialog dialog) {
+        TextView close = new TextView(context);
+        close.setText("\u2715");
+        close.setTextColor(Color.WHITE);
+        close.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f);
+        close.setTypeface(Typeface.DEFAULT_BOLD);
+        close.setGravity(Gravity.CENTER);
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0x991E293B);
+        bg.setCornerRadius(dp(context, 999));
+        close.setBackground(bg);
+        close.setOnClickListener(v -> dialog.dismiss());
+        return close;
+    }
+
+    private static FrameLayout.LayoutParams makeCloseOverlayLp(Context context) {
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                dp(context, 40), dp(context, 40), Gravity.TOP | Gravity.END);
+        lp.topMargin = dp(context, 16);
+        lp.rightMargin = dp(context, 16);
+        return lp;
+    }
+
+    private static Bitmap decodeAssetBitmap(Context context, String assetPath) {
+        try (InputStream is = context.getAssets().open(assetPath)) {
+            return BitmapFactory.decodeStream(is);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static File materializeVideoAsset(Context context, String assetPath) {
+        try (InputStream is = context.getAssets().open(assetPath)) {
+            File dir = new File(context.getCacheDir(), "whatsnew-media");
+            if (!dir.exists() && !dir.mkdirs()) {
+                return null;
+            }
+            String fileName = assetPath.substring(assetPath.lastIndexOf('/') + 1);
+            File out = new File(dir, fileName);
+            try (FileOutputStream fos = new FileOutputStream(out, false)) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = is.read(buf)) >= 0) {
+                    if (n > 0) {
+                        fos.write(buf, 0, n);
+                    }
+                }
+            }
+            return out;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static void openUrl(Activity activity, String url) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(intent);
         } catch (Throwable ignored) {
         }
     }
@@ -344,19 +779,19 @@ final class GboardWhatsNewSheet {
         LinearLayout box = makeCardBox(context, fill, stroke);
         box.addView(makeSectionTitle(context, sectionTitle, accent));
         for (int i = 0; i < items.length; i++) {
-            TextView tv = new TextView(context);
-            tv.setText("\u2022 " + items[i]);
-            tv.setTextColor(bodyColor);
-            tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
-            tv.setLineSpacing(dp(context, 3), 1.08f);
-            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            if (i < items.length - 1) {
-                lp.bottomMargin = dp(context, 10);
-            }
-            box.addView(tv, lp);
+            box.addView(makeBulletText(context, items[i], bodyColor),
+                    cardMarginLp(context, i < items.length - 1 ? 8 : 0));
         }
         return box;
+    }
+
+    private static TextView makeBulletText(Context context, String text, int bodyColor) {
+        TextView tv = new TextView(context);
+        tv.setText("\u2022 " + text);
+        tv.setTextColor(bodyColor);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14.5f);
+        tv.setLineSpacing(dp(context, 3), 1.08f);
+        return tv;
     }
 
     private static LinearLayout makeCardBox(Context context, int fill, int stroke) {

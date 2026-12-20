@@ -6,7 +6,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 
 import dev.jason.gboardpatches.extension.R;
 import dev.jason.gboardpatches.extension.settings.GboardNewSettingsHighlight;
@@ -161,12 +160,8 @@ public final class GboardCustomSoundsSettingsFeature
         }
 
         GboardPatchesSettingsContract.ToggleRow deleteSoundRow = new GboardPatchesSettingsContract.ToggleRow(
-                localizedText(ctx,
-                        "Повтор звука при удержании Delete",
-                        "Repeat sound while holding Delete"),
-                localizedText(ctx,
-                        "Синхронно со скоростью удаления (использует кастомный пак, если включен)",
-                        "Synced with deletion speed (uses active custom sound pack if enabled)"),
+                text(ctx, R.string.gboard_patches_custom_sounds_delete_hold_sound_title),
+                text(ctx, R.string.gboard_patches_custom_sounds_delete_hold_sound_summary),
                 true,
                 deleteHoldSound,
                 value -> {
@@ -175,12 +170,8 @@ public final class GboardCustomSoundsSettingsFeature
                 });
 
         GboardPatchesSettingsContract.ToggleRow deleteHapticRow = new GboardPatchesSettingsContract.ToggleRow(
-                localizedText(ctx,
-                        "Повтор вибрации при удержании Delete",
-                        "Repeat haptic while holding Delete"),
-                localizedText(ctx,
-                        "Тактильные импульсы при удалении текста удержанием клавиши",
-                        "Tactile pulses synchronized with text deletion while holding Delete"),
+                text(ctx, R.string.gboard_patches_custom_sounds_delete_hold_haptic_title),
+                text(ctx, R.string.gboard_patches_custom_sounds_delete_hold_haptic_summary),
                 true,
                 deleteHoldHaptic,
                 value -> {
@@ -202,28 +193,11 @@ public final class GboardCustomSoundsSettingsFeature
                                 text(ctx, R.string.gboard_patches_custom_sounds_import_title),
                                 importRows),
                         new GboardPatchesSettingsContract.Section(
-                                localizedText(ctx,
-                                        "Удержание Delete",
-                                        "Hold Delete feedback"),
+                                text(ctx, R.string.gboard_patches_custom_sounds_delete_hold_section),
                                 Arrays.asList(deleteSoundRow, deleteHapticRow))));
     }
 
     private static String text(Context context, int resId) {
         return GboardSettingsText.get(context, resId);
-    }
-
-    private static String localizedText(Context context, String ru, String en) {
-        try {
-            Locale locale = context != null && context.getResources() != null
-                    && context.getResources().getConfiguration() != null
-                    ? context.getResources().getConfiguration().getLocales().get(0)
-                    : Locale.getDefault();
-            String lang = locale != null ? locale.getLanguage() : "";
-            if ("ru".equalsIgnoreCase(lang) || "uk".equalsIgnoreCase(lang) || "be".equalsIgnoreCase(lang)) {
-                return ru;
-            }
-        } catch (Throwable ignored) {
-        }
-        return en;
     }
 }

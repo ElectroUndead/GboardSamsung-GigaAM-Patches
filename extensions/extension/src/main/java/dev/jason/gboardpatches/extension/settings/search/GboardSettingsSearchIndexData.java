@@ -271,6 +271,8 @@ final class GboardSettingsSearchIndexData {
             {43, R.string.gboard_patches_custom_sounds_pack_title, R.string.gboard_patches_custom_sounds_none, 0},
             {43, R.string.gboard_patches_custom_sounds_volume_title, 0, 0},
             {43, R.string.gboard_patches_custom_sounds_import_title, R.string.gboard_patches_custom_sounds_import_summary, 0},
+            {43, R.string.gboard_patches_custom_sounds_delete_hold_sound_title, R.string.gboard_patches_custom_sounds_delete_hold_sound_summary, 0},
+            {43, R.string.gboard_patches_custom_sounds_delete_hold_haptic_title, R.string.gboard_patches_custom_sounds_delete_hold_haptic_summary, 0},
             {44, R.string.gboard_patches_clipboard_title, R.string.gboard_patches_clipboard_summary, 1},
             {44, R.string.gboard_patches_clipboard_samsung_mode_title, R.string.gboard_patches_clipboard_samsung_mode_summary, 0},
             {44, R.string.gboard_patches_clipboard_clear_all_button_title, R.string.gboard_patches_clipboard_clear_all_button_summary, 0},
