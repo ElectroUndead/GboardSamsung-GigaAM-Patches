@@ -29,6 +29,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
@@ -172,24 +173,54 @@ final class GboardClipboardClearAllButton {
             return;
         }
         try {
-            Method getAdapter = recycler.getClass().getMethod("getAdapter");
-            Object adapter = getAdapter.invoke(recycler);
-            if (adapter == null) {
+            Object adapter;
+            try {
+                // RecyclerView.mAdapter is exposed as field "k" in this Gboard build.
+                Field adapterField = recycler.getClass().getField("k");
+                adapter = adapterField.get(recycler);
+            } catch (NoSuchFieldException missingShortField) {
+                Method getAdapter = recycler.getClass().getMethod("getAdapter");
+                adapter = getAdapter.invoke(recycler);
+            }
+            if (adapter == null || !handles.adapterItemsField.getDeclaringClass().isInstance(adapter)) {
                 return;
             }
-            boolean refreshed = false;
             try {
-                if (handles.adapterRefreshMethod.getDeclaringClass().isInstance(adapter)) {
-                    handles.adapterRefreshMethod.invoke(adapter);
-                    refreshed = true;
+                Object itemsObject = handles.adapterItemsField.get(adapter);
+                if (itemsObject instanceof List<?> rawItems) {
+                    @SuppressWarnings("unchecked")
+                    List<Object> items = (List<Object>) rawItems;
+                    items.clear();
+                    items.add(handles.recentHeader);
+                    items.add(handles.pinnedHeader);
+                    items.add(handles.specialHeader);
                 }
             } catch (Throwable ignored) {
-                // Fall through to the generic notify below.
+                // Fall through to the stock update helpers below.
             }
-            if (!refreshed) {
+            try {
+                // M(true) recomputes section counts and header visibility.
+                adapter.getClass().getMethod("M", boolean.class).invoke(adapter, true);
+            } catch (Throwable ignored) {
+                try {
+                    handles.adapterRefreshMethod.invoke(adapter);
+                } catch (Throwable ignoredAgain) {
+                    // Best-effort section count update.
+                }
+            }
+            try {
+                // H() flips the empty-state view on.
+                adapter.getClass().getMethod("H").invoke(adapter);
+            } catch (Throwable ignored) {
+                // Best-effort empty-state toggle.
+            }
+            try {
+                // gO() is RecyclerView.Adapter.notifyDataSetChanged() in this build.
+                adapter.getClass().getMethod("gO").invoke(adapter);
+            } catch (Throwable ignored) {
                 try {
                     adapter.getClass().getMethod("notifyDataSetChanged").invoke(adapter);
-                } catch (Throwable ignored) {
+                } catch (Throwable ignoredAgain) {
                     // Best-effort immediate UI refresh; ContentObserver also updates stock list.
                 }
             }
