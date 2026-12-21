@@ -29,6 +29,20 @@ public final class GboardKeypressHapticsSettingsFeature
     private final String section;
     private final String strengthTitle;
     private final String strengthSummary;
+    private final String strengthMutedSummary;
+    private final String profilesSection;
+    private final String profileTitle;
+    private final String profileStock;
+    private final String profileSamsungTouch;
+    private final String profileSamsungCrisp;
+    private final String profileSamsungDelicate;
+    private final String profileCustomDuration;
+    private final String durationTitle;
+    private final String durationSummary;
+    private final String deleteAccentTitle;
+    private final String deleteAccentSummary;
+    private final String testTitle;
+    private final String testSummary;
     private final String errorTitle;
     private final String errorSummary;
 
@@ -40,6 +54,20 @@ public final class GboardKeypressHapticsSettingsFeature
         section = text(context, R.string.gboard_patches_flag_patch_section_feature);
         strengthTitle = text(context, R.string.gboard_patches_keypress_haptics_strength_title);
         strengthSummary = text(context, R.string.gboard_patches_keypress_haptics_strength_summary);
+        strengthMutedSummary = text(context, R.string.gboard_patches_keypress_haptics_strength_muted);
+        profilesSection = text(context, R.string.gboard_patches_keypress_haptics_profiles_section);
+        profileTitle = text(context, R.string.gboard_patches_keypress_haptics_profile_title);
+        profileStock = text(context, R.string.gboard_patches_keypress_haptics_profile_stock);
+        profileSamsungTouch = text(context, R.string.gboard_patches_keypress_haptics_profile_samsung_touch);
+        profileSamsungCrisp = text(context, R.string.gboard_patches_keypress_haptics_profile_samsung_crisp);
+        profileSamsungDelicate = text(context, R.string.gboard_patches_keypress_haptics_profile_samsung_delicate);
+        profileCustomDuration = text(context, R.string.gboard_patches_keypress_haptics_profile_custom_duration);
+        durationTitle = text(context, R.string.gboard_patches_keypress_haptics_duration_title);
+        durationSummary = text(context, R.string.gboard_patches_keypress_haptics_duration_summary);
+        deleteAccentTitle = text(context, R.string.gboard_patches_keypress_haptics_delete_accent_title);
+        deleteAccentSummary = text(context, R.string.gboard_patches_keypress_haptics_delete_accent_summary);
+        testTitle = text(context, R.string.gboard_patches_keypress_haptics_test_title);
+        testSummary = text(context, R.string.gboard_patches_keypress_haptics_test_summary);
         errorTitle = text(context, R.string.gboard_patches_flag_patch_error_title);
         errorSummary = text(context, R.string.gboard_patches_flag_patch_error_summary);
     }
@@ -68,9 +96,15 @@ public final class GboardKeypressHapticsSettingsFeature
             boolean enabled = Boolean.TRUE.equals(setting);
             int strength = readStockVibrationStrength(context);
 
+            int activeProfile = GboardSamsungHapticsEngine.getProfile(context);
+            boolean stockMode = (activeProfile == GboardSamsungHapticsEngine.PROFILE_STOCK);
+            boolean customDurationMode = (activeProfile == GboardSamsungHapticsEngine.PROFILE_CUSTOM_DURATION);
+            int customDurationMs = GboardSamsungHapticsEngine.getCustomDurationMs(context);
+            boolean deleteAccent = GboardSamsungHapticsEngine.isDeleteAccentEnabled(context);
+
             GboardPatchesSettingsContract.Row toggleRow =
                     new GboardPatchesSettingsContract.ToggleRow(
-                            title, support, setting != null, enabled,
+                            title, support, setting != null && stockMode, enabled,
                             value -> {
                                 if (!GboardPatchesSettings.writeKeypressHapticsEnabled(context, value)) {
                                     GboardPatchesSettingsContract.refresh(host);
@@ -80,23 +114,108 @@ public final class GboardKeypressHapticsSettingsFeature
             GboardPatchesSettingsContract.SliderRow strengthRow =
                     new GboardPatchesSettingsContract.SliderRow(
                             strengthTitle,
-                            strengthSummary,
+                            stockMode ? strengthSummary : strengthMutedSummary,
                             MIN_STRENGTH,
                             MAX_STRENGTH,
                             STEP_STRENGTH,
                             strength,
-                            enabled,
+                            enabled && stockMode,
                             value -> value + "%",
                             value -> {
                                 writeStockVibrationStrength(context, value);
                                 GboardPatchesSettingsContract.refresh(host);
                             });
 
+            String[] profileValues = new String[] {
+                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_STOCK),
+                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_SAMSUNG_TOUCH),
+                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_SAMSUNG_CRISP),
+                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_SAMSUNG_DELICATE),
+                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_CUSTOM_DURATION)
+            };
+            String[] profileLabels = new String[] {
+                    profileStock,
+                    profileSamsungTouch,
+                    profileSamsungCrisp,
+                    profileSamsungDelicate,
+                    profileCustomDuration
+            };
+            String activeLabel = profileLabels[Math.max(0, Math.min(profileLabels.length - 1, activeProfile))];
+            String activeValue = Integer.toString(activeProfile);
+
+            GboardPatchesSettingsContract.ActionRow profileRow =
+                    new GboardPatchesSettingsContract.ActionRow(
+                            profileTitle,
+                            activeLabel,
+                            true,
+                            () -> host.submit(h -> h.showChoiceDialog(
+                                    profileTitle,
+                                    profileLabels,
+                                    profileValues,
+                                    activeValue,
+                                    null,
+                                    null,
+                                    chosen -> {
+                                        int nextProfile = GboardSamsungHapticsEngine.PROFILE_STOCK;
+                                        try {
+                                            nextProfile = Integer.parseInt(chosen);
+                                        } catch (Throwable ignored) {
+                                        }
+                                        GboardSamsungHapticsEngine.writeProfile(context, nextProfile);
+                                        if (nextProfile != GboardSamsungHapticsEngine.PROFILE_STOCK) {
+                                            GboardSamsungHapticsEngine.playPreview(context, nextProfile);
+                                        }
+                                        h.refresh();
+                                    })));
+
+            GboardPatchesSettingsContract.SliderRow durationRow =
+                    new GboardPatchesSettingsContract.SliderRow(
+                            durationTitle,
+                            durationSummary,
+                            GboardSamsungHapticsEngine.MIN_CUSTOM_DURATION_MS,
+                            GboardSamsungHapticsEngine.MAX_CUSTOM_DURATION_MS,
+                            1,
+                            customDurationMs,
+                            customDurationMode,
+                            value -> value + " ms",
+                            value -> {
+                                GboardSamsungHapticsEngine.writeCustomDurationMs(context, value);
+                                GboardSamsungHapticsEngine.playPreview(
+                                        context, GboardSamsungHapticsEngine.PROFILE_CUSTOM_DURATION);
+                                GboardPatchesSettingsContract.refresh(host);
+                            });
+
+            GboardPatchesSettingsContract.ToggleRow deleteAccentRow =
+                    new GboardPatchesSettingsContract.ToggleRow(
+                            deleteAccentTitle,
+                            deleteAccentSummary,
+                            !stockMode,
+                            deleteAccent,
+                            value -> {
+                                GboardSamsungHapticsEngine.writeDeleteAccentEnabled(context, value);
+                                if (value && !stockMode) {
+                                    GboardSamsungHapticsEngine.playDeleteAccentPreview(context);
+                                }
+                                GboardPatchesSettingsContract.refresh(host);
+                            });
+
+            GboardPatchesSettingsContract.ActionRow testRow =
+                    new GboardPatchesSettingsContract.ActionRow(
+                            testTitle,
+                            testSummary,
+                            !stockMode,
+                            false,
+                            () -> GboardSamsungHapticsEngine.playPreview(context, activeProfile));
+
             return new GboardPatchesSettingsContract.Screen(title, badge, title, summary,
                     Collections.emptyList(),
-                    Collections.singletonList(new GboardPatchesSettingsContract.Section(
-                            section,
-                            Arrays.asList(toggleRow, strengthRow))),
+                    Arrays.asList(
+                            new GboardPatchesSettingsContract.Section(
+                                    section,
+                                    Arrays.asList(toggleRow, strengthRow)),
+                            new GboardPatchesSettingsContract.Section(
+                                    profilesSection,
+                                    Arrays.asList(profileRow, durationRow, deleteAccentRow, testRow))),
                     GboardPatchesSettingsContract.RefreshPolicy.none(),
                     GboardPatchesSettingsContract.PanelStyle.FLAT);
         } catch (Throwable unavailable) {

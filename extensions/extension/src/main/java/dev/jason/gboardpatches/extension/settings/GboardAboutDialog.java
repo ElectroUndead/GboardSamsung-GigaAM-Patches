@@ -307,7 +307,12 @@ final class GboardAboutDialog {
         valueTv.setGravity(Gravity.END);
         valueTv.setSingleLine(true);
         if (ellipsizeMiddle) {
-            valueTv.setEllipsize(TextUtils.TruncateAt.MIDDLE);
+            valueTv.setEllipsize(TextUtils.TruncateAt.MARQUEE);
+            valueTv.setMarqueeRepeatLimit(-1);
+            valueTv.setHorizontallyScrolling(true);
+            valueTv.setSelected(true);
+            valueTv.setFocusable(true);
+            valueTv.setFocusableInTouchMode(true);
         }
         row.addView(valueTv, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));

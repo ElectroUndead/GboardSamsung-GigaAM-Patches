@@ -12,6 +12,7 @@ import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.HapticFeedbackConstants;
+import dev.jason.gboardpatches.extension.keypresshaptics.GboardSamsungHapticsEngine;
 import android.view.inputmethod.InputConnection;
 import android.view.ActionMode;
 import android.view.KeyEvent;
@@ -90,9 +91,10 @@ public final class GboardKeyEffectsRuntime {
         try {
             boolean effectsOn = GboardKeyEffectsSettings.isEffectsMasterEnabled(ims);
             boolean soundOn = GboardKeyEffectsSettings.isCustomSoundEnabled(ims);
+            boolean samsungHapticsOn = GboardSamsungHapticsEngine.isActive(ims);
             boolean deleteHoldOn = GboardKeyEffectsSettings.isDeleteHoldSoundEnabled(ims)
                     || GboardKeyEffectsSettings.isDeleteHoldHapticEnabled(ims);
-            if (!effectsOn && !soundOn && !deleteHoldOn) {
+            if (!effectsOn && !soundOn && !samsungHapticsOn && !deleteHoldOn) {
                 return;
             }
             int bgMode = effectsOn ? GboardKeyEffectsSettings.getEffectMode(ims)
@@ -129,9 +131,12 @@ public final class GboardKeyEffectsRuntime {
                 startDeleteHoldFeedback(ims, host, pointerId);
             }
 
-            // 1. Standalone Custom Key Sound (key / backspace / function)
+            // 1. Synchronized Custom Key Sound + Samsung Haptic Profile (key / backspace / function)
             if (soundOn) {
                 GboardKeySoundsEngine.play(ims, role);
+            }
+            if (samsungHapticsOn) {
+                GboardSamsungHapticsEngine.play(ims, role);
             }
 
             if (!effectsOn) {
@@ -510,7 +515,11 @@ public final class GboardKeyEffectsRuntime {
         if (GboardKeyEffectsSettings.isDeleteHoldHapticEnabled(ims)
                 && isSystemSettingEnabled(ims, Settings.System.HAPTIC_FEEDBACK_ENABLED, 1)) {
             try {
-                host.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                if (GboardSamsungHapticsEngine.isActive(ims)) {
+                    GboardSamsungHapticsEngine.playDeleteHold(ims);
+                } else {
+                    host.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+                }
             } catch (Throwable ignored) {
             }
         }
