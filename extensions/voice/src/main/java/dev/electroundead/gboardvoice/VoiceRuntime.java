@@ -12,6 +12,7 @@ import android.media.AudioRecord;
 import android.media.MediaRecorder;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.View;
@@ -104,6 +105,36 @@ public final class VoiceRuntime {
         if (sRecording.get()) {
             stopAndTranscribe(false);
         }
+    }
+
+    /** Handles the Gboard mic button directly, bypassing stock Smart Dictation. */
+    public static boolean onVoiceButtonPressed() {
+        Context ctx = getAppContext();
+        if (ctx == null || !VoiceSettings.isInterceptEnabled(ctx)) {
+            return false;
+        }
+        if (sRecording.get()) {
+            stopAndTranscribe(false);
+        } else {
+            startRecording(ctx);
+        }
+        return true;
+    }
+
+    public static void stopDictationFromOverlay() {
+        InputMethodService ims = sImsRef.get();
+        if (sRecording.get()) {
+            if (ims != null) VoiceDictationOverlay.setStatus(ims, "Распознаю…");
+            stopAndTranscribe(false);
+        } else if (ims != null) {
+            VoiceDictationOverlay.setStatus(ims, "Распознаю…");
+        }
+    }
+
+    public static void cancelDictationFromOverlay() {
+        InputMethodService ims = sImsRef.get();
+        stopAndTranscribe(true);
+        if (ims != null) VoiceDictationOverlay.dismiss(ims);
     }
 
     public static boolean onSmartDictationStart(Object dictation) {
@@ -200,7 +231,12 @@ public final class VoiceRuntime {
         sDiscard.set(false);
         final long sessionId = sSessionSeq.incrementAndGet();
         sRecordStartedAt = System.currentTimeMillis();
-        toast(ctx, "Слушаю… (нажмите ещё раз для вставки)");
+        final InputMethodService activeIms = sImsRef.get();
+        if (activeIms != null) {
+            VoiceDictationOverlay.show(activeIms);
+        } else {
+            toast(ctx, "Слушаю… (нажмите ещё раз для вставки)");
+        }
 
         final Context appCtx = ctx.getApplicationContext();
         Thread t = new Thread(() -> recordLoop(appCtx, sessionId), "gboard-voice-rec");
@@ -214,6 +250,10 @@ public final class VoiceRuntime {
             sSessionSeq.incrementAndGet();
         }
         sRecording.set(false);
+        if (discard) {
+            InputMethodService ims = sImsRef.get();
+            if (ims != null) VoiceDictationOverlay.dismiss(ims);
+        }
     }
 
     private static void recordLoop(Context ctx, long sessionId) {
@@ -237,6 +277,9 @@ public final class VoiceRuntime {
             }
             recorder.startRecording();
             short[] buf = new short[2048];
+            InputMethodService overlayIms = sImsRef.get();
+            long startedAt = SystemClock.elapsedRealtime();
+            long lastLevelAt = 0L;
             while (sRecording.get() && totalSamples < maxSamples) {
                 int read = recorder.read(buf, 0, buf.length);
                 if (read > 0) {
@@ -244,6 +287,17 @@ public final class VoiceRuntime {
                     System.arraycopy(buf, 0, copy, 0, read);
                     chunks.add(copy);
                     totalSamples += read;
+                    if (overlayIms != null) {
+                        long now = SystemClock.elapsedRealtime();
+                        if (now - lastLevelAt >= 100L) {
+                            lastLevelAt = now;
+                            double sumSquares = 0.0;
+                            for (short s : copy) sumSquares += (double) s * (double) s;
+                            double rms = Math.sqrt(sumSquares / read);
+                            int level = (int) Math.min(100L, Math.round(rms / 8.0));
+                            VoiceDictationOverlay.updateLevel(overlayIms, level, now - startedAt);
+                        }
+                    }
                 }
             }
         } catch (Throwable t) {
@@ -260,6 +314,11 @@ public final class VoiceRuntime {
         }
 
         if (sDiscard.get() || sSessionSeq.get() != sessionId || totalSamples < SAMPLE_RATE / 5) {
+            if (!sDiscard.get() && sSessionSeq.get() == sessionId) {
+                toast(ctx, "Речь не распознана");
+                InputMethodService ims = sImsRef.get();
+                if (ims != null) VoiceDictationOverlay.dismiss(ims);
+            }
             return;
         }
         float[] pcm = new float[totalSamples];
@@ -282,10 +341,14 @@ public final class VoiceRuntime {
                     commitTextToEditor(text);
                 } else {
                     toast(ctx, "Речь не распознана");
+                    InputMethodService ims = sImsRef.get();
+                    if (ims != null) VoiceDictationOverlay.dismiss(ims);
                 }
             } catch (Throwable t) {
                 Log.e(TAG, "Transcription failed", t);
                 toast(ctx, "Ошибка распознавания: " + t.getMessage());
+                InputMethodService ims = sImsRef.get();
+                if (ims != null) VoiceDictationOverlay.dismiss(ims);
             }
         });
     }
@@ -369,6 +432,7 @@ public final class VoiceRuntime {
             ic.commitText(out, 1);
             sLastCommittedText = trimmed;
             sLastCommitAt = now;
+            VoiceDictationOverlay.dismiss(ims);
             VoiceSettings.addHistoryEntry(ims, trimmed);
             if (VoiceSettings.isCopyToClipboard(ims)) {
                 try {
