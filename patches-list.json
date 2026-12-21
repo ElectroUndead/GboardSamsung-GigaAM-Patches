@@ -218,6 +218,18 @@
       "options": []
     },
     {
+      "name": "Emoji Kitchen Browse",
+      "description": "Restore the Emoji Kitchen expand browse button, mix animation, share confirmation preview popup, and search language support.\nВосстанавливает кнопку обзора Emoji Kitchen, анимацию смешивания, окно предпросмотра перед отправкой и поддержку языков поиска.",
+      "use": true,
+      "dependencies": [],
+      "compatiblePackages": {
+        "com.google.android.inputmethod.latin": [
+          "18.8.3.1022711984-release-arm64-v8a"
+        ]
+      },
+      "options": []
+    },
+    {
       "name": "Emojis, stickers & GIFs Tab Order",
       "description": "Customize the bottom tab order in Gboard's Emojis, stickers & GIFs panel with drag-and-drop reordering.\nПозволяет менять порядок нижних вкладок панели эмодзи, стикеров и GIF перетаскиванием.",
       "use": true,
