@@ -276,7 +276,7 @@ public final class GboardSamsungHapticsEngine {
                 int ms = clampDuration(customDurationMs);
                 VibrationEffect effect = VibrationEffect.createOneShot(
                         ms, VibrationEffect.DEFAULT_AMPLITUDE);
-                vibrator.vibrate(effect, null);
+                vibrator.vibrate(effect, (AudioAttributes) null);
                 return;
             }
 
