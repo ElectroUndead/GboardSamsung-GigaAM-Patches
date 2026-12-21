@@ -23,6 +23,7 @@ public final class VoiceDictationOverlay {
     private static final String TAG_MODAL = "gigaam_dictation_modal";
     private static final String TAG_STATUS = "gigaam_dictation_status";
     private static final String TAG_LEVEL = "gigaam_dictation_level";
+    private static final String TAG_PAUSE = "gigaam_dictation_pause";
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
     private VoiceDictationOverlay() {}
@@ -37,7 +38,7 @@ public final class VoiceDictationOverlay {
                 if (!(decorView instanceof ViewGroup)) return;
                 ViewGroup decor = (ViewGroup) decorView;
                 if (decor.findViewWithTag(TAG_MODAL) != null) {
-                    setStatus(ims, "Слушаю…");
+                    setStatus(ims, "Слушаю… 0 с");
                     return;
                 }
                 FrameLayout host = findBestFrameHost(decor);
@@ -73,7 +74,7 @@ public final class VoiceDictationOverlay {
 
                 TextView status = new TextView(ims);
                 status.setTag(TAG_STATUS);
-                status.setText("Слушаю…");
+                status.setText("Слушаю… 0 с");
                 status.setTextColor(accent);
                 status.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
                 status.setTypeface(Typeface.DEFAULT_BOLD);
@@ -106,6 +107,29 @@ public final class VoiceDictationOverlay {
                 levelLp.topMargin = dp(ims, 14);
                 card.addView(level, levelLp);
 
+                LinearLayout actions = new LinearLayout(ims);
+                actions.setOrientation(LinearLayout.HORIZONTAL);
+                actions.setGravity(Gravity.CENTER);
+
+                TextView pause = new TextView(ims);
+                pause.setTag(TAG_PAUSE);
+                pause.setText("Пауза");
+                pause.setTextColor(accent);
+                pause.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+                pause.setTypeface(Typeface.DEFAULT_BOLD);
+                pause.setGravity(Gravity.CENTER);
+                pause.setClickable(true);
+                pause.setFocusable(false);
+                GradientDrawable pauseBg = new GradientDrawable();
+                pauseBg.setColor(dark ? 0xFF2A3140 : 0xFFE7EEFF);
+                pauseBg.setCornerRadius(dp(ims, 18));
+                pause.setBackground(pauseBg);
+                pause.setOnClickListener(v -> VoiceRuntime.togglePauseFromOverlay());
+                LinearLayout.LayoutParams pauseLp = new LinearLayout.LayoutParams(
+                        0, dp(ims, 52), 1f);
+                pauseLp.rightMargin = dp(ims, 8);
+                actions.addView(pause, pauseLp);
+
                 TextView done = new TextView(ims);
                 done.setText("Готово");
                 done.setTextColor(0xFFFFFFFF);
@@ -120,9 +144,14 @@ public final class VoiceDictationOverlay {
                 done.setBackground(doneBg);
                 done.setOnClickListener(v -> VoiceRuntime.stopDictationFromOverlay());
                 LinearLayout.LayoutParams doneLp = new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, dp(ims, 52));
-                doneLp.topMargin = dp(ims, 20);
-                card.addView(done, doneLp);
+                        0, dp(ims, 52), 1f);
+                doneLp.leftMargin = dp(ims, 8);
+                actions.addView(done, doneLp);
+
+                LinearLayout.LayoutParams actionsLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                actionsLp.topMargin = dp(ims, 20);
+                card.addView(actions, actionsLp);
 
                 TextView cancel = new TextView(ims);
                 cancel.setText("Отмена");
@@ -155,7 +184,7 @@ public final class VoiceDictationOverlay {
         if (ims == null) return;
         MAIN.post(() -> {
             try {
-                if (!VoiceRuntime.isRecording()) return;
+                if (!VoiceRuntime.isRecording() || VoiceRuntime.isPaused()) return;
                 Dialog window = ims.getWindow();
                 if (window == null || window.getWindow() == null) return;
                 View decorView = window.getWindow().getDecorView();
@@ -168,10 +197,44 @@ public final class VoiceDictationOverlay {
                 }
                 View status = modal.findViewWithTag(TAG_STATUS);
                 if (status instanceof TextView) {
-                    ((TextView) status).setText("Слушаю… " + (elapsedMs / 1000L) + " с");
+                    ((TextView) status).setText("Слушаю… " + formatElapsed(elapsedMs));
                 }
             } catch (Throwable ignored) {}
         });
+    }
+
+    public static void setPaused(InputMethodService ims, boolean paused, long elapsedMs) {
+        if (ims == null) return;
+        MAIN.post(() -> {
+            try {
+                Dialog window = ims.getWindow();
+                if (window == null || window.getWindow() == null) return;
+                View decorView = window.getWindow().getDecorView();
+                if (!(decorView instanceof ViewGroup)) return;
+                View modal = ((ViewGroup) decorView).findViewWithTag(TAG_MODAL);
+                if (modal == null) return;
+                View status = modal.findViewWithTag(TAG_STATUS);
+                if (status instanceof TextView) {
+                    ((TextView) status).setText(
+                            (paused ? "Пауза · " : "Слушаю… ") + formatElapsed(elapsedMs));
+                }
+                View bar = modal.findViewWithTag(TAG_LEVEL);
+                if (bar instanceof ProgressBar && paused) {
+                    ((ProgressBar) bar).setProgress(0);
+                }
+                View pause = modal.findViewWithTag(TAG_PAUSE);
+                if (pause instanceof TextView) {
+                    ((TextView) pause).setText(paused ? "Продолжить" : "Пауза");
+                }
+            } catch (Throwable ignored) {}
+        });
+    }
+
+    private static String formatElapsed(long elapsedMs) {
+        long totalSec = Math.max(0L, elapsedMs / 1000L);
+        if (totalSec < 60L) return totalSec + " с";
+        long rem = totalSec % 60L;
+        return (totalSec / 60L) + ":" + (rem < 10L ? "0" : "") + rem;
     }
 
     public static void setStatus(InputMethodService ims, String text) {

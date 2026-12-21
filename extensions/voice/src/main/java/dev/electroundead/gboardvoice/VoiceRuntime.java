@@ -43,11 +43,13 @@ public final class VoiceRuntime {
     });
 
     private static final AtomicBoolean sRecording = new AtomicBoolean(false);
+    private static final AtomicBoolean sPaused = new AtomicBoolean(false);
     private static final AtomicBoolean sDiscard = new AtomicBoolean(false);
     private static final AtomicLong sSessionSeq = new AtomicLong(0L);
     private static final AtomicBoolean sSmartDictationIntercept = new AtomicBoolean(false);
     private static volatile Thread sRecordThread;
     private static volatile long sRecordStartedAt;
+    private static volatile long sElapsedMs = 0L;
     private static volatile String sLastCommittedText = "";
     private static volatile long sLastCommitAt = 0L;
 
@@ -74,6 +76,10 @@ public final class VoiceRuntime {
 
     public static boolean isRecording() {
         return sRecording.get();
+    }
+
+    public static boolean isPaused() {
+        return sPaused.get();
     }
 
     // ---- Bytecode hook entry points ----
@@ -119,6 +125,16 @@ public final class VoiceRuntime {
             startRecording(ctx);
         }
         return true;
+    }
+
+    public static void togglePauseFromOverlay() {
+        if (!sRecording.get()) return;
+        boolean nowPaused = !sPaused.get();
+        sPaused.set(nowPaused);
+        InputMethodService ims = sImsRef.get();
+        if (ims != null) {
+            VoiceDictationOverlay.setPaused(ims, nowPaused, sElapsedMs);
+        }
     }
 
     public static void stopDictationFromOverlay() {
@@ -229,6 +245,8 @@ public final class VoiceRuntime {
 
         if (!sRecording.compareAndSet(false, true)) return;
         sDiscard.set(false);
+        sPaused.set(false);
+        sElapsedMs = 0L;
         final long sessionId = sSessionSeq.incrementAndGet();
         sRecordStartedAt = System.currentTimeMillis();
         final InputMethodService activeIms = sImsRef.get();
@@ -249,11 +267,38 @@ public final class VoiceRuntime {
             sDiscard.set(true);
             sSessionSeq.incrementAndGet();
         }
+        sPaused.set(false);
         sRecording.set(false);
         if (discard) {
             InputMethodService ims = sImsRef.get();
             if (ims != null) VoiceDictationOverlay.dismiss(ims);
         }
+    }
+
+    private static AudioRecord openRecorder(int bufSize) {
+        AudioRecord recorder = new AudioRecord(
+                MediaRecorder.AudioSource.VOICE_RECOGNITION,
+                SAMPLE_RATE,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
+                bufSize);
+        if (recorder.getState() != AudioRecord.STATE_INITIALIZED) {
+            try { recorder.release(); } catch (Throwable ignored) {}
+            throw new IllegalStateException("AudioRecord не инициализирован");
+        }
+        try {
+            recorder.startRecording();
+        } catch (Throwable t) {
+            try { recorder.release(); } catch (Throwable ignored) {}
+            throw t;
+        }
+        return recorder;
+    }
+
+    private static void releaseRecorder(AudioRecord recorder) {
+        if (recorder == null) return;
+        try { recorder.stop(); } catch (Throwable ignored) {}
+        try { recorder.release(); } catch (Throwable ignored) {}
     }
 
     private static void recordLoop(Context ctx, long sessionId) {
@@ -266,51 +311,62 @@ public final class VoiceRuntime {
         int maxSamples = SAMPLE_RATE * MAX_RECORD_SECONDS;
 
         try {
-            recorder = new AudioRecord(
-                    MediaRecorder.AudioSource.VOICE_RECOGNITION,
-                    SAMPLE_RATE,
-                    AudioFormat.CHANNEL_IN_MONO,
-                    AudioFormat.ENCODING_PCM_16BIT,
-                    bufSize);
-            if (recorder.getState() != AudioRecord.STATE_INITIALIZED) {
-                throw new IllegalStateException("AudioRecord не инициализирован");
-            }
-            recorder.startRecording();
             short[] buf = new short[2048];
             InputMethodService overlayIms = sImsRef.get();
-            long startedAt = SystemClock.elapsedRealtime();
+            long elapsedMs = 0L;
+            long lastTickAt = SystemClock.elapsedRealtime();
             long lastLevelAt = 0L;
             while (sRecording.get() && totalSamples < maxSamples) {
+                if (sPaused.get()) {
+                    releaseRecorder(recorder);
+                    recorder = null;
+                    while (sRecording.get() && sPaused.get() && totalSamples < maxSamples) {
+                        try {
+                            Thread.sleep(25L);
+                        } catch (InterruptedException ignored) {
+                            break;
+                        }
+                    }
+                    lastTickAt = SystemClock.elapsedRealtime();
+                    continue;
+                }
+                if (recorder == null) {
+                    recorder = openRecorder(bufSize);
+                    lastTickAt = SystemClock.elapsedRealtime();
+                }
                 int read = recorder.read(buf, 0, buf.length);
+                long now = SystemClock.elapsedRealtime();
                 if (read > 0) {
+                    elapsedMs += now - lastTickAt;
+                    lastTickAt = now;
+                    sElapsedMs = elapsedMs;
                     short[] copy = new short[read];
                     System.arraycopy(buf, 0, copy, 0, read);
                     chunks.add(copy);
                     totalSamples += read;
-                    if (overlayIms != null) {
-                        long now = SystemClock.elapsedRealtime();
-                        if (now - lastLevelAt >= 100L) {
-                            lastLevelAt = now;
-                            double sumSquares = 0.0;
-                            for (short s : copy) sumSquares += (double) s * (double) s;
-                            double rms = Math.sqrt(sumSquares / read);
-                            int level = (int) Math.min(100L, Math.round(rms / 8.0));
-                            VoiceDictationOverlay.updateLevel(overlayIms, level, now - startedAt);
-                        }
+                    if (overlayIms != null && now - lastLevelAt >= 100L) {
+                        lastLevelAt = now;
+                        double sumSquares = 0.0;
+                        for (short s : copy) sumSquares += (double) s * (double) s;
+                        double rms = Math.sqrt(sumSquares / read);
+                        int level = (int) Math.min(100L, Math.round(rms / 8.0));
+                        VoiceDictationOverlay.updateLevel(overlayIms, level, elapsedMs);
                     }
+                } else {
+                    lastTickAt = now;
                 }
             }
         } catch (Throwable t) {
             Log.e(TAG, "Recording failed", t);
             toast(ctx, "Ошибка записи: " + t.getMessage());
             sRecording.set(false);
+            InputMethodService ims = sImsRef.get();
+            if (ims != null) VoiceDictationOverlay.dismiss(ims);
             return;
         } finally {
             sRecording.set(false);
-            if (recorder != null) {
-                try { recorder.stop(); } catch (Throwable ignored) {}
-                try { recorder.release(); } catch (Throwable ignored) {}
-            }
+            sPaused.set(false);
+            releaseRecorder(recorder);
         }
 
         if (sDiscard.get() || sSessionSeq.get() != sessionId || totalSamples < SAMPLE_RATE / 5) {
