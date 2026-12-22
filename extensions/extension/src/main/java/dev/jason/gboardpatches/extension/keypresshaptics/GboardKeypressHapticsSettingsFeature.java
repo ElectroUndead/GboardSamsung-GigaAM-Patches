@@ -101,10 +101,32 @@ public final class GboardKeypressHapticsSettingsFeature
             boolean customDurationMode = (activeProfile == GboardSamsungHapticsEngine.PROFILE_CUSTOM_DURATION);
             int customDurationMs = GboardSamsungHapticsEngine.getCustomDurationMs(context);
             boolean deleteAccent = GboardSamsungHapticsEngine.isDeleteAccentEnabled(context);
+            boolean deleteHoldHaptic = dev.jason.gboardpatches.extension.keyeffects
+                    .GboardKeyEffectsSettings.isDeleteHoldHapticEnabled(context);
+
+            String[] profileValues = new String[] {
+                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_STOCK),
+                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_SAMSUNG_TOUCH),
+                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_SAMSUNG_CRISP),
+                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_SAMSUNG_DELICATE),
+                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_CUSTOM_DURATION)
+            };
+            String[] profileLabels = new String[] {
+                    profileStock,
+                    profileSamsungTouch,
+                    profileSamsungCrisp,
+                    profileSamsungDelicate,
+                    profileCustomDuration
+            };
+            String activeLabel = profileLabels[Math.max(0, Math.min(profileLabels.length - 1, activeProfile))];
+            String activeValue = Integer.toString(activeProfile);
 
             GboardPatchesSettingsContract.Row toggleRow =
                     new GboardPatchesSettingsContract.ToggleRow(
-                            title, support, setting != null && stockMode, enabled,
+                            title,
+                            stockMode ? support : activeLabel,
+                            setting != null,
+                            enabled || !stockMode,
                             value -> {
                                 if (!GboardPatchesSettings.writeKeypressHapticsEnabled(context, value)) {
                                     GboardPatchesSettingsContract.refresh(host);
@@ -125,23 +147,6 @@ public final class GboardKeypressHapticsSettingsFeature
                                 writeStockVibrationStrength(context, value);
                                 GboardPatchesSettingsContract.refresh(host);
                             });
-
-            String[] profileValues = new String[] {
-                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_STOCK),
-                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_SAMSUNG_TOUCH),
-                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_SAMSUNG_CRISP),
-                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_SAMSUNG_DELICATE),
-                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_CUSTOM_DURATION)
-            };
-            String[] profileLabels = new String[] {
-                    profileStock,
-                    profileSamsungTouch,
-                    profileSamsungCrisp,
-                    profileSamsungDelicate,
-                    profileCustomDuration
-            };
-            String activeLabel = profileLabels[Math.max(0, Math.min(profileLabels.length - 1, activeProfile))];
-            String activeValue = Integer.toString(activeProfile);
 
             GboardPatchesSettingsContract.ActionRow profileRow =
                     new GboardPatchesSettingsContract.ActionRow(
@@ -199,6 +204,18 @@ public final class GboardKeypressHapticsSettingsFeature
                                 GboardPatchesSettingsContract.refresh(host);
                             });
 
+            GboardPatchesSettingsContract.ToggleRow deleteHoldHapticRow =
+                    new GboardPatchesSettingsContract.ToggleRow(
+                            text(context, R.string.gboard_patches_custom_sounds_delete_hold_haptic_title),
+                            text(context, R.string.gboard_patches_custom_sounds_delete_hold_haptic_summary),
+                            true,
+                            deleteHoldHaptic,
+                            value -> {
+                                dev.jason.gboardpatches.extension.keyeffects.GboardKeyEffectsSettings
+                                        .writeDeleteHoldHapticEnabled(context, value);
+                                GboardPatchesSettingsContract.refresh(host);
+                            });
+
             GboardPatchesSettingsContract.ActionRow testRow =
                     new GboardPatchesSettingsContract.ActionRow(
                             testTitle,
@@ -215,7 +232,12 @@ public final class GboardKeypressHapticsSettingsFeature
                                     Arrays.asList(toggleRow, strengthRow)),
                             new GboardPatchesSettingsContract.Section(
                                     profilesSection,
-                                    Arrays.asList(profileRow, durationRow, deleteAccentRow, testRow))),
+                                    Arrays.asList(
+                                            profileRow,
+                                            durationRow,
+                                            deleteAccentRow,
+                                            deleteHoldHapticRow,
+                                            testRow))),
                     GboardPatchesSettingsContract.RefreshPolicy.none(),
                     GboardPatchesSettingsContract.PanelStyle.FLAT);
         } catch (Throwable unavailable) {

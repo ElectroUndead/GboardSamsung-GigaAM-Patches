@@ -102,6 +102,10 @@ public final class GboardSamsungHapticsEngine {
             }
             boolean ok = prefs.edit().putInt(PREF_PROFILE, clamped).commit();
             syncStockGboardVibration(context, clamped != PROFILE_STOCK);
+            if (ok) {
+                dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                        "Haptics", "profile changed -> " + clamped);
+            }
             return ok;
         } catch (Throwable ignored) {
             return false;
@@ -132,7 +136,12 @@ public final class GboardSamsungHapticsEngine {
         try {
             SharedPreferences prefs = GboardPatchesSettings.openPreferences(
                     context, GboardPatchesSettings.PREF_FILE);
-            return prefs != null && prefs.edit().putInt(PREF_CUSTOM_DURATION_MS, clamped).commit();
+            boolean ok = prefs != null && prefs.edit().putInt(PREF_CUSTOM_DURATION_MS, clamped).commit();
+            if (ok) {
+                dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                        "Haptics", "customDurationMs -> " + clamped);
+            }
+            return ok;
         } catch (Throwable ignored) {
             return false;
         }
@@ -159,7 +168,12 @@ public final class GboardSamsungHapticsEngine {
         try {
             SharedPreferences prefs = GboardPatchesSettings.openPreferences(
                     context, GboardPatchesSettings.PREF_FILE);
-            return prefs != null && prefs.edit().putBoolean(PREF_DELETE_ACCENT, enabled).commit();
+            boolean ok = prefs != null && prefs.edit().putBoolean(PREF_DELETE_ACCENT, enabled).commit();
+            if (ok) {
+                dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                        "Haptics", "deleteAccent -> " + enabled);
+            }
+            return ok;
         } catch (Throwable ignored) {
             return false;
         }
@@ -234,8 +248,8 @@ public final class GboardSamsungHapticsEngine {
         if (profile == PROFILE_STOCK) {
             return;
         }
-        boolean accent = isDeleteAccentEnabled(context);
-        playInternal(context, profile, accent, false);
+        // Hold-repeat always plays a soft tick of the active profile instead of the single-tap accent.
+        playInternal(context, profile, false, false);
     }
 
     public static void playPreview(Context context, int profile) {
@@ -287,17 +301,18 @@ public final class GboardSamsungHapticsEngine {
                 int fallbackIndex;
                 Object magnitude;
                 if (accent) {
-                    code = CODE_ERROR;
-                    fallbackIndex = FALLBACK_INDEX_ERROR;
-                    magnitude = sMagMax != null ? sMagMax : sMagTouch;
+                    // Single-tap Delete accent: crisp normal key pulse instead of harsh CODE_ERROR + TYPE_MAX.
+                    code = CODE_NORMAL;
+                    fallbackIndex = FALLBACK_INDEX_NORMAL;
+                    magnitude = sMagTouch;
                 } else if (profile == PROFILE_SAMSUNG_CRISP) {
                     code = CODE_NORMAL;
                     fallbackIndex = FALLBACK_INDEX_NORMAL;
-                    magnitude = sMagMax != null ? sMagMax : sMagTouch;
+                    magnitude = sMagTouch;
                 } else if (profile == PROFILE_SAMSUNG_DELICATE) {
                     code = CODE_WATCH;
                     fallbackIndex = FALLBACK_INDEX_WATCH;
-                    magnitude = sMagMin != null ? sMagMin : sMagTouch;
+                    magnitude = sMagTouch;
                 } else {
                     code = CODE_KEY_TOUCH;
                     fallbackIndex = FALLBACK_INDEX_NORMAL;
