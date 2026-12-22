@@ -14701,80 +14701,70 @@ Parantezler: () ve Geleneksel Çince Gboard tam genişlikli （） parantezlerin
         <translation locale="sw">Utambuzi umewashwa, lakini Gboard haikuweza kuanzishwa upya kiotomatiki. Tumia Anzisha upya Gboard hapo juu, kisha ufungue hakikisho la kibodi.</translation>
     </string>
     <string name="gboard_patches_keypress_haptics_title">
-        <translation locale="en">Keypress vibration intensity control</translation>
-        <translation locale="ru">Сила вибрации при нажатии клавиш</translation>
-        <translation locale="uk">Керування силою вібрації клавіш</translation>
-        <translation locale="es">Control de intensidad de vibración al pulsar</translation>
-        <translation locale="pt">Controle de intensidade da vibração ao tocar</translation>
-        <translation locale="de">Vibrationsstärke bei Tastendruck</translation>
-        <translation locale="fr">Intensité de la vibration des touches</translation>
-        <translation locale="it">Controllo intensità vibrazione tasti</translation>
-        <translation locale="pl">Regulacja siły wibracji klawiszy</translation>
-        <translation locale="tr">Tuş basımı titreşim yoğunluğu kontrolü</translation>
-        <translation locale="ar">التحكم في شدة اهتزاز الضغط</translation>
-        <translation locale="fa">کنترل شدت لرزش کلیدها</translation>
-        <translation locale="hi">कुंजी दबाने पर कंपन तीव्रता नियंत्रण</translation>
-        <translation locale="zh">按键振动强度控制</translation>
-        <translation locale="ja">キー操作時のバイブ強度調整</translation>
-        <translation locale="ko">키 입력 진동 세기 조절</translation>
-        <translation locale="id">Kontrol intensitas getaran tombol</translation>
-        <translation locale="vi">Điều chỉnh cường độ rung khi bấm phím</translation>
-        <translation locale="nl">Trilsterkte bij toetsaanslag</translation>
-        <translation locale="sw">Udhibiti wa nguvu ya mtetemo wa vitufe</translation>
+        <translation locale="en">Vibration &amp; haptics</translation>
+        <translation locale="ru">Вибрация и тактильный отклик</translation>
+        <translation locale="uk">Вібрація та тактильний відгук</translation>
+        <translation locale="es">Vibración y háptica</translation>
+        <translation locale="pt">Vibração e háptica</translation>
+        <translation locale="de">Vibration &amp; Haptik</translation>
+        <translation locale="fr">Vibration et haptique</translation>
+        <translation locale="it">Vibrazione e aptica</translation>
+        <translation locale="pl">Wibracje i haptyka</translation>
+        <translation locale="tr">Titreşim ve dokunsal geri bildirim</translation>
+        <translation locale="ar">الاهتزاز والاستجابة اللمسية</translation>
+        <translation locale="fa">لرزش و بازخورد لمسی</translation>
+        <translation locale="hi">कंपन और हैप्टिक्स</translation>
+        <translation locale="zh">振动与触觉反馈</translation>
+        <translation locale="ja">バイブレーションと触覚</translation>
+        <translation locale="ko">진동 및 햅틱</translation>
+        <translation locale="id">Getaran &amp; haptik</translation>
+        <translation locale="vi">Rung &amp; phản hồi xúc giác</translation>
+        <translation locale="nl">Trilling &amp; haptiek</translation>
+        <translation locale="sw">Mtetemo na hisia</translation>
     </string>
     <string name="gboard_patches_keypress_haptics_entry_summary">
-        <translation locale="en">Control keypress vibration intensity instead of duration.</translation>
-        <translation locale="ru">Регулировка силы вибрации при нажатии вместо её длительности.</translation>
-        <translation locale="uk">Регулюйте силу вібрації при натисканні замість її тривалості.</translation>
-        <translation locale="es">Controla la intensidad de vibración al pulsar teclas en lugar de su duración.</translation>
-        <translation locale="pt">Controla a intensidade da vibração ao pressionar teclas em vez da duração.</translation>
-        <translation locale="de">Steuere die Intensität der Tastenvibration statt ihrer Dauer.</translation>
-        <translation locale="fr">Réglez l’intensité de la vibration des touches plutôt que sa durée.</translation>
-        <translation locale="it">Controlla l'intensità della vibrazione alla pressione dei tasti invece della durata.</translation>
-        <translation locale="pl">Reguluj siłę wibracji przy naciśnięciu klawisza zamiast czasu jej trwania.</translation>
-        <translation locale="tr">Süre yerine tuş basımı titreşim yoğunluğunu kontrol edin.</translation>
-        <translation locale="ar">التحكم في شدة اهتزاز الضغط على المفاتيح بدلاً من مدته.</translation>
-        <translation locale="fa">کنترل شدت لرزش هنگام فشردن کلیدها به‌جای مدت زمان آن.</translation>
-        <translation locale="hi">अवधि के बजाय कुंजी दबाने पर कंपन की तीव्रता नियंत्रित करें।</translation>
-        <translation locale="zh">改为调节按键振动强度，而非振动时长。</translation>
-        <translation locale="ja">キー押下時のバイブレーションを長さではなく強度で調整します。</translation>
-        <translation locale="ko">키 입력 시 진동 지속 시간 대신 진동 세기를 조절합니다.</translation>
-        <translation locale="id">Atur intensitas getaran saat menekan tombol alih-alih durasinya.</translation>
-        <translation locale="vi">Điều chỉnh cường độ rung khi bấm phím thay vì thời lượng rung.</translation>
-        <translation locale="nl">Regel de sterkte van toetstrilling in plaats van de duur.</translation>
-        <translation locale="sw">Dhibiti nguvu ya mtetemo unapobonyeza kitufe badala ya muda wake.</translation>
+        <translation locale="en">Samsung profiles, Gboard strength, custom duration, and Delete feedback</translation>
+        <translation locale="ru">Профили Samsung, сила Gboard, своя длительность и отклик для Delete</translation>
+        <translation locale="uk">Профілі Samsung, сила Gboard, власна тривалість та відгук для Delete</translation>
+        <translation locale="es">Perfiles Samsung, intensidad Gboard, duración personalizada y respuesta de Delete</translation>
+        <translation locale="pt">Perfis Samsung, força Gboard, duração personalizada e resposta do Delete</translation>
+        <translation locale="de">Samsung-Profile, Gboard-Stärke, eigene Dauer und Delete-Feedback</translation>
+        <translation locale="fr">Profils Samsung, intensité Gboard, durée personnalisée et retour Delete</translation>
+        <translation locale="it">Profili Samsung, intensità Gboard, durata personalizzata e feedback Delete</translation>
+        <translation locale="pl">Profile Samsung, siła Gboard, własny czas i wibracja Delete</translation>
+        <translation locale="tr">Samsung profilleri, Gboard gücü, özel süre ve Delete geri bildirimi</translation>
+        <translation locale="ar">ملفات Samsung وقوة Gboard والمدة المخصصة واستجابة Delete</translation>
+        <translation locale="fa">پروفایل‌های Samsung، شدت Gboard، مدت دلخواه و بازخورد Delete</translation>
+        <translation locale="hi">Samsung प्रोफ़ाइल, Gboard तीव्रता, कस्टम अवधि और Delete फीडबैक</translation>
+        <translation locale="zh">三星配置、Gboard 强度、自定义时长和删除键反馈</translation>
+        <translation locale="ja">Samsung プロファイル、Gboard 強度、カスタム時間、Delete の触覚</translation>
+        <translation locale="ko">Samsung 프로필, Gboard 강도, 사용자 지정 시간 및 Delete 피드백</translation>
+        <translation locale="id">Profil Samsung, kekuatan Gboard, durasi kustom, dan umpan balik Delete</translation>
+        <translation locale="vi">Hồ sơ Samsung, cường độ Gboard, thời lượng tùy chỉnh và phản hồi Delete</translation>
+        <translation locale="nl">Samsung-profielen, Gboard-sterkte, eigen duur en Delete-feedback</translation>
+        <translation locale="sw">Wasifu wa Samsung, nguvu ya Gboard, muda maalum na mrejesho wa Delete</translation>
     </string>
     <string name="gboard_patches_keypress_haptics_summary">
-        <translation locale="en">Control keypress vibration intensity instead of duration.\nPreferences &gt; Vibration strength on keypress.</translation>
-        <translation locale="ru">Регулировка силы вибрации при нажатии вместо её длительности.
-Настройки &gt; Сила вибрации при нажатии клавиш.</translation>
-        <translation locale="uk">Регулюйте силу вібрації при натисканні замість її тривалості.
-Налаштування &gt; Сила вібрації при натисканні клавіш.</translation>
-        <translation locale="es">Controla la intensidad de vibración al pulsar teclas en lugar de su duración.
-Preferencias &gt; Intensidad de vibración al pulsar teclas.</translation>
-        <translation locale="pt">Controla a intensidade da vibração ao pressionar teclas em vez da duração.
-Preferências &gt; Intensidade da vibração ao tocar nas teclas.</translation>
-        <translation locale="de">Steuere die Intensität der Tastenvibration statt ihrer Dauer.\nEinstellungen &gt; Vibrationsstärke bei Tastendruck.</translation>
-        <translation locale="fr">Réglez l’intensité de la vibration des touches plutôt que sa durée.\nPréférences &gt; Intensité de la vibration des touches.</translation>
-        <translation locale="it">Controlla l'intensità della vibrazione alla pressione dei tasti invece della durata.
-Preferenze &gt; Intensità vibrazione alla pressione dei tasti.</translation>
-        <translation locale="pl">Reguluj siłę wibracji przy naciśnięciu klawisza zamiast czasu jej trwania.
-Preferencje &gt; Siła wibracji przy naciśnięciu klawisza.</translation>
-        <translation locale="tr">Süre yerine tuş basımı titreşim yoğunluğunu kontrol edin.
-Tercihler &gt; Tuş basımında titreşim gücü.</translation>
-        <translation locale="ar">التحكم في شدة اهتزاز الضغط على المفاتيح بدلاً من مدته.\nالتفضيلات &gt; شدة الاهتزاز عند الضغط على المفاتيح.</translation>
-        <translation locale="fa">کنترل شدت لرزش هنگام فشردن کلیدها به‌جای مدت زمان آن.\nتنظیمات برگزیده &gt; شدت لرزش هنگام فشار کلید.</translation>
-        <translation locale="hi">अवधि के बजाय कुंजी दबाने पर कंपन की तीव्रता नियंत्रित करें।\nप्राथमिकताएँ &gt; कुंजी दबाने पर कंपन की तीव्रता।</translation>
-        <translation locale="zh">改为调节按键振动强度，而非振动时长。
-偏好设置 &gt; 按键振动强度。</translation>
-        <translation locale="ja">キー押下時のバイブレーションを長さではなく強度で調整します。
-設定 &gt; キー操作時のバイブの強さ。</translation>
-        <translation locale="ko">키 입력 시 진동 지속 시간 대신 진동 세기를 조절합니다.
-환경설정 &gt; 키 입력 시 진동 세기.</translation>
-        <translation locale="id">Atur intensitas getaran saat menekan tombol alih-alih durasinya.\nPreferensi &gt; Kekuatan getaran saat tombol ditekan.</translation>
-        <translation locale="vi">Điều chỉnh cường độ rung khi bấm phím thay vì thời lượng rung.\nTùy chọn &gt; Độ rung khi nhấn phím.</translation>
-        <translation locale="nl">Regel de sterkte van toetstrilling in plaats van de duur.\nVoorkeuren &gt; Trilsterkte bij toetsaanslag.</translation>
-        <translation locale="sw">Dhibiti nguvu ya mtetemo unapobonyeza kitufe badala ya muda wake.\nMapendeleo &gt; Nguvu ya mtetemo unapobonyeza kitufe.</translation>
+        <translation locale="en">Samsung profiles, Gboard strength, custom duration, and Delete feedback</translation>
+        <translation locale="ru">Профили Samsung, сила Gboard, своя длительность и отклик для Delete</translation>
+        <translation locale="uk">Профілі Samsung, сила Gboard, власна тривалість та відгук для Delete</translation>
+        <translation locale="es">Perfiles Samsung, intensidad Gboard, duración personalizada y respuesta de Delete</translation>
+        <translation locale="pt">Perfis Samsung, força Gboard, duração personalizada e resposta do Delete</translation>
+        <translation locale="de">Samsung-Profile, Gboard-Stärke, eigene Dauer und Delete-Feedback</translation>
+        <translation locale="fr">Profils Samsung, intensité Gboard, durée personnalisée et retour Delete</translation>
+        <translation locale="it">Profili Samsung, intensità Gboard, durata personalizzata e feedback Delete</translation>
+        <translation locale="pl">Profile Samsung, siła Gboard, własny czas i wibracja Delete</translation>
+        <translation locale="tr">Samsung profilleri, Gboard gücü, özel süre ve Delete geri bildirimi</translation>
+        <translation locale="ar">ملفات Samsung وقوة Gboard والمدة المخصصة واستجابة Delete</translation>
+        <translation locale="fa">پروفایل‌های Samsung، شدت Gboard، مدت دلخواه و بازخورد Delete</translation>
+        <translation locale="hi">Samsung प्रोफ़ाइल, Gboard तीव्रता, कस्टम अवधि और Delete फीडबैक</translation>
+        <translation locale="zh">三星配置、Gboard 强度、自定义时长和删除键反馈</translation>
+        <translation locale="ja">Samsung プロファイル、Gboard 強度、カスタム時間、Delete の触覚</translation>
+        <translation locale="ko">Samsung 프로필, Gboard 강도, 사용자 지정 시간 및 Delete 피드백</translation>
+        <translation locale="id">Profil Samsung, kekuatan Gboard, durasi kustom, dan umpan balik Delete</translation>
+        <translation locale="vi">Hồ sơ Samsung, cường độ Gboard, thời lượng tùy chỉnh và phản hồi Delete</translation>
+        <translation locale="nl">Samsung-profielen, Gboard-sterkte, eigen duur en Delete-feedback</translation>
+        <translation locale="sw">Wasifu wa Samsung, nguvu ya Gboard, muda maalum na mrejesho wa Delete</translation>
     </string>
     <string name="gboard_patches_keypress_haptics_supported">
         <translation locale="en">This device supports click haptics</translation>
@@ -26108,28 +26098,28 @@ Added localizations for all icons and labels in the tools menu: they now automat
     <translation locale="nl">Duidelijke trilling voor Delete</translation>
     <translation locale="sw">Mtetemo tofauti kwa kitufe cha Futa</translation>
   </string>
-  <string name="gboard_patches_keypress_haptics_delete_accent_summary">
-    <translation locale="en">Stronger Samsung feedback when tapping or holding Backspace</translation>
-    <translation locale="ru">Более чёткий импульс Samsung при нажатии и удержании Backspace</translation>
-    <translation locale="uk">Чіткіший імпульс Samsung під час натискання та утримання Backspace</translation>
-    <translation locale="es">Respuesta más firme de Samsung al pulsar o mantener Backspace</translation>
-    <translation locale="pt">Resposta mais firme da Samsung ao tocar ou segurar Backspace</translation>
-    <translation locale="de">Kräftigeres Samsung-Feedback beim Tippen und Halten von Backspace</translation>
-    <translation locale="fr">Retour Samsung plus net lors d'un appui ou maintien sur Effacer</translation>
-    <translation locale="it">Feedback Samsung più netto al tocco o pressione su Backspace</translation>
-    <translation locale="pl">Wyraźniejszy impuls Samsung podczas stukania i przytrzymania Backspace</translation>
-    <translation locale="tr">Backspace'e dokunurken veya basılı tutarken daha net Samsung tepkisi</translation>
-    <translation locale="ar">استجابة Samsung أقوى عند النقر أو الضغط المطول على الحذف</translation>
-    <translation locale="fa">بازخورد قوی تر Samsung هنگام لمس یا نگه داشتن Backspace</translation>
-    <translation locale="hi">Backspace दबाने या दबाए रखने पर तेज़ Samsung प्रतिक्रिया</translation>
-    <translation locale="zh">点击或长按退格键时使用更明显的 Samsung 反馈</translation>
-    <translation locale="ja">Backspace タップ・長押し時に強めの Samsung フィードバック</translation>
-    <translation locale="ko">백스페이스를 누르거나 길게 누를 때 더 선명한 Samsung 반응</translation>
-    <translation locale="id">Umpan balik Samsung lebih tegas saat mengetuk atau menahan Hapus</translation>
-    <translation locale="vi">Phản hồi Samsung rõ hơn khi chạm hoặc giữ phím Xóa</translation>
-    <translation locale="nl">Duidelijkere Samsung-feedback bij tikken of vasthouden van Backspace</translation>
-    <translation locale="sw">Mwitikio thabiti wa Samsung unapogusa au kushikilia Backspace</translation>
-  </string>
+    <string name="gboard_patches_keypress_haptics_delete_accent_summary">
+        <translation locale="en">Crisper Samsung pulse on single tap of Delete (Backspace)</translation>
+        <translation locale="ru">Более чёткий импульс Samsung при одиночном нажатии Delete (Backspace)</translation>
+        <translation locale="uk">Чіткіший імпульс Samsung при одиночному натисканні Delete (Backspace)</translation>
+        <translation locale="es">Pulso Samsung más nítido con un toque simple en Delete (Backspace)</translation>
+        <translation locale="pt">Pulso Samsung mais nítido num toque simples em Delete (Backspace)</translation>
+        <translation locale="de">Knackigerer Samsung-Impuls beim einfachen Tippen auf Delete (Backspace)</translation>
+        <translation locale="fr">Impulsion Samsung plus nette d'un simple appui sur Delete (Backspace)</translation>
+        <translation locale="it">Impulso Samsung più nitido al singolo tocco su Delete (Backspace)</translation>
+        <translation locale="pl">Wyraźniejszy impuls Samsung przy pojedynczym dotknięciu Delete (Backspace)</translation>
+        <translation locale="tr">Delete (Backspace) tek dokunuşunda daha net Samsung darbesi</translation>
+        <translation locale="ar">نبضة Samsung أوضح عند الضغط المفرد على Delete (Backspace)</translation>
+        <translation locale="fa">پالس واضح‌تر Samsung با یک ضربه روی Delete (Backspace)</translation>
+        <translation locale="hi">Delete (Backspace) के एकल टैप पर अधिक स्पष्ट Samsung पल्स</translation>
+        <translation locale="zh">单击删除键 (Backspace) 时提供更清晰的三星振动反馈</translation>
+        <translation locale="ja">Delete (Backspace) の単押し時にくっきりした Samsung 振動</translation>
+        <translation locale="ko">Delete (Backspace) 한 번 탭할 때 더 선명한 Samsung 진동</translation>
+        <translation locale="id">Getaran Samsung lebih tegas saat mengetuk Delete (Backspace) sekali</translation>
+        <translation locale="vi">Nhịp rung Samsung rõ hơn khi nhấn đơn phím Delete (Backspace)</translation>
+        <translation locale="nl">Duidelijkere Samsung-puls bij een enkele tik op Delete (Backspace)</translation>
+        <translation locale="sw">Mpigo mkali zaidi wa Samsung unapogusa Delete (Backspace) mara moja</translation>
+    </string>
   <string name="gboard_patches_keypress_haptics_test_title">
     <translation locale="en">Test vibration</translation>
     <translation locale="ru">Проверить вибрацию</translation>

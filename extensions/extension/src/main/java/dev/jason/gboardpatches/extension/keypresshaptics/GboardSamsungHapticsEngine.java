@@ -295,34 +295,41 @@ public final class GboardSamsungHapticsEngine {
             }
 
             AudioAttributes attrs = getTouchAttributes();
+            if (profile == PROFILE_SAMSUNG_CRISP && !accent) {
+                VibrationEffect crisp = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                        ? VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
+                        : VibrationEffect.createOneShot(14L, 220);
+                dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                        "Haptics", "crisp profile=" + profile + " accent=false effect=CLICK");
+                vibrator.vibrate(crisp, attrs);
+                return;
+            }
+            if (profile == PROFILE_SAMSUNG_DELICATE && !accent) {
+                VibrationEffect delicate = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O
+                        ? VibrationEffect.createOneShot(7L, 110)
+                        : VibrationEffect.createOneShot(7L, VibrationEffect.DEFAULT_AMPLITUDE);
+                dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                        "Haptics", "delicate profile=" + profile + " accent=false ms=7 amp=110");
+                vibrator.vibrate(delicate, attrs);
+                return;
+            }
             if (isSamsungApiAvailable()) {
                 int vibType = readSupportedVibrationType(vibrator);
                 int code;
                 int fallbackIndex;
-                Object magnitude;
+                Object magnitude = sMagTouch;
                 if (accent) {
                     // Single-tap Delete accent: crisp normal key pulse instead of harsh CODE_ERROR + TYPE_MAX.
                     code = CODE_NORMAL;
                     fallbackIndex = FALLBACK_INDEX_NORMAL;
-                    magnitude = sMagTouch;
-                } else if (profile == PROFILE_SAMSUNG_CRISP) {
-                    code = CODE_NORMAL;
-                    fallbackIndex = FALLBACK_INDEX_NORMAL;
-                    magnitude = sMagTouch;
-                } else if (profile == PROFILE_SAMSUNG_DELICATE) {
-                    code = CODE_WATCH;
-                    fallbackIndex = FALLBACK_INDEX_WATCH;
-                    magnitude = sMagTouch;
                 } else {
                     code = CODE_KEY_TOUCH;
                     fallbackIndex = FALLBACK_INDEX_NORMAL;
-                    magnitude = sMagTouch;
                 }
 
                 // Samsung Keyboard Lfh/e;: type == 1 skips code 41 and uses index 100
                 if (vibType == 1 && !accent && code != CODE_SKIP_TYPE1) {
                     code = CODE_KEY_TOUCH;
-                    magnitude = sMagTouch;
                 }
 
                 int index = resolveSemIndex(code, fallbackIndex);
