@@ -166,6 +166,7 @@ final class GboardSettingsSearchIndexData {
             {13, R.string.gboard_patches_keypress_haptics_duration_title, R.string.gboard_patches_keypress_haptics_duration_summary, 0},
             {13, R.string.gboard_patches_keypress_haptics_delete_accent_title, R.string.gboard_patches_keypress_haptics_delete_accent_summary, 0},
             {13, R.string.gboard_patches_custom_sounds_delete_hold_haptic_title, R.string.gboard_patches_custom_sounds_delete_hold_haptic_summary, 0},
+            {13, R.string.gboard_patches_keypress_haptics_cursor_swipe_title, R.string.gboard_patches_keypress_haptics_cursor_swipe_summary, 0},
             {13, R.string.gboard_patches_keypress_haptics_test_title, R.string.gboard_patches_keypress_haptics_test_summary, 0},
             {14, R.string.gboard_patches_long_press_quick_actions_title, R.string.gboard_patches_long_press_quick_actions_summary, 1},
             {14, R.string.gboard_patches_long_press_quick_actions_enabled_title, R.string.gboard_patches_long_press_quick_actions_enabled_summary, 0},

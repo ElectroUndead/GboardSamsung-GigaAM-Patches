@@ -34,13 +34,13 @@ public final class GboardKeypressHapticsSettingsFeature
     private final String profileTitle;
     private final String profileStock;
     private final String profileSamsungTouch;
-    private final String profileSamsungCrisp;
-    private final String profileSamsungDelicate;
     private final String profileCustomDuration;
     private final String durationTitle;
     private final String durationSummary;
     private final String deleteAccentTitle;
     private final String deleteAccentSummary;
+    private final String cursorSwipeTitle;
+    private final String cursorSwipeSummary;
     private final String testTitle;
     private final String testSummary;
     private final String errorTitle;
@@ -59,13 +59,13 @@ public final class GboardKeypressHapticsSettingsFeature
         profileTitle = text(context, R.string.gboard_patches_keypress_haptics_profile_title);
         profileStock = text(context, R.string.gboard_patches_keypress_haptics_profile_stock);
         profileSamsungTouch = text(context, R.string.gboard_patches_keypress_haptics_profile_samsung_touch);
-        profileSamsungCrisp = text(context, R.string.gboard_patches_keypress_haptics_profile_samsung_crisp);
-        profileSamsungDelicate = text(context, R.string.gboard_patches_keypress_haptics_profile_samsung_delicate);
         profileCustomDuration = text(context, R.string.gboard_patches_keypress_haptics_profile_custom_duration);
         durationTitle = text(context, R.string.gboard_patches_keypress_haptics_duration_title);
         durationSummary = text(context, R.string.gboard_patches_keypress_haptics_duration_summary);
         deleteAccentTitle = text(context, R.string.gboard_patches_keypress_haptics_delete_accent_title);
         deleteAccentSummary = text(context, R.string.gboard_patches_keypress_haptics_delete_accent_summary);
+        cursorSwipeTitle = text(context, R.string.gboard_patches_keypress_haptics_cursor_swipe_title);
+        cursorSwipeSummary = text(context, R.string.gboard_patches_keypress_haptics_cursor_swipe_summary);
         testTitle = text(context, R.string.gboard_patches_keypress_haptics_test_title);
         testSummary = text(context, R.string.gboard_patches_keypress_haptics_test_summary);
         errorTitle = text(context, R.string.gboard_patches_flag_patch_error_title);
@@ -103,22 +103,26 @@ public final class GboardKeypressHapticsSettingsFeature
             boolean deleteAccent = GboardSamsungHapticsEngine.isDeleteAccentEnabled(context);
             boolean deleteHoldHaptic = dev.jason.gboardpatches.extension.keyeffects
                     .GboardKeyEffectsSettings.isDeleteHoldHapticEnabled(context);
+            boolean cursorSwipeHaptic = GboardSamsungHapticsEngine.isCursorSwipeHapticEnabled(context);
 
             String[] profileValues = new String[] {
                     Integer.toString(GboardSamsungHapticsEngine.PROFILE_STOCK),
                     Integer.toString(GboardSamsungHapticsEngine.PROFILE_SAMSUNG_TOUCH),
-                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_SAMSUNG_CRISP),
-                    Integer.toString(GboardSamsungHapticsEngine.PROFILE_SAMSUNG_DELICATE),
                     Integer.toString(GboardSamsungHapticsEngine.PROFILE_CUSTOM_DURATION)
             };
             String[] profileLabels = new String[] {
                     profileStock,
                     profileSamsungTouch,
-                    profileSamsungCrisp,
-                    profileSamsungDelicate,
                     profileCustomDuration
             };
-            String activeLabel = profileLabels[Math.max(0, Math.min(profileLabels.length - 1, activeProfile))];
+            String activeLabel;
+            if (activeProfile == GboardSamsungHapticsEngine.PROFILE_SAMSUNG_TOUCH) {
+                activeLabel = profileSamsungTouch;
+            } else if (activeProfile == GboardSamsungHapticsEngine.PROFILE_CUSTOM_DURATION) {
+                activeLabel = profileCustomDuration;
+            } else {
+                activeLabel = profileStock;
+            }
             String activeValue = Integer.toString(activeProfile);
 
             GboardPatchesSettingsContract.Row toggleRow =
@@ -216,6 +220,20 @@ public final class GboardKeypressHapticsSettingsFeature
                                 GboardPatchesSettingsContract.refresh(host);
                             });
 
+            GboardPatchesSettingsContract.ToggleRow cursorSwipeHapticRow =
+                    new GboardPatchesSettingsContract.ToggleRow(
+                            cursorSwipeTitle,
+                            cursorSwipeSummary,
+                            true,
+                            cursorSwipeHaptic,
+                            value -> {
+                                GboardSamsungHapticsEngine.writeCursorSwipeHapticEnabled(context, value);
+                                if (value) {
+                                    GboardSamsungHapticsEngine.playCursorTick(context);
+                                }
+                                GboardPatchesSettingsContract.refresh(host);
+                            });
+
             GboardPatchesSettingsContract.ActionRow testRow =
                     new GboardPatchesSettingsContract.ActionRow(
                             testTitle,
@@ -237,6 +255,7 @@ public final class GboardKeypressHapticsSettingsFeature
                                             durationRow,
                                             deleteAccentRow,
                                             deleteHoldHapticRow,
+                                            cursorSwipeHapticRow,
                                             testRow))),
                     GboardPatchesSettingsContract.RefreshPolicy.none(),
                     GboardPatchesSettingsContract.PanelStyle.FLAT);

@@ -33,6 +33,7 @@ public final class GboardSamsungHapticsEngine {
     public static final String PREF_PROFILE = "pref_samsung_haptics_profile";
     public static final String PREF_CUSTOM_DURATION_MS = "pref_samsung_haptics_custom_duration_ms";
     public static final String PREF_DELETE_ACCENT = "pref_samsung_haptics_delete_accent";
+    public static final String PREF_CURSOR_SWIPE_HAPTIC = "pref_samsung_haptics_cursor_swipe";
     private static final String PREF_SAVED_STOCK_VIBRATION = "pref_samsung_haptics_saved_stock_vibrate";
 
     public static final int DEFAULT_PROFILE = PROFILE_STOCK;
@@ -40,6 +41,7 @@ public final class GboardSamsungHapticsEngine {
     public static final int MIN_CUSTOM_DURATION_MS = 1;
     public static final int MAX_CUSTOM_DURATION_MS = 255;
     public static final boolean DEFAULT_DELETE_ACCENT = true;
+    public static final boolean DEFAULT_CURSOR_SWIPE_HAPTIC = false;
 
     // Samsung Keyboard 5.9.50.10 verified HapticFeedbackConstants codes and fallback indices
     private static final int CODE_KEY_TOUCH = 100;      // Lfh/e; default key tap
@@ -69,6 +71,16 @@ public final class GboardSamsungHapticsEngine {
         return getProfile(context) != PROFILE_STOCK;
     }
 
+    public static int normalizeProfile(int profile) {
+        if (profile == PROFILE_SAMSUNG_CRISP || profile == PROFILE_SAMSUNG_DELICATE) {
+            return PROFILE_SAMSUNG_TOUCH;
+        }
+        if (profile == PROFILE_SAMSUNG_TOUCH || profile == PROFILE_CUSTOM_DURATION) {
+            return profile;
+        }
+        return PROFILE_STOCK;
+    }
+
     public static int getProfile(Context context) {
         if (context == null) {
             return DEFAULT_PROFILE;
@@ -79,18 +91,14 @@ public final class GboardSamsungHapticsEngine {
             if (prefs == null) {
                 return DEFAULT_PROFILE;
             }
-            int v = prefs.getInt(PREF_PROFILE, DEFAULT_PROFILE);
-            if (v < PROFILE_STOCK || v > PROFILE_CUSTOM_DURATION) {
-                return DEFAULT_PROFILE;
-            }
-            return v;
+            return normalizeProfile(prefs.getInt(PREF_PROFILE, DEFAULT_PROFILE));
         } catch (Throwable ignored) {
             return DEFAULT_PROFILE;
         }
     }
 
     public static boolean writeProfile(Context context, int profile) {
-        int clamped = Math.max(PROFILE_STOCK, Math.min(PROFILE_CUSTOM_DURATION, profile));
+        int normalized = normalizeProfile(profile);
         if (context == null) {
             return false;
         }
@@ -100,11 +108,11 @@ public final class GboardSamsungHapticsEngine {
             if (prefs == null) {
                 return false;
             }
-            boolean ok = prefs.edit().putInt(PREF_PROFILE, clamped).commit();
-            syncStockGboardVibration(context, clamped != PROFILE_STOCK);
+            boolean ok = prefs.edit().putInt(PREF_PROFILE, normalized).commit();
+            syncStockGboardVibration(context, normalized != PROFILE_STOCK);
             if (ok) {
                 dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
-                        "Haptics", "profile changed -> " + clamped);
+                        "Haptics", "profile changed -> " + normalized + " (raw=" + profile + ")");
             }
             return ok;
         } catch (Throwable ignored) {
@@ -172,6 +180,38 @@ public final class GboardSamsungHapticsEngine {
             if (ok) {
                 dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
                         "Haptics", "deleteAccent -> " + enabled);
+            }
+            return ok;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    public static boolean isCursorSwipeHapticEnabled(Context context) {
+        if (context == null) {
+            return DEFAULT_CURSOR_SWIPE_HAPTIC;
+        }
+        try {
+            SharedPreferences prefs = GboardPatchesSettings.openPreferences(
+                    context, GboardPatchesSettings.PREF_FILE);
+            return prefs == null ? DEFAULT_CURSOR_SWIPE_HAPTIC
+                    : prefs.getBoolean(PREF_CURSOR_SWIPE_HAPTIC, DEFAULT_CURSOR_SWIPE_HAPTIC);
+        } catch (Throwable ignored) {
+            return DEFAULT_CURSOR_SWIPE_HAPTIC;
+        }
+    }
+
+    public static boolean writeCursorSwipeHapticEnabled(Context context, boolean enabled) {
+        if (context == null) {
+            return false;
+        }
+        try {
+            SharedPreferences prefs = GboardPatchesSettings.openPreferences(
+                    context, GboardPatchesSettings.PREF_FILE);
+            boolean ok = prefs != null && prefs.edit().putBoolean(PREF_CURSOR_SWIPE_HAPTIC, enabled).commit();
+            if (ok) {
+                dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                        "Haptics", "cursorSwipeHaptic -> " + enabled);
             }
             return ok;
         } catch (Throwable ignored) {
@@ -251,11 +291,52 @@ public final class GboardSamsungHapticsEngine {
         playInternal(context, profile, false, false, true);
     }
 
+    public static void playCursorTick(Context context) {
+        if (context == null || !isCursorSwipeHapticEnabled(context)) {
+            return;
+        }
+        if (!isSystemHapticsEnabled(context)) {
+            return;
+        }
+        final Context appCtx = context.getApplicationContext() != null
+                ? context.getApplicationContext() : context;
+        ensureHandler().post(() -> vibrateCursorTickNow(appCtx));
+    }
+
+    private static void vibrateCursorTickNow(Context context) {
+        try {
+            Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
+            if (vibrator == null || !vibrator.hasVibrator()) {
+                return;
+            }
+            AudioAttributes attrs = getTouchAttributes();
+            if (isSamsungApiAvailable()) {
+                Object created = sSemCreateWaveform.invoke(null, SEM_TYPE_HONEYBOARD_TICK, -1, sMagTouch);
+                if (created instanceof VibrationEffect effect) {
+                    dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                            "Haptics",
+                            "cursorTick honeyboard mType=" + SEM_TYPE_HONEYBOARD_TICK
+                                    + " mag=" + sMagTouch + " usage=TOUCH");
+                    vibrateTouch(vibrator, effect, attrs);
+                    return;
+                }
+            }
+            VibrationEffect fallback = VibrationEffect.createOneShot(7L, 110);
+            dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                    "Haptics", "cursorTick fallback semAvail=" + isSamsungApiAvailable());
+            vibrateTouch(vibrator, fallback, attrs);
+        } catch (Throwable error) {
+            dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.logError(
+                    "Haptics", "vibrateCursorTickNow failed", error);
+        }
+    }
+
     public static void playPreview(Context context, int profile) {
         if (context == null) {
             return;
         }
-        playInternal(context, profile == PROFILE_STOCK ? PROFILE_SAMSUNG_TOUCH : profile,
+        int normalized = normalizeProfile(profile);
+        playInternal(context, normalized == PROFILE_STOCK ? PROFILE_SAMSUNG_TOUCH : normalized,
                 false, true, false);
     }
 
@@ -304,23 +385,12 @@ public final class GboardSamsungHapticsEngine {
             }
 
             AudioAttributes attrs = getTouchAttributes();
-            if (profile == PROFILE_SAMSUNG_CRISP && !accent && !deleteHold) {
-                VibrationEffect crisp = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-                        ? VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK)
-                        : VibrationEffect.createOneShot(14L, 220);
-                dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
-                        "Haptics", "crisp profile=" + profile + " accent=false effect=CLICK");
-                vibrateTouch(vibrator, crisp, attrs);
-                return;
-            }
             if (isSamsungApiAvailable()) {
                 int semType;
                 if (deleteHold) {
                     semType = SEM_TYPE_HONEYBOARD_TICK;
                 } else if (accent) {
                     semType = SEM_TYPE_HONEYBOARD_ACCENT;
-                } else if (profile == PROFILE_SAMSUNG_DELICATE) {
-                    semType = SEM_TYPE_HONEYBOARD_TICK;
                 } else {
                     semType = SEM_TYPE_HONEYBOARD_TAP;
                 }
@@ -339,16 +409,15 @@ public final class GboardSamsungHapticsEngine {
             // Standard Android fallback for non-Samsung devices
             VibrationEffect fallback;
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-                if (accent || profile == PROFILE_SAMSUNG_CRISP) {
+                if (accent) {
                     fallback = VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK);
-                } else if (deleteHold || profile == PROFILE_SAMSUNG_DELICATE) {
+                } else if (deleteHold) {
                     fallback = VibrationEffect.createOneShot(7L, 110);
                 } else {
                     fallback = VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK);
                 }
             } else {
-                long ms = (accent || profile == PROFILE_SAMSUNG_CRISP) ? 16L
-                        : ((deleteHold || profile == PROFILE_SAMSUNG_DELICATE) ? 7L : 12L);
+                long ms = accent ? 16L : (deleteHold ? 7L : 12L);
                 fallback = VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE);
             }
             dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
@@ -459,6 +528,7 @@ public final class GboardSamsungHapticsEngine {
             }
             if (customActive) {
                 boolean wasOn = false;
+                StringBuilder mutedKeys = new StringBuilder();
                 SharedPreferences.Editor ed = stock.edit();
                 Map<String, ?> all = stock.getAll();
                 if (all != null) {
@@ -473,6 +543,8 @@ public final class GboardSamsungHapticsEngine {
                                     wasOn = true;
                                 }
                                 ed.putBoolean(k, false);
+                                if (mutedKeys.length() > 0) mutedKeys.append(", ");
+                                mutedKeys.append(k).append("=").append(v);
                             }
                         }
                     }
@@ -483,6 +555,10 @@ public final class GboardSamsungHapticsEngine {
                 if (!ext.contains(PREF_SAVED_STOCK_VIBRATION) || wasOn) {
                     ext.edit().putBoolean(PREF_SAVED_STOCK_VIBRATION, wasOn).apply();
                 }
+                dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                        "Haptics",
+                        "syncStockGboardVibration mute wasOn=" + wasOn
+                                + " keys=[" + mutedKeys + "]");
             } else {
                 boolean restore = ext.getBoolean(PREF_SAVED_STOCK_VIBRATION, false);
                 if (restore) {
@@ -492,6 +568,10 @@ public final class GboardSamsungHapticsEngine {
                             .apply();
                 }
                 ext.edit().remove(PREF_SAVED_STOCK_VIBRATION).apply();
+                dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                        "Haptics",
+                        "syncStockGboardVibration restore=" + restore
+                                + " keys=[enable_vibrate_on_keypress, vibrate_on_keypress]");
             }
         } catch (Throwable ignored) {
         }

@@ -210,6 +210,8 @@ public final class GboardSpacebarGestureRuntime {
             if (internalEditor != null) {
                 GboardSpacebarCursorSender.sendHorizontalSteps(internalEditor, result.dpadSteps);
                 GboardCursorMagnifierPopup.showOrUpdate(holder, activeService, internalEditor);
+                dev.jason.gboardpatches.extension.keypresshaptics.GboardSamsungHapticsEngine
+                        .playCursorTick(activeService != null ? activeService : holder.getContext());
             } else {
                 InputMethodService service =
                         activeService != null ? activeService : resolveInputMethodService(holder);
@@ -221,6 +223,8 @@ public final class GboardSpacebarGestureRuntime {
                 GboardSpacebarCursorSender.sendHorizontalSteps(connection, result.dpadSteps);
                 GboardCursorMagnifierPopup.showOrUpdate(holder, service, null);
                 scheduleDelayedMagnifierRefresh(holder, session, service);
+                dev.jason.gboardpatches.extension.keypresshaptics.GboardSamsungHapticsEngine
+                        .playCursorTick(service != null ? service : holder.getContext());
             }
         }
 
@@ -526,6 +530,8 @@ public final class GboardSpacebarGestureRuntime {
                 if (internalEditor != null) {
                     GboardSpacebarCursorSender.sendHorizontalSteps(internalEditor, steps);
                     GboardCursorMagnifierPopup.showOrUpdate(holder, service, internalEditor);
+                    dev.jason.gboardpatches.extension.keypresshaptics.GboardSamsungHapticsEngine
+                            .playCursorTick(service != null ? service : holder.getContext());
                 } else {
                     InputMethodService ims = service != null ? service : resolveInputMethodService(holder);
                     InputConnection connection = ims == null ? null : ims.getCurrentInputConnection();
@@ -536,6 +542,8 @@ public final class GboardSpacebarGestureRuntime {
                     GboardSpacebarCursorSender.sendHorizontalSteps(connection, steps);
                     GboardCursorMagnifierPopup.showOrUpdate(holder, ims, null);
                     scheduleDelayedMagnifierRefresh(holder, session, ims);
+                    dev.jason.gboardpatches.extension.keypresshaptics.GboardSamsungHapticsEngine
+                            .playCursorTick(ims != null ? ims : holder.getContext());
                 }
                 float ramp = Math.min(1f, heldMs / (float) EDGE_FAST_BURST_HOLD_MS);
                 long nextDelay = Math.round(
