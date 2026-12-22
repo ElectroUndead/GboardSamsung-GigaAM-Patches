@@ -187,6 +187,20 @@ public final class GboardKeySoundsEngine {
         playPack(context, packName, role);
     }
 
+    public static void preloadIfEnabled(Context context) {
+        if (context == null || !GboardKeyEffectsSettings.isCustomSoundEnabled(context)) {
+            return;
+        }
+        String packName = GboardKeyEffectsSettings.getActiveSoundPack(context);
+        if (packName.isEmpty()) {
+            return;
+        }
+        try {
+            ensurePackLoaded(context.getApplicationContext(), packName);
+        } catch (Throwable ignored) {
+        }
+    }
+
     public static void playRepeatBack(Context context) {
         if (context == null || !GboardKeyEffectsSettings.isCustomSoundEnabled(context)) {
             return;
@@ -196,11 +210,12 @@ public final class GboardKeySoundsEngine {
             return;
         }
         try {
+            // Issue #95: load pack even when ringer is silent so the first press after unmuting plays.
+            ensurePackLoaded(context.getApplicationContext(), packName);
             AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
             if (am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) {
                 return;
             }
-            ensurePackLoaded(context.getApplicationContext(), packName);
             int soundId = LOADED_IDS[ROLE_BACK];
             if (soundId <= 0) {
                 soundId = LOADED_IDS[ROLE_KEY];
@@ -230,11 +245,12 @@ public final class GboardKeySoundsEngine {
 
     private static void playPack(Context context, String packName, int role) {
         try {
+            // Issue #95: load pack even when ringer is silent so the first press after unmuting plays.
+            ensurePackLoaded(context.getApplicationContext(), packName);
             AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
             if (am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) {
                 return;
             }
-            ensurePackLoaded(context.getApplicationContext(), packName);
             int clampedRole = (role >= 0 && role <= 2) ? role : ROLE_KEY;
             int soundId = LOADED_IDS[clampedRole];
             if (soundId <= 0) {

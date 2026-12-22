@@ -1413,6 +1413,7 @@ public final class GboardLiquidGlassRuntime {
                         GboardLiquidGlassSettings.readTranslateGlow(prefs),
                         GboardLiquidGlassSettings.readFrost(prefs),
                         GboardLiquidGlassSettings.readBackdropOpacity(prefs),
+                        GboardLiquidGlassSettings.readPopupOpacity(prefs),
                         GboardLiquidGlassSettings.readThickness(prefs),
                         GboardLiquidGlassSettings.readDepth(prefs),
                         GboardLiquidGlassSettings.readRefraction(prefs),
@@ -2109,6 +2110,7 @@ public final class GboardLiquidGlassRuntime {
                 GboardLiquidGlassSettings.DEFAULT_TRANSLATE_GLOW,
                 GboardLiquidGlassSettings.DEFAULT_FROST,
                 GboardLiquidGlassSettings.DEFAULT_BACKDROP_OPACITY,
+                GboardLiquidGlassSettings.DEFAULT_POPUP_OPACITY,
                 GboardLiquidGlassSettings.DEFAULT_THICKNESS,
                 GboardLiquidGlassSettings.DEFAULT_DEPTH,
                 GboardLiquidGlassSettings.DEFAULT_REFRACTION,
@@ -2126,6 +2128,7 @@ public final class GboardLiquidGlassRuntime {
         final boolean translateGlow;
         final int frostPct;
         final int backdropOpacityPct;
+        final int popupOpacityPct;
         final int thicknessPct;
         final int depthPct;
         final int refractionPct;
@@ -2144,6 +2147,7 @@ public final class GboardLiquidGlassRuntime {
                 boolean translateGlow,
                 int frostPct,
                 int backdropOpacityPct,
+                int popupOpacityPct,
                 int thicknessPct,
                 int depthPct,
                 int refractionPct,
@@ -2160,6 +2164,7 @@ public final class GboardLiquidGlassRuntime {
             this.translateGlow = translateGlow;
             this.frostPct = frostPct;
             this.backdropOpacityPct = backdropOpacityPct;
+            this.popupOpacityPct = popupOpacityPct;
             this.thicknessPct = thicknessPct;
             this.depthPct = depthPct;
             this.refractionPct = refractionPct;
