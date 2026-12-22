@@ -304,6 +304,9 @@ public final class GboardSamsungHapticsEngine {
         ensureHandler().post(() -> vibrateCursorTickNow(appCtx));
     }
 
+    private static volatile android.os.VibrationAttributes sImeVibrationAttributes;
+    private static volatile String sResolvedUsageName = "TOUCH";
+
     private static void vibrateCursorTickNow(Context context) {
         try {
             Vibrator vibrator = (Vibrator) context.getSystemService(Context.VIBRATOR_SERVICE);
@@ -314,18 +317,19 @@ public final class GboardSamsungHapticsEngine {
             if (isSamsungApiAvailable()) {
                 Object created = sSemCreateWaveform.invoke(null, SEM_TYPE_HONEYBOARD_TICK, -1, sMagTouch);
                 if (created instanceof VibrationEffect effect) {
+                    vibrateIme(vibrator, effect, attrs);
                     dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
                             "Haptics",
                             "cursorTick honeyboard mType=" + SEM_TYPE_HONEYBOARD_TICK
-                                    + " mag=" + sMagTouch + " usage=TOUCH");
-                    vibrateTouch(vibrator, effect, attrs);
+                                    + " mag=" + sMagTouch + " usage=" + sResolvedUsageName);
                     return;
                 }
             }
             VibrationEffect fallback = VibrationEffect.createOneShot(7L, 110);
+            vibrateIme(vibrator, fallback, attrs);
             dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
-                    "Haptics", "cursorTick fallback semAvail=" + isSamsungApiAvailable());
-            vibrateTouch(vibrator, fallback, attrs);
+                    "Haptics", "cursorTick fallback semAvail=" + isSamsungApiAvailable()
+                            + " usage=" + sResolvedUsageName);
         } catch (Throwable error) {
             dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.logError(
                     "Haptics", "vibrateCursorTickNow failed", error);
@@ -381,28 +385,30 @@ public final class GboardSamsungHapticsEngine {
                 int ms = clampDuration(customDurationMs);
                 VibrationEffect effect = VibrationEffect.createOneShot(
                         ms, VibrationEffect.DEFAULT_AMPLITUDE);
-                vibrateTouch(vibrator, effect, getTouchAttributes());
+                vibrateIme(vibrator, effect, getTouchAttributes());
                 return;
             }
 
             AudioAttributes attrs = getTouchAttributes();
             if (isSamsungApiAvailable()) {
+                // Soft Samsung One UI feel: 50065 (light tick) for regular keys & hold repeat,
+                // 50025 (normal tap) for function keys & Delete accent (no heavy 50075 buzz).
                 int semType;
                 if (deleteHold) {
                     semType = SEM_TYPE_HONEYBOARD_TICK;
                 } else if (accent) {
-                    semType = SEM_TYPE_HONEYBOARD_ACCENT;
-                } else {
                     semType = SEM_TYPE_HONEYBOARD_TAP;
+                } else {
+                    semType = SEM_TYPE_HONEYBOARD_TICK;
                 }
                 Object created = sSemCreateWaveform.invoke(null, semType, -1, sMagTouch);
                 if (created instanceof VibrationEffect effect) {
+                    vibrateIme(vibrator, effect, attrs);
                     dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
                             "Haptics",
                             "honeyboard profile=" + profile + " accent=" + accent
                                     + " hold=" + deleteHold + " mType=" + semType
-                                    + " mag=" + sMagTouch + " usage=TOUCH");
-                    vibrateTouch(vibrator, effect, attrs);
+                                    + " mag=" + sMagTouch + " usage=" + sResolvedUsageName);
                     return;
                 }
             }
@@ -412,36 +418,53 @@ public final class GboardSamsungHapticsEngine {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
                 if (accent) {
                     fallback = VibrationEffect.createPredefined(VibrationEffect.EFFECT_CLICK);
-                } else if (deleteHold) {
-                    fallback = VibrationEffect.createOneShot(7L, 110);
                 } else {
-                    fallback = VibrationEffect.createPredefined(VibrationEffect.EFFECT_TICK);
+                    fallback = VibrationEffect.createOneShot(7L, 110);
                 }
             } else {
-                long ms = accent ? 16L : (deleteHold ? 7L : 12L);
+                long ms = accent ? 12L : 7L;
                 fallback = VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE);
             }
+            vibrateIme(vibrator, fallback, attrs);
             dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
                     "Haptics",
                     "fallback profile=" + profile + " accent=" + accent
-                            + " hold=" + deleteHold + " semAvail=" + isSamsungApiAvailable());
-            vibrateTouch(vibrator, fallback, attrs);
+                            + " hold=" + deleteHold + " semAvail=" + isSamsungApiAvailable()
+                            + " usage=" + sResolvedUsageName);
         } catch (Throwable error) {
             dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.logError(
                     "Haptics", "vibrateNow failed", error);
         }
     }
 
-    private static void vibrateTouch(
+    private static void vibrateIme(
             Vibrator vibrator, VibrationEffect effect, AudioAttributes fallbackAttrs) {
         if (Build.VERSION.SDK_INT >= 33) {
-            try {
-                android.os.VibrationAttributes touchAttrs =
-                        android.os.VibrationAttributes.createForUsage(
-                                android.os.VibrationAttributes.USAGE_TOUCH);
-                vibrator.vibrate(effect, touchAttrs);
-                return;
-            } catch (Throwable ignored) {
+            android.os.VibrationAttributes attrs = sImeVibrationAttributes;
+            if (attrs == null) {
+                try {
+                    // Prefer USAGE_IME (respects Samsung keyboard vibration slider); fallback to USAGE_TOUCH.
+                    int usage = android.os.VibrationAttributes.USAGE_TOUCH;
+                    String name = "TOUCH";
+                    try {
+                        java.lang.reflect.Field imeField =
+                                android.os.VibrationAttributes.class.getField("USAGE_IME");
+                        usage = imeField.getInt(null);
+                        name = "IME";
+                    } catch (Throwable ignored) {
+                    }
+                    attrs = android.os.VibrationAttributes.createForUsage(usage);
+                    sResolvedUsageName = name;
+                    sImeVibrationAttributes = attrs;
+                } catch (Throwable ignored) {
+                }
+            }
+            if (attrs != null) {
+                try {
+                    vibrator.vibrate(effect, attrs);
+                    return;
+                } catch (Throwable ignored) {
+                }
             }
         }
         vibrator.vibrate(effect, fallbackAttrs);
