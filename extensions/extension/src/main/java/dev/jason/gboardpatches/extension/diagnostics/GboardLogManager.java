@@ -26,7 +26,6 @@ import java.util.ArrayDeque;
 import java.util.Date;
 import java.util.Locale;
 
-import dev.jason.gboardpatches.extension.settings.GboardChangelogLocales;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
 import dev.jason.gboardpatches.extension.settings.GboardWhatsNewSheet;
 
@@ -208,8 +207,8 @@ public final class GboardLogManager {
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US);
         sb.append("=== GboardSamsung Diagnostic Log ===\n");
         sb.append("Time: ").append(sdf.format(new Date())).append('\n');
-        sb.append("Patches version: ").append(GboardWhatsNewSheet.CURRENT_PATCHES_VERSION).append('\n');
-        sb.append("Gboard base: ").append(GboardChangelogLocales.GBOARD_BASE_VERSION).append('\n');
+        sb.append("Patches version: ").append(GboardWhatsNewSheet.getCurrentPatchesVersion()).append('\n');
+        sb.append("Gboard base: ").append(GboardWhatsNewSheet.getGboardBaseVersion()).append('\n');
         if (context != null) {
             sb.append("Package: ").append(context.getPackageName()).append('\n');
             sb.append("Verbose logging enabled: ").append(isEnabled(context)).append('\n');
@@ -322,7 +321,7 @@ public final class GboardLogManager {
         Intent send = new Intent(Intent.ACTION_SEND);
         send.setType("text/plain");
         send.putExtra(Intent.EXTRA_SUBJECT, "GboardSamsung Log "
-                + GboardWhatsNewSheet.CURRENT_PATCHES_VERSION);
+                + GboardWhatsNewSheet.getCurrentPatchesVersion());
         send.putExtra(Intent.EXTRA_TEXT, payload);
         Intent chooser = Intent.createChooser(send, chooserTitle);
         chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -337,8 +336,8 @@ public final class GboardLogManager {
         PrintWriter pw = new PrintWriter(sw);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US);
         pw.println("Time: " + sdf.format(new Date()));
-        pw.println("Patches version: " + GboardWhatsNewSheet.CURRENT_PATCHES_VERSION);
-        pw.println("Gboard base: " + GboardChangelogLocales.GBOARD_BASE_VERSION);
+        pw.println("Patches version: " + GboardWhatsNewSheet.getCurrentPatchesVersion());
+        pw.println("Gboard base: " + GboardWhatsNewSheet.getGboardBaseVersion());
         pw.println("Android: " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
         pw.println("Device: " + Build.MANUFACTURER + " " + Build.MODEL);
         pw.println("Thread: " + (thread == null ? "unknown" : thread.getName()));

@@ -45,8 +45,16 @@ import java.util.List;
  * inline expandable screenshots and hero video, Telegram/GitHub links card,
  * verbatim author note card, and sticky blue OK button.
  */
-final class GboardWhatsNewSheet {
+public final class GboardWhatsNewSheet {
     static final String CURRENT_PATCHES_VERSION = GboardChangelogLocales.CURRENT_VERSION;
+
+    public static String getCurrentPatchesVersion() {
+        return CURRENT_PATCHES_VERSION;
+    }
+
+    public static String getGboardBaseVersion() {
+        return GboardChangelogLocales.GBOARD_BASE_VERSION;
+    }
 
     private static final String GITHUB_URL = "https://github.com/vortexnode/GboardSamsung";
     private static final String TELEGRAM_URL = "https://t.me/vortex_node";
