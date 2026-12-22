@@ -275,8 +275,9 @@ public final class GboardSamsungHapticsEngine {
         if (profile == PROFILE_STOCK) {
             return;
         }
-        boolean accent = (soundRole == GboardKeySoundsEngine.ROLE_BACK)
-                && isDeleteAccentEnabled(context);
+        boolean accent = (soundRole == GboardKeySoundsEngine.ROLE_FUNCTION)
+                || (soundRole == GboardKeySoundsEngine.ROLE_BACK
+                        && isDeleteAccentEnabled(context));
         playInternal(context, profile, accent, false);
     }
 
