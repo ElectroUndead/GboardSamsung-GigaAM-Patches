@@ -105,6 +105,8 @@ final class GboardSettingsSearchIndexData {
                     "dev.jason.gboardpatches.extension.backuprestore.flagstore.GboardFlagStoreSettingsFeature"},
             {"dev.jason.gboardpatches.extension.settings.GboardMoreSettingsGroupFeature",
                     "dev.jason.gboardpatches.extension.developeroptions.GboardDeveloperOptionsSettingsFeature"},
+            {"dev.jason.gboardpatches.extension.settings.GboardMoreSettingsGroupFeature",
+                    "dev.jason.gboardpatches.extension.diagnostics.GboardDiagnosticsLogSettingsFeature"},
             {"dev.jason.gboardpatches.extension.settings.GboardSupportCoffeeFeature"},
     };
 
@@ -307,6 +309,12 @@ final class GboardSettingsSearchIndexData {
             {49, R.string.gboard_flag_store_replacement_export_file, 0, 0},
             {49, R.string.gboard_flag_store_replacement_choose_title, 0, 0},
             {50, R.string.gboard_patches_developer_options_title, R.string.gboard_patches_developer_options_summary, 1},
-            {51, R.string.gboard_patches_support_coffee_title, R.string.gboard_patches_support_coffee_summary, 1},
+            {51, R.string.gboard_patches_log_title, R.string.gboard_patches_log_summary, 1},
+            {51, R.string.gboard_patches_log_enabled_title, R.string.gboard_patches_log_enabled_summary, 0},
+            {51, R.string.gboard_patches_log_save_title, R.string.gboard_patches_log_save_summary, 0},
+            {51, R.string.gboard_patches_log_share_title, R.string.gboard_patches_log_share_summary, 0},
+            {51, R.string.gboard_patches_log_crash_title, R.string.gboard_patches_log_crash_summary, 0},
+            {51, R.string.gboard_patches_log_clear_title, R.string.gboard_patches_log_clear_summary, 0},
+            {52, R.string.gboard_patches_support_coffee_title, R.string.gboard_patches_support_coffee_summary, 1},
     };
 }

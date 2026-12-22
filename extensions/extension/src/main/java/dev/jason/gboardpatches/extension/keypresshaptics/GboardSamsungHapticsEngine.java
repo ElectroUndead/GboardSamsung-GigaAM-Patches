@@ -313,6 +313,11 @@ public final class GboardSamsungHapticsEngine {
                 int index = resolveSemIndex(code, fallbackIndex);
                 Object created = sSemCreateWaveform.invoke(null, index, -1, magnitude);
                 if (created instanceof VibrationEffect effect) {
+                    dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                            "Haptics",
+                            "sem profile=" + profile + " accent=" + accent
+                                    + " vibType=" + vibType + " code=" + code
+                                    + " index=" + index + " mag=" + magnitude);
                     vibrator.vibrate(effect, attrs);
                     return;
                 }
@@ -333,8 +338,14 @@ public final class GboardSamsungHapticsEngine {
                         : (profile == PROFILE_SAMSUNG_DELICATE ? 8L : 12L);
                 fallback = VibrationEffect.createOneShot(ms, VibrationEffect.DEFAULT_AMPLITUDE);
             }
+            dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                    "Haptics",
+                    "fallback profile=" + profile + " accent=" + accent
+                            + " semAvail=" + isSamsungApiAvailable());
             vibrator.vibrate(fallback, attrs);
-        } catch (Throwable ignored) {
+        } catch (Throwable error) {
+            dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.logError(
+                    "Haptics", "vibrateNow failed", error);
         }
     }
 
