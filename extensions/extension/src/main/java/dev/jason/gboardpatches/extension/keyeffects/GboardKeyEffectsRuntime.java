@@ -252,11 +252,16 @@ public final class GboardKeyEffectsRuntime {
             return bg;
         }
         if (isFrostedGlassRoot(target, existing)) {
+            dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                    "KeyEffects", "skipped wrapping FrostedGlass root");
             return null;
         }
         GboardKeyEffectsBackgroundDrawable wrapped =
                 new GboardKeyEffectsBackgroundDrawable(existing, target);
         target.setBackground(wrapped);
+        dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                "KeyEffects", "wrapped root background: "
+                        + (existing == null ? "null" : existing.getClass().getSimpleName()));
         return wrapped;
     }
 

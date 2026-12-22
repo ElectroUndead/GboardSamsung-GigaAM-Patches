@@ -527,6 +527,12 @@ public final class GboardAmoledBlackRuntime {
         if (current instanceof AmoledBlackDrawable) {
             return;
         }
+        if (current != null
+                && current.getClass().getName().contains("GboardKeyEffectsBackgroundDrawable")) {
+            dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                    "AMOLED", "preserved GboardKeyEffectsBackgroundDrawable on surface");
+            return;
+        }
         state.originalSurfaceBackgrounds.put(view, current);
         view.setBackground(new AmoledBlackDrawable());
     }

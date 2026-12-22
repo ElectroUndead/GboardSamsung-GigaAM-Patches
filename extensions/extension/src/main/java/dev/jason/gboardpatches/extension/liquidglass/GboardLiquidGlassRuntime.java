@@ -1560,10 +1560,16 @@ public final class GboardLiquidGlassRuntime {
             }
         }
 
+        private final List<View> scratchKeys = new ArrayList<>();
+
         private void onBeforeDraw() {
             try {
                 View root = rootRef.get();
-                if (root == null || !root.isShown()) return;
+                if (root == null) return;
+                if (!root.isShown()) {
+                    GboardLiquidGlassShader.setTiltLightActive(root.getContext(), false);
+                    return;
+                }
                 Context context = root.getContext();
                 if (context == null) return;
                 ConfigSnapshot cfg = getConfig(context);
@@ -1580,21 +1586,21 @@ public final class GboardLiquidGlassRuntime {
                 wasEnabled = true;
                 updateTiltSensor(root, cfg);
                 boolean dark = isDarkTheme(context);
-                List<View> keys = new ArrayList<>();
+                scratchKeys.clear();
                 for (View key : TRACKED_SOFT_KEYS.keySet()) {
                     if (key != null
                             && key.getRootView() == root
                             && key.isShown()
                             && key.getWidth() > 0
                             && key.getHeight() > 0) {
-                        keys.add(key);
+                        scratchKeys.add(key);
                     }
                 }
-                GboardLiquidGlassGoo.setKeys(keys);
-                hintsOn = detectHints(keys);
-                stdKeyW = measureStdKeyWidth(keys);
-                for (int i = 0; i < keys.size(); i++) {
-                    reconcileSoftKey(keys.get(i), context, cfg, dark, hintsOn, stdKeyW);
+                GboardLiquidGlassGoo.setKeys(scratchKeys);
+                hintsOn = detectHints(scratchKeys);
+                stdKeyW = measureStdKeyWidth(scratchKeys);
+                for (int i = 0; i < scratchKeys.size(); i++) {
+                    reconcileSoftKey(scratchKeys.get(i), context, cfg, dark, hintsOn, stdKeyW);
                 }
                 reconcileExtraGlassViews(root, cfg, dark);
                 updateTranslateGlow(root, cfg.translateGlow);
@@ -1619,7 +1625,10 @@ public final class GboardLiquidGlassRuntime {
             if (root == null) return;
             Context ctx = root.getContext();
             if (ctx == null) return;
-            boolean active = root.isAttachedToWindow() && cfg.enabled && cfg.tiltLightEnabled;
+            boolean active = root.isAttachedToWindow()
+                    && root.isShown()
+                    && cfg.enabled
+                    && cfg.tiltLightEnabled;
             GboardLiquidGlassShader.setTiltLightActive(ctx, active);
         }
     }

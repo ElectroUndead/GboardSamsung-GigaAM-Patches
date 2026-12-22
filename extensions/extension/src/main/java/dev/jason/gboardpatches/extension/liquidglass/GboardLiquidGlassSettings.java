@@ -86,8 +86,10 @@ public final class GboardLiquidGlassSettings {
             CONFIG_VERSION.incrementAndGet();
             if (enabled) {
                 GboardFrostedGlassSettings.writeEnabledInternal(context, false);
-                GboardFrostedGlassSettings.writeAmoledBlackEnabled(context, false);
+                GboardFrostedGlassSettings.writeAmoledBlackEnabledInternal(context, false);
             }
+            dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                    "Mode", "liquidGlass=" + enabled + (enabled ? " (disabled frosted & amoled)" : ""));
         }
         return ok;
     }

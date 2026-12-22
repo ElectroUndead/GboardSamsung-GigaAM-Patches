@@ -23,9 +23,18 @@ import java.io.StringWriter;
 import java.nio.charset.StandardCharsets;
 import java.text.SimpleDateFormat;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Date;
+import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
+import dev.jason.gboardpatches.extension.frostedglass.GboardFrostedGlassSettings;
+import dev.jason.gboardpatches.extension.keyeffects.GboardKeyEffectsSettings;
+import dev.jason.gboardpatches.extension.keypresshaptics.GboardSamsungHapticsEngine;
+import dev.jason.gboardpatches.extension.liquidglass.GboardLiquidGlassSettings;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
 import dev.jason.gboardpatches.extension.settings.GboardWhatsNewSheet;
 
@@ -38,15 +47,42 @@ public final class GboardLogManager {
     private static final String LOG_TAG = "GboardSamsung";
     private static final String DOWNLOAD_SUBDIR = "GboardSamsung-logs";
     private static final String LAST_CRASH_FILE = "gboard_last_crash.txt";
-    private static final int MAX_EVENTS = 600;
-    private static final int MAX_LOGCAT_LINES = 1500;
+    private static final int MAX_EVENTS = 1500;
+    private static final int MAX_LOGCAT_LINES = 4000;
+    private static final int MAX_SUMMARY_ITEMS = 35;
     private static final int MAX_SHARE_CHARS = 100_000;
 
     private static final Object LOCK = new Object();
-    private static final ArrayDeque<String> EVENTS = new ArrayDeque<String>(MAX_EVENTS);
+    private static final ArrayDeque<EventEntry> EVENTS = new ArrayDeque<EventEntry>(MAX_EVENTS);
     private static volatile boolean cachedEnabled = false;
     private static volatile boolean enabledLoaded = false;
     private static volatile boolean crashHandlerInstalled = false;
+
+    private static final class EventEntry {
+        final String level;
+        final String tag;
+        final String message;
+        final String firstTime;
+        String lastTime;
+        int count;
+
+        EventEntry(String level, String tag, String message, String time) {
+            this.level = level;
+            this.tag = tag;
+            this.message = message;
+            this.firstTime = time;
+            this.lastTime = time;
+            this.count = 1;
+        }
+
+        String format() {
+            if (count <= 1) {
+                return firstTime + " " + level + "/" + tag + ": " + message;
+            }
+            return firstTime + ".." + lastTime + " " + level + "/" + tag
+                    + ": " + message + " (x" + count + ")";
+        }
+    }
 
     private GboardLogManager() {
     }
@@ -125,11 +161,14 @@ public final class GboardLogManager {
         if (!cachedEnabled) {
             return;
         }
-        String line = formatLine("I", tag, message);
-        addEvent(line);
-        try {
-            Log.i(LOG_TAG, "[" + safeTag(tag) + "] " + message);
-        } catch (Throwable ignored) {
+        String t = safeTag(tag);
+        String msg = message == null ? "" : message;
+        boolean emittedNew = addEvent("I", t, msg);
+        if (emittedNew) {
+            try {
+                Log.i(LOG_TAG, "[" + t + "] " + msg);
+            } catch (Throwable ignored) {
+            }
         }
     }
 
@@ -137,10 +176,11 @@ public final class GboardLogManager {
         if (!cachedEnabled) {
             return;
         }
-        String line = formatLine("W", tag, message);
-        addEvent(line);
+        String t = safeTag(tag);
+        String msg = message == null ? "" : message;
+        addEvent("W", t, msg);
         try {
-            Log.w(LOG_TAG, "[" + safeTag(tag) + "] " + message);
+            Log.w(LOG_TAG, "[" + t + "] " + msg);
         } catch (Throwable ignored) {
         }
     }
@@ -149,6 +189,7 @@ public final class GboardLogManager {
         if (!cachedEnabled && throwable == null) {
             return;
         }
+        String t = safeTag(tag);
         String details = message == null ? "" : message;
         if (throwable != null) {
             StringWriter sw = new StringWriter();
@@ -156,10 +197,10 @@ public final class GboardLogManager {
             details = details.isEmpty() ? sw.toString() : details + "\n" + sw;
         }
         if (cachedEnabled) {
-            addEvent(formatLine("E", tag, details));
+            addEvent("E", t, details);
         }
         try {
-            Log.e(LOG_TAG, "[" + safeTag(tag) + "] " + details);
+            Log.e(LOG_TAG, "[" + t + "] " + details);
         } catch (Throwable ignored) {
         }
     }
@@ -203,7 +244,7 @@ public final class GboardLogManager {
     }
 
     public static String buildFullLogReport(Context context) {
-        StringBuilder sb = new StringBuilder(16 * 1024);
+        StringBuilder sb = new StringBuilder(32 * 1024);
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US);
         sb.append("=== GboardSamsung Diagnostic Log ===\n");
         sb.append("Time: ").append(sdf.format(new Date())).append('\n');
@@ -219,13 +260,15 @@ public final class GboardLogManager {
                 .append(Build.MODEL).append(" (").append(Build.DEVICE).append(")\n");
         sb.append("PID: ").append(Process.myPid()).append("\n\n");
 
-        sb.append("--- Patch Events (").append(eventCount()).append(") ---\n");
+        appendConfigSnapshot(sb, context);
+
+        sb.append("--- Patch Events (").append(eventCount()).append(" unique entries, deduped) ---\n");
         synchronized (LOCK) {
             if (EVENTS.isEmpty()) {
                 sb.append("(none recorded yet; enable verbose logging to capture events)\n");
             } else {
-                for (String line : EVENTS) {
-                    sb.append(line).append('\n');
+                for (EventEntry entry : EVENTS) {
+                    sb.append(entry.format()).append('\n');
                 }
             }
         }
@@ -238,9 +281,88 @@ public final class GboardLogManager {
             sb.append(crash).append('\n');
         }
 
+        String rawLogcat = captureLogcat();
+        appendLogcatAnomalySummary(sb, rawLogcat);
         sb.append("\n--- Process Logcat (tail ").append(MAX_LOGCAT_LINES).append(") ---\n");
-        sb.append(captureLogcat());
+        sb.append(rawLogcat);
         return sb.toString();
+    }
+
+    private static void appendConfigSnapshot(StringBuilder sb, Context context) {
+        sb.append("--- Active Mode & Conflict Check ---\n");
+        if (context == null) {
+            sb.append("(no context)\n\n");
+            return;
+        }
+        try {
+            boolean liquid = GboardLiquidGlassSettings.isEnabled(context);
+            boolean tilt = GboardPatchesSettings.readRuntimeSetting(
+                    context, GboardLiquidGlassSettings::readTiltLightEnabled, false);
+            boolean frosted = GboardPatchesSettings.readRuntimeSetting(
+                    context, GboardFrostedGlassSettings::readEnabled, false);
+            boolean amoled = GboardPatchesSettings.readRuntimeSetting(
+                    context, GboardFrostedGlassSettings::readAmoledBlackEnabled, false);
+            boolean keyFx = GboardKeyEffectsSettings.isEffectsMasterEnabled(context);
+            int hapticsProfile = GboardSamsungHapticsEngine.getProfile(context);
+            boolean deleteAccent = GboardSamsungHapticsEngine.isDeleteAccentEnabled(context);
+
+            sb.append("liquidGlass=").append(liquid)
+                    .append(" tiltLight=").append(tilt)
+                    .append(" frostedGlass=").append(frosted)
+                    .append(" amoledBlack=").append(amoled).append('\n');
+            sb.append("keyEffects=").append(keyFx)
+                    .append(" samsungHapticsProfile=").append(hapticsProfile)
+                    .append(" deleteAccent=").append(deleteAccent).append('\n');
+
+            int activeVisualModes = (liquid ? 1 : 0) + (frosted ? 1 : 0) + (amoled ? 1 : 0);
+            if (activeVisualModes > 1) {
+                sb.append("[ANOMALY] Multiple visual modes enabled simultaneously! ")
+                        .append("liquid=").append(liquid)
+                        .append(" frosted=").append(frosted)
+                        .append(" amoled=").append(amoled).append('\n');
+            } else {
+                sb.append("visualModeConflict=none\n");
+            }
+        } catch (Throwable error) {
+            sb.append("(failed to read config snapshot: ").append(error.getMessage()).append(")\n");
+        }
+        sb.append('\n');
+    }
+
+    private static void appendLogcatAnomalySummary(StringBuilder sb, String rawLogcat) {
+        sb.append("\n--- Logcat Error & Warning Summary ---\n");
+        if (rawLogcat == null || rawLogcat.isEmpty()) {
+            sb.append("(empty)\n");
+            return;
+        }
+        Map<String, Integer> counts = new LinkedHashMap<String, Integer>();
+        int errTotal = 0;
+        int warnTotal = 0;
+        String[] lines = rawLogcat.split("\n");
+        for (String line : lines) {
+            boolean isErr = line.contains(" E/") || line.contains(" F/") || line.contains(" A/");
+            boolean isWarn = line.contains(" W/");
+            if (!isErr && !isWarn) {
+                continue;
+            }
+            if (isErr) errTotal++;
+            if (isWarn) warnTotal++;
+            int start = line.indexOf(isErr ? " E/" : " W/");
+            if (start < 0) start = line.indexOf(isErr ? " F/" : " A/");
+            String key = start >= 0 ? line.substring(start + 1) : line;
+            if (key.length() > 160) key = key.substring(0, 160);
+            Integer prev = counts.get(key);
+            counts.put(key, prev == null ? 1 : prev + 1);
+        }
+        sb.append("Total E/F/A: ").append(errTotal).append(" | Total W: ").append(warnTotal).append('\n');
+        List<Map.Entry<String, Integer>> sorted = new ArrayList<Map.Entry<String, Integer>>(counts.entrySet());
+        Collections.sort(sorted, (a, b) -> Integer.compare(b.getValue(), a.getValue()));
+        int shown = 0;
+        for (Map.Entry<String, Integer> e : sorted) {
+            if (shown >= MAX_SUMMARY_ITEMS) break;
+            sb.append("  ").append(e.getValue()).append("x ").append(e.getKey()).append('\n');
+            shown++;
+        }
     }
 
     /**
@@ -398,12 +520,24 @@ public final class GboardLogManager {
         return sb.toString();
     }
 
-    private static void addEvent(String line) {
+    /** Returns true if a new entry was appended (false when collapsed into the previous entry). */
+    private static boolean addEvent(String level, String tag, String message) {
+        String now = new SimpleDateFormat("HH:mm:ss.SSS", Locale.US).format(new Date());
         synchronized (LOCK) {
+            EventEntry last = EVENTS.peekLast();
+            if (last != null
+                    && last.level.equals(level)
+                    && last.tag.equals(tag)
+                    && last.message.equals(message)) {
+                last.count++;
+                last.lastTime = now;
+                return false;
+            }
             if (EVENTS.size() >= MAX_EVENTS) {
                 EVENTS.removeFirst();
             }
-            EVENTS.addLast(line);
+            EVENTS.addLast(new EventEntry(level, tag, message, now));
+            return true;
         }
     }
 
@@ -411,11 +545,6 @@ public final class GboardLogManager {
         synchronized (LOCK) {
             return EVENTS.size();
         }
-    }
-
-    private static String formatLine(String level, String tag, String message) {
-        String time = new SimpleDateFormat("HH:mm:ss.SSS", Locale.US).format(new Date());
-        return time + " " + level + "/" + safeTag(tag) + ": " + (message == null ? "" : message);
     }
 
     private static String safeTag(String tag) {

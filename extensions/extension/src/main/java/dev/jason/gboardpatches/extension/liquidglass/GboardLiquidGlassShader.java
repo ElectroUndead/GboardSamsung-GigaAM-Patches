@@ -238,13 +238,19 @@ final class GboardLiquidGlassShader {
                 Sensor gravity = sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY);
                 if (gravity != null) {
                     listening = sensorManager.registerListener(
-                            GRAVITY_LISTENER, gravity, SensorManager.SENSOR_DELAY_UI);
+                            GRAVITY_LISTENER, gravity, SensorManager.SENSOR_DELAY_NORMAL);
+                    if (listening) {
+                        dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                                "Sensor", "gravity tilt light ON (SENSOR_DELAY_NORMAL)");
+                    }
                 }
             } else if (!active && listening) {
                 sensorManager.unregisterListener(GRAVITY_LISTENER);
                 listening = false;
                 lightX = DEFAULT_LIGHT_X;
                 lightY = DEFAULT_LIGHT_Y;
+                dev.jason.gboardpatches.extension.diagnostics.GboardLogManager.log(
+                        "Sensor", "gravity tilt light OFF");
             }
         } catch (Throwable ignored) {
         }
@@ -261,7 +267,7 @@ final class GboardLiquidGlassShader {
             lightX = nx;
             lightY = ny;
             long now = SystemClock.uptimeMillis();
-            if (moved > 0.025f && now - lastInvalidateMs > 40L) {
+            if (moved > 0.045f && now - lastInvalidateMs > 80L) {
                 lastInvalidateMs = now;
                 for (int i = trackedKeys.size() - 1; i >= 0; i--) {
                     View view = trackedKeys.get(i).get();
