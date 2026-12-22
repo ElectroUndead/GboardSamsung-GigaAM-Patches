@@ -353,6 +353,8 @@ public final class GboardLogManager {
         try (FileOutputStream out = new FileOutputStream(file)) {
             out.write(sw.toString().getBytes(StandardCharsets.UTF_8));
             out.flush();
+        } catch (Throwable ignored) {
+            // Never mask the original crash.
         }
     }
 
