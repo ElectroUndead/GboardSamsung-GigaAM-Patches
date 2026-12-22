@@ -224,9 +224,31 @@ final class GboardLiquidGlassShader {
         trackedKeys.add(new WeakReference<>(keyHost));
     }
 
+    private static final java.util.WeakHashMap<View, Boolean> ACTIVE_TILT_ROOTS =
+            new java.util.WeakHashMap<>();
+
     static void setTiltLightActive(Context context, boolean active) {
+        setTiltLightActive(null, context, active);
+    }
+
+    static void setTiltLightActive(View owner, Context context, boolean active) {
         if (context == null || !isShaderAvailable()) {
             active = false;
+        }
+        boolean shouldListen;
+        synchronized (ACTIVE_TILT_ROOTS) {
+            if (owner != null) {
+                if (active && owner.isAttachedToWindow() && owner.isShown()) {
+                    ACTIVE_TILT_ROOTS.put(owner, Boolean.TRUE);
+                } else {
+                    ACTIVE_TILT_ROOTS.remove(owner);
+                }
+            } else if (!active) {
+                ACTIVE_TILT_ROOTS.clear();
+            }
+            ACTIVE_TILT_ROOTS.keySet().removeIf(
+                    v -> v == null || !v.isAttachedToWindow() || !v.isShown());
+            shouldListen = !ACTIVE_TILT_ROOTS.isEmpty() || (owner == null && active);
         }
         try {
             if (sensorManager == null) {
@@ -234,7 +256,7 @@ final class GboardLiquidGlassShader {
                         .getSystemService(Context.SENSOR_SERVICE);
             }
             if (sensorManager == null) return;
-            if (active && !listening) {
+            if (shouldListen && !listening) {
                 Sensor gravity = sensorManager.getDefaultSensor(Sensor.TYPE_GRAVITY);
                 if (gravity != null) {
                     listening = sensorManager.registerListener(
@@ -244,7 +266,7 @@ final class GboardLiquidGlassShader {
                                 "Sensor", "gravity tilt light ON (SENSOR_DELAY_NORMAL)");
                     }
                 }
-            } else if (!active && listening) {
+            } else if (!shouldListen && listening) {
                 sensorManager.unregisterListener(GRAVITY_LISTENER);
                 listening = false;
                 lightX = DEFAULT_LIGHT_X;

@@ -1500,7 +1500,7 @@ public final class GboardLiquidGlassRuntime {
         public void onViewDetachedFromWindow(View v) {
             GboardLiquidGlassGoo.cancel(v);
             detachObservers();
-            GboardLiquidGlassShader.setTiltLightActive(v.getContext(), false);
+            GboardLiquidGlassShader.setTiltLightActive(v, v.getContext(), false);
             GboardLiquidGlassAiGlow.update(v, false);
         }
 
@@ -1567,7 +1567,7 @@ public final class GboardLiquidGlassRuntime {
                 View root = rootRef.get();
                 if (root == null) return;
                 if (!root.isShown()) {
-                    GboardLiquidGlassShader.setTiltLightActive(root.getContext(), false);
+                    GboardLiquidGlassShader.setTiltLightActive(root, root.getContext(), false);
                     return;
                 }
                 Context context = root.getContext();
@@ -1578,7 +1578,7 @@ public final class GboardLiquidGlassRuntime {
                         wasEnabled = false;
                         GboardLiquidGlassGoo.cancel(root);
                         restoreAllInRoot(root);
-                        GboardLiquidGlassShader.setTiltLightActive(context, false);
+                        GboardLiquidGlassShader.setTiltLightActive(root, context, false);
                     }
                     updateTranslateGlow(root, cfg.translateGlow);
                     return;
@@ -1629,7 +1629,7 @@ public final class GboardLiquidGlassRuntime {
                     && root.isShown()
                     && cfg.enabled
                     && cfg.tiltLightEnabled;
-            GboardLiquidGlassShader.setTiltLightActive(ctx, active);
+            GboardLiquidGlassShader.setTiltLightActive(root, ctx, active);
         }
     }
 
