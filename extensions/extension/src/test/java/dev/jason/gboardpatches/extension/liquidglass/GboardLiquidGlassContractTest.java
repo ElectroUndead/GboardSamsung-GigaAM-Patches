@@ -28,12 +28,18 @@ public final class GboardLiquidGlassContractTest {
         GboardKeyEffectsSettings.writeEffectsMasterEnabled(context, true);
         GboardKeyEffectsSettings.writeCustomSoundEnabled(context, true);
         GboardFrostedGlassSettings.writeEnabled(context, true);
+        Assert.assertTrue(GboardFrostedGlassSettings.readEnabled(prefs));
+        Assert.assertFalse(GboardFrostedGlassSettings.readAmoledBlackEnabled(prefs));
+
+        // Enabling AMOLED must disable Frosted Glass and Liquid Glass.
         GboardFrostedGlassSettings.writeAmoledBlackEnabled(context, true);
         Assert.assertTrue(GboardKeyEffectsSettings.isEffectsMasterEnabled(context));
         Assert.assertTrue(GboardKeyEffectsSettings.isCustomSoundEnabled(context));
-        Assert.assertTrue(GboardFrostedGlassSettings.readEnabled(prefs));
+        Assert.assertFalse(GboardFrostedGlassSettings.readEnabled(prefs));
+        Assert.assertFalse(GboardLiquidGlassSettings.isEnabled(context));
         Assert.assertTrue(GboardFrostedGlassSettings.readAmoledBlackEnabled(prefs));
 
+        // Enabling Liquid Glass must disable both Frosted Glass and AMOLED.
         Assert.assertTrue(GboardLiquidGlassSettings.writeEnabled(context, true));
         Assert.assertTrue(GboardLiquidGlassSettings.isEnabled(context));
         Assert.assertTrue(GboardKeyEffectsSettings.isEffectsMasterEnabled(context));
@@ -41,9 +47,11 @@ public final class GboardLiquidGlassContractTest {
         Assert.assertFalse(GboardFrostedGlassSettings.readAmoledBlackEnabled(prefs));
         Assert.assertTrue(GboardKeyEffectsSettings.isCustomSoundEnabled(context));
 
+        // Enabling Frosted Glass must disable both Liquid Glass and AMOLED.
         Assert.assertTrue(GboardFrostedGlassSettings.writeEnabled(context, true));
         Assert.assertTrue(GboardFrostedGlassSettings.readEnabled(prefs));
         Assert.assertFalse(GboardLiquidGlassSettings.isEnabled(context));
+        Assert.assertFalse(GboardFrostedGlassSettings.readAmoledBlackEnabled(prefs));
 
         Assert.assertTrue(GboardLiquidGlassSettings.writeEnabled(context, true));
         Assert.assertTrue(GboardKeyEffectsSettings.writeEffectsMasterEnabled(context, true));
