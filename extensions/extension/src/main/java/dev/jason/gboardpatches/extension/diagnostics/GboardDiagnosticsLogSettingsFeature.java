@@ -64,15 +64,18 @@ public final class GboardDiagnosticsLogSettingsFeature
         List<GboardPatchesSettingsContract.Row> rows =
                 new ArrayList<GboardPatchesSettingsContract.Row>();
 
-        rows.add(new GboardPatchesSettingsContract.ToggleRow(
-                text(context, R.string.gboard_patches_log_enabled_title),
-                text(context, R.string.gboard_patches_log_enabled_summary),
-                true,
-                enabled,
-                checked -> {
-                    GboardLogManager.setEnabled(context, checked);
-                    GboardPatchesSettingsContract.refresh(host);
-                }));
+        GboardPatchesSettingsContract.ToggleRow logToggle =
+                new GboardPatchesSettingsContract.ToggleRow(
+                        text(context, R.string.gboard_patches_log_enabled_title),
+                        text(context, R.string.gboard_patches_log_enabled_summary),
+                        true,
+                        enabled,
+                        checked -> {
+                            GboardLogManager.setEnabled(context, checked);
+                            GboardPatchesSettingsContract.refresh(host);
+                        });
+        logToggle.setMasterToggle(false);
+        rows.add(logToggle);
 
         rows.add(new GboardPatchesSettingsContract.CommandRow(
                 text(context, R.string.gboard_patches_log_save_title),
