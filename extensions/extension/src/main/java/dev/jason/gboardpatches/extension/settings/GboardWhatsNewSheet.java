@@ -60,21 +60,19 @@ public final class GboardWhatsNewSheet {
     private static final String TELEGRAM_URL = "https://t.me/vortex_node";
 
     private static final String ASSET_HERO_VIDEO =
-            "settings-previews/whatsnew/liquid_glass_keys_cafe.mp4";
-    private static final String ASSET_TOP_EMOJI_ENTRY =
-            "settings-previews/whatsnew/top_emoji_bar_entry_en.webp";
-    private static final String ASSET_TOP_EMOJI_PICKER =
-            "settings-previews/whatsnew/top_emoji_bar_picker_en.webp";
-    private static final String ASSET_CURSOR_MAGNIFIER =
-            "settings-previews/whatsnew/cursor_magnifier_settings_en.webp";
-    private static final String ASSET_ISSUE_71 =
-            "settings-previews/whatsnew/issue71_whatsnew_en.webp";
-    private static final String ASSET_ISSUE_76 =
-            "settings-previews/whatsnew/issue76_whatsnew_en.webp";
-    private static final String ASSET_ISSUE_81 =
-            "settings-previews/whatsnew/issue81_whatsnew_en.webp";
-    private static final String ASSET_ABOUT_SCREEN =
-            "settings-previews/whatsnew/about_gboardsamsung_en.webp";
+            "settings-previews/whatsnew/amoled_keys_cafe.mp4";
+    private static final String ASSET_DIAG_LOG_ENTRY =
+            "settings-previews/whatsnew/diagnostics_log_entry_en.webp";
+    private static final String ASSET_DIAG_LOG_SETTINGS =
+            "settings-previews/whatsnew/diagnostics_log_settings_en.webp";
+    private static final String ASSET_LIQUID_POPUP_DENSITY =
+            "settings-previews/whatsnew/liquid_glass_popup_density_en.webp";
+    private static final String ASSET_CUSTOM_SOUNDS_PREVIEW =
+            "settings-previews/whatsnew/custom_sounds_preview_en.webp";
+    private static final String ASSET_SHIFT_CASE_ENTRY =
+            "settings-previews/whatsnew/shift_case_entry_en.webp";
+    private static final String ASSET_SHIFT_CASE_SETTINGS =
+            "settings-previews/whatsnew/shift_case_settings_en.webp";
 
     static final class ReleaseEntry {
         final String version;
@@ -297,30 +295,30 @@ public final class GboardWhatsNewSheet {
                             activity, hasMedia ? 8 : (i < release.features.length - 1 ? 10 : 0)));
 
                     if (i == 1) {
-                        // Top emoji bar (#61): entry banner + picker screen
+                        // Diagnostic Log screen: entry + settings
                         View entryImg = buildInlineImageCard(
-                                activity, nightMode, ASSET_TOP_EMOJI_ENTRY, ui.tap_to_expand, 80);
+                                activity, nightMode, ASSET_DIAG_LOG_ENTRY, ui.tap_to_expand, 120);
                         if (entryImg != null) {
                             greenCard.addView(entryImg, centeredMediaLp(activity, 8));
                         }
-                        View pickerImg = buildInlineImageCard(
-                                activity, nightMode, ASSET_TOP_EMOJI_PICKER, ui.tap_to_expand, 220);
-                        if (pickerImg != null) {
-                            greenCard.addView(pickerImg, centeredMediaLp(activity, 12));
+                        View settingsImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_DIAG_LOG_SETTINGS, ui.tap_to_expand, 240);
+                        if (settingsImg != null) {
+                            greenCard.addView(settingsImg, centeredMediaLp(activity, 12));
                         }
                     } else if (i == 2) {
-                        // Cursor magnifier near-cursor settings
-                        View magImg = buildInlineImageCard(
-                                activity, nightMode, ASSET_CURSOR_MAGNIFIER, ui.tap_to_expand, 200);
-                        if (magImg != null) {
-                            greenCard.addView(magImg, centeredMediaLp(activity, 12));
+                        // Liquid Glass key popup density (#88)
+                        View popupImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_LIQUID_POPUP_DENSITY, ui.tap_to_expand, 200);
+                        if (popupImg != null) {
+                            greenCard.addView(popupImg, centeredMediaLp(activity, 12));
                         }
                     } else if (i == 3) {
-                        // Fullscreen About GboardSamsung screen
-                        View aboutImg = buildInlineImageCard(
-                                activity, nightMode, ASSET_ABOUT_SCREEN, ui.tap_to_expand, 280);
-                        if (aboutImg != null) {
-                            greenCard.addView(aboutImg, centeredMediaLp(activity, 0));
+                        // Custom key sounds volume & preview button
+                        View soundsImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_CUSTOM_SOUNDS_PREVIEW, ui.tap_to_expand, 260);
+                        if (soundsImg != null) {
+                            greenCard.addView(soundsImg, centeredMediaLp(activity, 0));
                         }
                     }
                 }
@@ -337,27 +335,21 @@ public final class GboardWhatsNewSheet {
                         activity, ui.section_fixes, nightMode ? 0xFF60A5FA : 0xFF0381FE));
                 for (int i = 0; i < release.fixes.length; i++) {
                     TextView tv = makeBulletText(activity, release.fixes[i], textBody);
-                    boolean hasMedia = (i == 0) || (i == 1) || (i == 3);
+                    boolean hasMedia = (i == 0);
                     blueCard.addView(tv, cardMarginLp(
                             activity, hasMedia ? 8 : (i < release.fixes.length - 1 ? 10 : 0)));
 
                     if (i == 0) {
-                        View img71 = buildInlineImageCard(
-                                activity, nightMode, ASSET_ISSUE_71, ui.tap_to_expand, 200);
-                        if (img71 != null) {
-                            blueCard.addView(img71, centeredMediaLp(activity, 12));
+                        // Shift Case Cycling (#89, #96): default-off + selection-only toggle
+                        View entryImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_SHIFT_CASE_ENTRY, ui.tap_to_expand, 120);
+                        if (entryImg != null) {
+                            blueCard.addView(entryImg, centeredMediaLp(activity, 8));
                         }
-                    } else if (i == 1) {
-                        View img76 = buildInlineImageCard(
-                                activity, nightMode, ASSET_ISSUE_76, ui.tap_to_expand, 190);
-                        if (img76 != null) {
-                            blueCard.addView(img76, centeredMediaLp(activity, 12));
-                        }
-                    } else if (i == 3) {
-                        View img81 = buildInlineImageCard(
-                                activity, nightMode, ASSET_ISSUE_81, ui.tap_to_expand, 190);
-                        if (img81 != null) {
-                            blueCard.addView(img81, centeredMediaLp(activity, 12));
+                        View settingsImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_SHIFT_CASE_SETTINGS, ui.tap_to_expand, 240);
+                        if (settingsImg != null) {
+                            blueCard.addView(settingsImg, centeredMediaLp(activity, 12));
                         }
                     }
                 }
