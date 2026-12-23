@@ -1,7 +1,7 @@
 {
-  "created_at": "2026-12-23T21:30:00Z",
-  "description": "## v4.27.0-voice.2 (2026-12-24)\n\n- **YDIC dictionary:** added the \"Скрывать стоковые подсказки Gboard\" toggle to keep Gboard's stock suggestion views hidden (`INVISIBLE`, `alpha=0`) while YDIC is enabled (except password fields). Restores stock candidates immediately when YDIC or the toggle is disabled.\n- **Upstream v4.27.0 base & fork extras:** all Samsung One UI haptics, AMOLED + Keys Cafe, Diagnostic Log, Custom Key Sounds, Liquid Glass popup density, GigaAM-Dev voice modal, iOS Sounds/Emoji, and per-app keyboard language changes preserved.",
-  "download_url": "https://github.com/ElectroUndead/GboardSamsung-GigaAM-Patches/releases/download/v4.27.0-voice.2/patches-4.27.0-voice.2.mpp",
+  "created_at": "2026-12-23T21:46:00Z",
+  "description": "## v4.27.0-voice.3 (2026-12-24)\n\n- **Fix (YDIC hide stock suggestions):** verified live on native arm64 Android Studio emulator (`pixel6`). Fixed two issues: newly bound candidate keys are now hidden immediately (and re-checked after layout attach), and `AccessPointsBar` (toolbar icons: emoji, GIF, clipboard, settings, theme) stays visible when the YDIC pill strip is not displayed — only `softkey_holder_fixed_candidates` is hidden.\n- **Base:** `vortexnode/GboardSamsung` v4.27.0 + all fork features (GigaAM-Dev voice modal, YDIC, iOS Sounds/Emoji, per-app language, Liquid Glass dense grid).",
+  "download_url": "https://github.com/ElectroUndead/GboardSamsung-GigaAM-Patches/releases/download/v4.27.0-voice.3/patches-4.27.0-voice.3.mpp",
   "signature_download_url": "",
-  "version": "4.27.0-voice.2"
+  "version": "4.27.0-voice.3"
 }

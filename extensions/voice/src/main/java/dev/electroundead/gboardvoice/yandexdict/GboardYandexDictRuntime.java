@@ -54,6 +54,7 @@ public final class GboardYandexDictRuntime {
     private static volatile boolean passwordFieldActive;
     private static volatile String dismissedForText;
     private static volatile String lastRenderedText;
+    private static volatile boolean sHidToolbarForStrip = false;
     private static final AtomicBoolean LOADING = new AtomicBoolean(false);
 
     private static final Runnable REFRESH_RUNNABLE = GboardYandexDictRuntime::refreshSuggestions;
@@ -128,7 +129,31 @@ public final class GboardYandexDictRuntime {
         ViewGroup host = findCandidatesAreaHost(softKeyView);
         if (host != null) {
             candidatesHostRef = new WeakReference<>(host);
+            if (isHideStockActive(softKeyView.getContext())) {
+                scheduleRefresh();
+            }
+        } else if (hasTagContaining(softKeyView, ".for-candidate-key")
+                || hasTagContaining(softKeyView, ".candidates-area")) {
+            softKeyView.post(() -> {
+                ViewGroup h = findCandidatesAreaHost(softKeyView);
+                if (h != null) {
+                    candidatesHostRef = new WeakReference<>(h);
+                    scheduleRefresh();
+                }
+            });
         }
+        // Directly hide newly bound candidate keys when "hide stock" is ON
+        if (hasTagContaining(softKeyView, ".for-candidate-key") && isHideStockActive(softKeyView.getContext())) {
+            softKeyView.setAlpha(0f);
+            softKeyView.setVisibility(View.INVISIBLE);
+        }
+    }
+
+    private static boolean isHideStockActive(Context context) {
+        return !passwordFieldActive
+                && context != null
+                && GboardYandexDictSettings.isEnabled(context)
+                && GboardYandexDictSettings.isHideStockSuggestions(context);
     }
 
     public static void onInputEvent(Object service) {
@@ -322,8 +347,8 @@ public final class GboardYandexDictRuntime {
         });
         strip.addView(closeBtn, closeLp);
 
-        setSiblingsHidden(parent, strip, true);
         strip.setVisibility(View.VISIBLE);
+        setSiblingsHidden(parent, strip, true);
         strip.bringToFront();
     }
 
@@ -371,13 +396,83 @@ public final class GboardYandexDictRuntime {
     }
 
     private static void setSiblingsHidden(ViewGroup parent, View exclude, boolean hidden) {
-        float alpha = hidden ? 0f : 1f;
-        int visibility = hidden ? View.INVISIBLE : View.VISIBLE;
+        boolean stripVisible = exclude != null && exclude.getVisibility() == View.VISIBLE;
+        if (hidden && stripVisible) {
+            for (int i = 0; i < parent.getChildCount(); i++) {
+                View child = parent.getChildAt(i);
+                if (child == exclude) continue;
+                if (isToolbarOrOtherHeaderChild(child) && child.getVisibility() == View.VISIBLE) {
+                    sHidToolbarForStrip = true;
+                }
+                child.setAlpha(0f);
+                child.setVisibility(View.INVISIBLE);
+            }
+            return;
+        }
         for (int i = 0; i < parent.getChildCount(); i++) {
             View child = parent.getChildAt(i);
-            if (child != exclude) {
-                child.setAlpha(alpha);
-                child.setVisibility(visibility);
+            if (child == exclude) continue;
+            if (hidden) {
+                if (isStockCandidateHolder(child)) {
+                    child.setAlpha(0f);
+                    child.setVisibility(View.INVISIBLE);
+                } else if (isToolbarOrOtherHeaderChild(child) && sHidToolbarForStrip) {
+                    child.setAlpha(1f);
+                    child.setVisibility(View.VISIBLE);
+                }
+            } else {
+                if (isStockCandidateHolder(child)) {
+                    child.setAlpha(1f);
+                    child.setVisibility(View.VISIBLE);
+                    if (child instanceof ViewGroup vg) {
+                        restoreCandidateChildren(vg);
+                    }
+                } else if (isToolbarOrOtherHeaderChild(child) && sHidToolbarForStrip) {
+                    child.setAlpha(1f);
+                    child.setVisibility(View.VISIBLE);
+                }
+            }
+        }
+        if (!stripVisible) {
+            sHidToolbarForStrip = false;
+        }
+    }
+
+    private static boolean isStockCandidateHolder(View view) {
+        if (view == null) return false;
+        String cls = view.getClass().getSimpleName();
+        if (cls != null && cls.contains("Candidates")) {
+            return true;
+        }
+        if (hasTagContaining(view, ".for-candidate-key") || hasTagContaining(view, ".candidates-area")) {
+            return true;
+        }
+        try {
+            if (view.getId() != View.NO_ID) {
+                String entry = view.getResources().getResourceEntryName(view.getId());
+                if ("softkey_holder_fixed_candidates".equals(entry)) {
+                    return true;
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        return false;
+    }
+
+    private static boolean isToolbarOrOtherHeaderChild(View view) {
+        if (view == null) return false;
+        String cls = view.getClass().getSimpleName();
+        return cls != null && cls.contains("AccessPointsBar");
+    }
+
+    private static void restoreCandidateChildren(ViewGroup group) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (hasTagContaining(child, ".for-candidate-key")) {
+                child.setAlpha(1f);
+                child.setVisibility(View.VISIBLE);
+            } else if (child instanceof ViewGroup nested) {
+                restoreCandidateChildren(nested);
             }
         }
     }
