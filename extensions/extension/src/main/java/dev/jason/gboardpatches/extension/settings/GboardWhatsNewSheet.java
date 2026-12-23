@@ -247,6 +247,18 @@ public final class GboardWhatsNewSheet {
             LinearLayout cardsColumn = new LinearLayout(activity);
             cardsColumn.setOrientation(LinearLayout.VERTICAL);
 
+            // 0. Platinum card: Thank-you note (very first card for 4.27.0)
+            if (CURRENT_PATCHES_VERSION.startsWith("4.27.0")) {
+                String[] supportThanks = resolveSupportThanks(java.util.Locale.getDefault().getLanguage());
+                LinearLayout platinumCard = buildPlatinumCard(
+                        activity,
+                        supportThanks[0],
+                        supportThanks[1],
+                        nightMode,
+                        textBody);
+                cardsColumn.addView(platinumCard, cardMarginLp(activity, 12));
+            }
+
             // 1. Coral-red card: Highlights + tightly framed hero video
             boolean hasHighlights = release.highlights != null && !release.highlights.isEmpty();
             if (hasHighlights) {
@@ -1041,6 +1053,59 @@ public final class GboardWhatsNewSheet {
                 return new String[] {
                     "Special thanks",
                     "A big thank you to Konstantin Pertsev for his help and contribution to this release. I really appreciate the time, ideas, and support that helped make 4.26.0 noticeably better!"
+                };
+        }
+    }
+
+    private static LinearLayout buildPlatinumCard(
+            Context context,
+            String title,
+            String body,
+            boolean nightMode,
+            int bodyColor) {
+        LinearLayout box = new LinearLayout(context);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setPadding(dp(context, 16), dp(context, 14), dp(context, 16), dp(context, 14));
+        GradientDrawable bg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                nightMode
+                        ? new int[] {0x3AE2E8F0, 0x2294A3B8, 0x34CBD5E1}
+                        : new int[] {0x2CCBD5E1, 0x16F8FAFC, 0x2E94A3B8});
+        bg.setCornerRadius(dp(context, 20));
+        bg.setStroke(
+                Math.max(1, Math.round(1.2f * context.getResources().getDisplayMetrics().density)),
+                nightMode ? 0xC4E2E8F0 : 0xAA64748B);
+        box.setBackground(bg);
+
+        box.addView(makeSectionTitle(context, title, nightMode ? 0xFFF1F5F9 : 0xFF334155));
+
+        TextView tv = new TextView(context);
+        tv.setText(body);
+        tv.setTextColor(bodyColor);
+        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13.7f);
+        tv.setLineSpacing(dp(context, 3), 1.08f);
+        box.addView(tv);
+        return box;
+    }
+
+    private static String[] resolveSupportThanks(String rawLang) {
+        String lang = rawLang == null ? "en" : rawLang.toLowerCase(java.util.Locale.ROOT);
+        if ("in".equals(lang)) lang = "id";
+        switch (lang) {
+            case "ru":
+                return new String[] {
+                    "Благодарность",
+                    "Отдельное спасибо всем, кто поддерживает проект на Boosty или криптовалютой, а также всем, кто помогает идеями, отзывами и тестами. Для меня любая такая поддержка значит гораздо больше, чем просто деньги: это знак того, что время и усилия, которые я вкладываю в GboardSamsung, действительно не напрасны. Это сильно мотивирует развивать проект дальше и делать клавиатуру ещё лучше. Очень ценю каждого из вас! 🙏"
+                };
+            case "uk":
+                return new String[] {
+                    "Подяка",
+                    "Окреме спасибі всім, хто підтримує проєкт на Boosty або криптовалютою, а також усім, хто допомагає ідеями, відгуками та тестами. Для мене будь-яка така підтримка означає набагато більше, ніж просто гроші: це знак того, що час і зусилля, які я вкладаю в GboardSamsung, справді не марні. Це сильно мотивує розвивати проєкт далі та робити клавіатуру ще кращою. Дуже ціную кожного з вас! 🙏"
+                };
+            default:
+                return new String[] {
+                    "Thank you",
+                    "A special thank you to everyone who supports the project on Boosty or with crypto, as well as everyone who helps with ideas, feedback, and testing. For me, this kind of support means much more than just money: it is a sign that the time and effort I put into GboardSamsung truly matter. It really motivates me to keep pushing the project forward and making the keyboard even better. I genuinely appreciate every single one of you! 🙏"
                 };
         }
     }
