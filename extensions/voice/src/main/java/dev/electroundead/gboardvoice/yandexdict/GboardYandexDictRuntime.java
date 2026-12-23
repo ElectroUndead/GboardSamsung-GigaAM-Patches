@@ -71,10 +71,14 @@ public final class GboardYandexDictRuntime {
 
     public static void onSettingChanged(Context context, boolean enabled) {
         if (!enabled) {
-            hideStrip();
+            hideStrip(false);
             return;
         }
         reloadAsync(context);
+        scheduleRefresh();
+    }
+
+    public static void onHideStockSettingChanged() {
         scheduleRefresh();
     }
 
@@ -150,11 +154,11 @@ public final class GboardYandexDictRuntime {
         InputMethodService service = activeServiceRef.get();
         ViewGroup host = candidatesHostRef.get();
         if (service == null || host == null || !host.isAttachedToWindow() || passwordFieldActive) {
-            hideStrip();
+            hideStrip(false);
             return;
         }
         if (!GboardYandexDictSettings.isEnabled(service)) {
-            hideStrip();
+            hideStrip(false);
             return;
         }
         YandexDictEngine eng = engine;
@@ -318,7 +322,7 @@ public final class GboardYandexDictRuntime {
         });
         strip.addView(closeBtn, closeLp);
 
-        setSiblingsAlpha(parent, strip, 0f);
+        setSiblingsHidden(parent, strip, true);
         strip.setVisibility(View.VISIBLE);
         strip.bringToFront();
     }
@@ -344,6 +348,15 @@ public final class GboardYandexDictRuntime {
     }
 
     private static void hideStrip() {
+        InputMethodService service = activeServiceRef.get();
+        boolean keepHidden = !passwordFieldActive
+                && service != null
+                && GboardYandexDictSettings.isEnabled(service)
+                && GboardYandexDictSettings.isHideStockSuggestions(service);
+        hideStrip(keepHidden);
+    }
+
+    private static void hideStrip(boolean keepStockHidden) {
         ViewGroup host = candidatesHostRef.get();
         if (host == null) return;
         ViewGroup parent = (host instanceof FrameLayout)
@@ -354,14 +367,17 @@ public final class GboardYandexDictRuntime {
         if (strip != null) {
             strip.setVisibility(View.GONE);
         }
-        setSiblingsAlpha(parent, strip, 1f);
+        setSiblingsHidden(parent, strip, keepStockHidden);
     }
 
-    private static void setSiblingsAlpha(ViewGroup parent, View exclude, float alpha) {
+    private static void setSiblingsHidden(ViewGroup parent, View exclude, boolean hidden) {
+        float alpha = hidden ? 0f : 1f;
+        int visibility = hidden ? View.INVISIBLE : View.VISIBLE;
         for (int i = 0; i < parent.getChildCount(); i++) {
             View child = parent.getChildAt(i);
             if (child != exclude) {
                 child.setAlpha(alpha);
+                child.setVisibility(visibility);
             }
         }
     }
