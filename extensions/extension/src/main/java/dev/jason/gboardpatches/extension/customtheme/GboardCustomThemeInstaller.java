@@ -73,6 +73,28 @@ public final class GboardCustomThemeInstaller {
         }
     }
 
+    /** Restores Gboard's stock theme by clearing any active imported custom theme reference. */
+    public static boolean deactivateCustomTheme(Context context) {
+        if (context == null) {
+            return false;
+        }
+        try {
+            Context storage = context.createDeviceProtectedStorageContext();
+            SharedPreferences preferences = storage.getSharedPreferences(
+                    context.getPackageName() + "_preferences", Context.MODE_PRIVATE);
+            String current = preferences.getString("additional_keyboard_theme", null);
+            if (current == null || current.isEmpty()) {
+                return false;
+            }
+            if (current.startsWith("files:")) {
+                return preferences.edit().remove("additional_keyboard_theme").commit();
+            }
+            return false;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     static void inspect(File archive) throws IOException {
         boolean metadata = false;
         long total = 0L;
