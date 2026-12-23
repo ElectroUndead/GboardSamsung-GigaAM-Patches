@@ -281,6 +281,7 @@ final class GboardSettingsSearchIndexData {
             {43, R.string.gboard_patches_custom_sounds_enable_title, R.string.gboard_patches_custom_sounds_enable_summary, 0},
             {43, R.string.gboard_patches_custom_sounds_pack_title, R.string.gboard_patches_custom_sounds_none, 0},
             {43, R.string.gboard_patches_custom_sounds_volume_title, 0, 0},
+            {43, R.string.gboard_patches_custom_sounds_preview_title, R.string.gboard_patches_custom_sounds_preview_summary, 0},
             {43, R.string.gboard_patches_custom_sounds_import_title, R.string.gboard_patches_custom_sounds_import_summary, 0},
             {43, R.string.gboard_patches_custom_sounds_delete_hold_sound_title, R.string.gboard_patches_custom_sounds_delete_hold_sound_summary, 0},
             {44, R.string.gboard_patches_clipboard_title, R.string.gboard_patches_clipboard_summary, 1},

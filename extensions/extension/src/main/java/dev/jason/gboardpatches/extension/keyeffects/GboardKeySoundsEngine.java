@@ -4,6 +4,8 @@ import android.content.Context;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.SoundPool;
+import android.os.Handler;
+import android.os.Looper;
 
 import java.io.ByteArrayInputStream;
 import java.io.File;
@@ -37,6 +39,10 @@ public final class GboardKeySoundsEngine {
     private static final int[] LOADED_IDS = new int[] {0, 0, 0};
     private static int lastBackStreamId = 0;
     private static final float REPEAT_BACK_VOLUME_SCALE = 0.85f;
+    // Quadratic perceptual curve ceiling so 50% matches Samsung Keyboard and 100% is never harsh.
+    private static final float MAX_SOUND_POOL_GAIN = 0.45f;
+    private static final Handler PREVIEW_HANDLER = new Handler(Looper.getMainLooper());
+    private static int previewGeneration = 0;
 
     private GboardKeySoundsEngine() {
     }
@@ -229,11 +235,17 @@ public final class GboardKeySoundsEngine {
                 } catch (Throwable ignored) {
                 }
             }
-            float volume = (GboardKeyEffectsSettings.getCustomSoundVolume(context) / 100.0f)
+            float volume = computeGain(GboardKeyEffectsSettings.getCustomSoundVolume(context))
                     * REPEAT_BACK_VOLUME_SCALE;
             lastBackStreamId = soundPool.play(soundId, volume, volume, 1, 0, 1.0f);
         } catch (Throwable ignored) {
         }
+    }
+
+    static float computeGain(int percent) {
+        int clamped = Math.max(0, Math.min(100, percent));
+        float t = clamped / 100.0f;
+        return t * t * MAX_SOUND_POOL_GAIN;
     }
 
     public static void previewPack(Context context, String packName) {
@@ -241,6 +253,52 @@ public final class GboardKeySoundsEngine {
             return;
         }
         playPack(context, packName, ROLE_KEY);
+    }
+
+    /**
+     * Plays a short sequence (key, key, back, function) so the user can audition all roles in-place.
+     *
+     * @return false if the device ringer is silent or vibrate so the UI can notify the user.
+     */
+    public static boolean previewPackSequence(Context context, String packName) {
+        if (context == null || packName == null || packName.isEmpty()) {
+            return true;
+        }
+        try {
+            Context app = context.getApplicationContext();
+            boolean needsLoad;
+            synchronized (LOCK) {
+                needsLoad = !packName.equals(loadedPackName) || soundPool == null || LOADED_IDS[ROLE_KEY] <= 0;
+            }
+            ensurePackLoaded(app, packName);
+            AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null && am.getRingerMode() != AudioManager.RINGER_MODE_NORMAL) {
+                return false;
+            }
+            final int gen;
+            synchronized (LOCK) {
+                previewGeneration++;
+                gen = previewGeneration;
+            }
+            PREVIEW_HANDLER.removeCallbacksAndMessages(null);
+            final long baseDelay = needsLoad ? 80L : 0L;
+            final int[] roles = new int[] {ROLE_KEY, ROLE_KEY, ROLE_BACK, ROLE_FUNCTION};
+            final long[] offsets = new long[] {0L, 170L, 360L, 560L};
+            for (int i = 0; i < roles.length; i++) {
+                final int role = roles[i];
+                PREVIEW_HANDLER.postDelayed(() -> {
+                    synchronized (LOCK) {
+                        if (gen != previewGeneration) {
+                            return;
+                        }
+                    }
+                    playPack(app, packName, role);
+                }, baseDelay + offsets[i]);
+            }
+            return true;
+        } catch (Throwable ignored) {
+            return true;
+        }
     }
 
     private static void playPack(Context context, String packName, int role) {
@@ -259,14 +317,16 @@ public final class GboardKeySoundsEngine {
             if (soundPool == null || soundId <= 0) {
                 return;
             }
-            float volume = GboardKeyEffectsSettings.getCustomSoundVolume(context) / 100.0f;
+            float volume = computeGain(GboardKeyEffectsSettings.getCustomSoundVolume(context));
             soundPool.play(soundId, volume, volume, 1, 0, 1.0f);
         } catch (Throwable ignored) {
         }
     }
 
     public static void invalidateCache() {
+        PREVIEW_HANDLER.removeCallbacksAndMessages(null);
         synchronized (LOCK) {
+            previewGeneration++;
             loadedPackName = null;
             Arrays.fill(LOADED_IDS, 0);
             lastBackStreamId = 0;

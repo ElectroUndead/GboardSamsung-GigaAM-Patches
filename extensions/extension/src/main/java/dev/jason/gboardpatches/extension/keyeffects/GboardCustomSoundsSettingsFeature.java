@@ -96,7 +96,10 @@ public final class GboardCustomSoundsSettingsFeature
                             null,
                             chosen -> {
                                 GboardKeyEffectsSettings.writeActiveSoundPack(ctx, chosen);
-                                GboardKeySoundsEngine.previewPack(ctx, chosen);
+                                if (!GboardKeySoundsEngine.previewPackSequence(ctx, chosen)) {
+                                    GboardPatchesSettingsContract.showMessage(h,
+                                            text(ctx, R.string.gboard_patches_custom_sounds_preview_muted));
+                                }
                                 h.refresh();
                             }));
                 });
@@ -117,6 +120,18 @@ public final class GboardCustomSoundsSettingsFeature
                             GboardKeySoundsEngine.previewPack(ctx, activePack);
                             h.refresh();
                         })));
+
+        boolean canPreview = !packs.isEmpty() && packs.contains(activePack);
+        GboardPatchesSettingsContract.ActionRow previewRow = new GboardPatchesSettingsContract.ActionRow(
+                text(ctx, R.string.gboard_patches_custom_sounds_preview_title),
+                text(ctx, R.string.gboard_patches_custom_sounds_preview_summary),
+                canPreview,
+                () -> {
+                    if (!GboardKeySoundsEngine.previewPackSequence(ctx, activePack)) {
+                        GboardPatchesSettingsContract.showMessage(host,
+                                text(ctx, R.string.gboard_patches_custom_sounds_preview_muted));
+                    }
+                });
 
         GboardPatchesSettingsContract.ActionRow importRow = new GboardPatchesSettingsContract.ActionRow(
                 text(ctx, R.string.gboard_patches_custom_sounds_import_title),
@@ -177,7 +192,7 @@ public final class GboardCustomSoundsSettingsFeature
                 Arrays.asList(
                         new GboardPatchesSettingsContract.Section(
                                 text(ctx, R.string.gboard_patches_custom_sounds_title),
-                                Arrays.asList(enableRow, packRow, volumeRow)),
+                                Arrays.asList(enableRow, packRow, volumeRow, previewRow)),
                         new GboardPatchesSettingsContract.Section(
                                 text(ctx, R.string.gboard_patches_custom_sounds_import_title),
                                 importRows),
