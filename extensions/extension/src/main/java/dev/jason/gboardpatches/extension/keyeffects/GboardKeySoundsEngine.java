@@ -41,7 +41,8 @@ public final class GboardKeySoundsEngine {
     private static final float REPEAT_BACK_VOLUME_SCALE = 0.85f;
     // Quadratic perceptual curve ceiling so 50% matches Samsung Keyboard and 100% is never harsh.
     private static final float MAX_SOUND_POOL_GAIN = 0.45f;
-    private static final Handler PREVIEW_HANDLER = new Handler(Looper.getMainLooper());
+    // Lazy so JVM unit tests calling static helpers don't touch Looper.getMainLooper() in <clinit>.
+    private static Handler previewHandler;
     private static int previewGeneration = 0;
 
     private GboardKeySoundsEngine() {
@@ -280,24 +281,43 @@ public final class GboardKeySoundsEngine {
                 previewGeneration++;
                 gen = previewGeneration;
             }
-            PREVIEW_HANDLER.removeCallbacksAndMessages(null);
+            Handler handler = previewHandler();
+            if (handler != null) {
+                handler.removeCallbacksAndMessages(null);
+            }
             final long baseDelay = needsLoad ? 80L : 0L;
             final int[] roles = new int[] {ROLE_KEY, ROLE_KEY, ROLE_BACK, ROLE_FUNCTION};
             final long[] offsets = new long[] {0L, 170L, 360L, 560L};
             for (int i = 0; i < roles.length; i++) {
                 final int role = roles[i];
-                PREVIEW_HANDLER.postDelayed(() -> {
-                    synchronized (LOCK) {
-                        if (gen != previewGeneration) {
-                            return;
+                if (handler != null) {
+                    handler.postDelayed(() -> {
+                        synchronized (LOCK) {
+                            if (gen != previewGeneration) {
+                                return;
+                            }
                         }
-                    }
+                        playPack(app, packName, role);
+                    }, baseDelay + offsets[i]);
+                } else if (i == 0) {
                     playPack(app, packName, role);
-                }, baseDelay + offsets[i]);
+                }
             }
             return true;
         } catch (Throwable ignored) {
             return true;
+        }
+    }
+
+    private static Handler previewHandler() {
+        synchronized (LOCK) {
+            if (previewHandler == null) {
+                Looper looper = Looper.getMainLooper();
+                if (looper != null) {
+                    previewHandler = new Handler(looper);
+                }
+            }
+            return previewHandler;
         }
     }
 
@@ -324,8 +344,10 @@ public final class GboardKeySoundsEngine {
     }
 
     public static void invalidateCache() {
-        PREVIEW_HANDLER.removeCallbacksAndMessages(null);
         synchronized (LOCK) {
+            if (previewHandler != null) {
+                previewHandler.removeCallbacksAndMessages(null);
+            }
             previewGeneration++;
             loadedPackName = null;
             Arrays.fill(LOADED_IDS, 0);
