@@ -33,10 +33,12 @@ public final class GboardShiftCaseRuntime {
     private static final long MAX_TAP_DURATION_MS = 420L;
     private static final int PROBE_CHARS = 64;
 
-    private static final ThreadLocal<Boolean> CANCELLING =
+    private static final ThreadLocal<Boolean> REPLAYING =
             ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     private static int trackingPointerId = MotionEvent.INVALID_POINTER_ID;
+    private static boolean interceptingDown = false;
+    private static MotionEvent savedDownEvent;
     private static float downRawX;
     private static float downRawY;
     private static long downTimeMs;
@@ -57,7 +59,7 @@ public final class GboardShiftCaseRuntime {
     }
 
     public static boolean onHolderTouch(View holder, MotionEvent event) {
-        if (Boolean.TRUE.equals(CANCELLING.get()) || holder == null || event == null) {
+        if (Boolean.TRUE.equals(REPLAYING.get()) || holder == null || event == null) {
             return false;
         }
         Context context = holder.getContext();
@@ -78,10 +80,21 @@ public final class GboardShiftCaseRuntime {
                     downRawX = rawX;
                     downRawY = rawY;
                     downTimeMs = event.getEventTime();
+                    String mode = GboardShiftCaseSettings.getMode(context);
+                    if (canApplyShiftCase(holder, mode)) {
+                        interceptingDown = true;
+                        savedDownEvent = MotionEvent.obtain(event);
+                        return true;
+                    }
                 }
                 return false;
             }
             case MotionEvent.ACTION_POINTER_DOWN: {
+                if (interceptingDown) {
+                    replaySavedDown(holder);
+                    resetTracking();
+                    return false;
+                }
                 resetTracking();
                 return false;
             }
@@ -91,6 +104,9 @@ public final class GboardShiftCaseRuntime {
                 }
                 int idx = event.findPointerIndex(trackingPointerId);
                 if (idx < 0) {
+                    if (interceptingDown) {
+                        replaySavedDown(holder);
+                    }
                     resetTracking();
                     return false;
                 }
@@ -98,9 +114,13 @@ public final class GboardShiftCaseRuntime {
                 float dx = getRawX(event, idx) - downRawX;
                 float dy = getRawY(event, idx) - downRawY;
                 if (dx * dx + dy * dy > slop * slop) {
+                    if (interceptingDown) {
+                        replaySavedDown(holder);
+                    }
                     resetTracking();
+                    return false;
                 }
-                return false;
+                return interceptingDown;
             }
             case MotionEvent.ACTION_CANCEL: {
                 resetTracking();
@@ -112,14 +132,29 @@ public final class GboardShiftCaseRuntime {
                 }
                 int idx = event.findPointerIndex(trackingPointerId);
                 long elapsed = event.getEventTime() - downTimeMs;
+                boolean wasIntercepting = interceptingDown;
+                MotionEvent downCopy = savedDownEvent;
+                savedDownEvent = null;
                 resetTracking();
                 if (idx < 0 || elapsed > MAX_TAP_DURATION_MS) {
+                    if (wasIntercepting && downCopy != null) {
+                        dispatchReplayedEvent(holder, downCopy);
+                        downCopy.recycle();
+                    }
                     return false;
                 }
                 String mode = GboardShiftCaseSettings.getMode(context);
                 if (tryApplyShiftCase(holder, mode)) {
-                    dispatchSyntheticCancel(holder, event);
+                    if (downCopy != null) {
+                        downCopy.recycle();
+                    } else {
+                        dispatchSyntheticCancel(holder, event);
+                    }
                     return true;
+                }
+                if (wasIntercepting && downCopy != null) {
+                    dispatchReplayedEvent(holder, downCopy);
+                    downCopy.recycle();
                 }
                 return false;
             }
@@ -160,6 +195,59 @@ public final class GboardShiftCaseRuntime {
                     || lower.contains("заглавн");
         }
         return false;
+    }
+
+    private static boolean canApplyShiftCase(View holder, String mode) {
+        InputMethodService service = resolveInputMethodService(holder);
+        Locale locale = resolveActiveLocale(service, holder.getContext());
+
+        EditText internalEditor = findVisibleInternalImeEditor(holder);
+        if (internalEditor != null) {
+            if (isPasswordInputType(internalEditor.getInputType())) {
+                return false;
+            }
+            Editable editable = internalEditor.getText();
+            if (editable == null) {
+                return false;
+            }
+            int selStart = Selection.getSelectionStart(editable);
+            int selEnd = Selection.getSelectionEnd(editable);
+            if (selStart < 0 || selStart != selEnd) {
+                return false;
+            }
+            CharSequence before = editable.subSequence(Math.max(0, selStart - PROBE_CHARS), selStart);
+            CharSequence after = editable.subSequence(selStart, Math.min(editable.length(), selStart + PROBE_CHARS));
+            WordBounds bounds = extractWordAroundCursor(before, after);
+            if (bounds == null) {
+                return false;
+            }
+            String transformed = transformWordCase(bounds.word, mode, locale);
+            return transformed != null && !transformed.equals(bounds.word);
+        }
+
+        if (service == null) {
+            return false;
+        }
+        EditorInfo editorInfo = service.getCurrentInputEditorInfo();
+        if (GboardTextShortcutsRuntime.isPasswordEditor(editorInfo)) {
+            return false;
+        }
+        InputConnection ic = service.getCurrentInputConnection();
+        if (ic == null) {
+            return false;
+        }
+        CharSequence selected = ic.getSelectedText(0);
+        if (selected != null && selected.length() > 0) {
+            return false;
+        }
+        CharSequence before = ic.getTextBeforeCursor(PROBE_CHARS, 0);
+        CharSequence after = ic.getTextAfterCursor(PROBE_CHARS, 0);
+        WordBounds bounds = extractWordAroundCursor(before, after);
+        if (bounds == null) {
+            return false;
+        }
+        String transformed = transformWordCase(bounds.word, mode, locale);
+        return transformed != null && !transformed.equals(bounds.word);
     }
 
     private static boolean tryApplyShiftCase(View holder, String mode) {
@@ -345,9 +433,32 @@ public final class GboardShiftCaseRuntime {
 
     private static void resetTracking() {
         trackingPointerId = MotionEvent.INVALID_POINTER_ID;
+        interceptingDown = false;
+        if (savedDownEvent != null) {
+            savedDownEvent.recycle();
+            savedDownEvent = null;
+        }
         downRawX = 0f;
         downRawY = 0f;
         downTimeMs = 0L;
+    }
+
+    private static void replaySavedDown(View holder) {
+        MotionEvent copy = savedDownEvent;
+        savedDownEvent = null;
+        if (copy != null) {
+            dispatchReplayedEvent(holder, copy);
+            copy.recycle();
+        }
+    }
+
+    private static void dispatchReplayedEvent(View holder, MotionEvent event) {
+        REPLAYING.set(Boolean.TRUE);
+        try {
+            holder.dispatchTouchEvent(event);
+        } finally {
+            REPLAYING.remove();
+        }
     }
 
     private static float getRawX(MotionEvent event, int pointerIndex) {
@@ -373,11 +484,11 @@ public final class GboardShiftCaseRuntime {
     private static void dispatchSyntheticCancel(View holder, MotionEvent sourceEvent) {
         MotionEvent cancel = MotionEvent.obtain(sourceEvent);
         cancel.setAction(MotionEvent.ACTION_CANCEL);
-        CANCELLING.set(Boolean.TRUE);
+        REPLAYING.set(Boolean.TRUE);
         try {
             holder.dispatchTouchEvent(cancel);
         } finally {
-            CANCELLING.remove();
+            REPLAYING.remove();
             cancel.recycle();
         }
     }

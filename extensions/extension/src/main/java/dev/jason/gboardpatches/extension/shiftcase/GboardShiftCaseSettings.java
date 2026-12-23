@@ -9,7 +9,9 @@ import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
 
 public final class GboardShiftCaseSettings {
     public static final String PREF_KEY_ENABLED = "pref_shift_case_cycling_enabled";
-    public static final boolean DEFAULT_ENABLED = true;
+    public static final boolean DEFAULT_ENABLED = false;
+    private static final String PREF_KEY_DEFAULT_OFF_V427 =
+            "pref_shift_case_cycling_default_off_v427";
 
     public static final String PREF_KEY_MODE = "pref_shift_case_cycling_mode";
     public static final String MODE_CYCLE = "cycle";
@@ -53,6 +55,15 @@ public final class GboardShiftCaseSettings {
             return DEFAULT_ENABLED;
         }
         try {
+            if (!preferences.getBoolean(PREF_KEY_DEFAULT_OFF_V427, false)) {
+                preferences.edit()
+                        .putBoolean(PREF_KEY_ENABLED, false)
+                        .putBoolean(PREF_KEY_DEFAULT_OFF_V427, true)
+                        .apply();
+                cachedEnabled = false;
+                cachedEnabledAtMs = SystemClock.uptimeMillis();
+                return false;
+            }
             return preferences.getBoolean(PREF_KEY_ENABLED, DEFAULT_ENABLED);
         } catch (ClassCastException ignored) {
             return DEFAULT_ENABLED;
