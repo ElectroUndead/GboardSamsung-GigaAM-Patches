@@ -891,7 +891,7 @@
     "features": {
       "en": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -899,7 +899,7 @@
       ],
       "ru": [
         "AMOLED Black + Keys Cafe: полная поддержка цветных эффектов клавиш на чистом чёрном AMOLED-фоне.",
-        "Экран «Лог»: подробная запись событий, буфер сбоев (crash buffer), снимок всех актуальных настроек и сохранение/отправка отчёта в один тап. Ошибки пишутся всегда, даже если подробный лог был выключен.",
+        "Экран «Лог»: подробная запись событий, буфер сбоев (crash buffer), снимок всех актуальных настроек и сохранение/отправка отчёта в один тап.",
         "Плотность подсказок клавиш в «Жидком стекле» (#88): отдельный тумблер (выключен по умолчанию, чтобы сохранить прежний вид) и ползунок (0-100%) для настройки подложки подсказок.",
         "Доработка кастомных звуков клавиш: естественная кривая громкости (50% по умолчанию звучат как клавиатура Samsung), кнопка «Проверить выбранный набор» (клавиша, удаление, спецклавиша) и мгновенное прослушивание при выборе пака.",
         "Виброотклик Samsung One UI: портирован виброотклик из клавиатуры Samsung, а также полностью переработана настройка «Вибрация и тактильный отклик» - 3 понятных режима (Стандартная Gboard, Samsung One UI, Своя длительность) и мягкий отклик Samsung без жёсткой вибрации на Delete и его удержании.",
@@ -907,7 +907,7 @@
       ],
       "uk": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -915,7 +915,7 @@
       ],
       "es": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -923,7 +923,7 @@
       ],
       "pt": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -931,7 +931,7 @@
       ],
       "de": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -939,7 +939,7 @@
       ],
       "fr": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -947,7 +947,7 @@
       ],
       "it": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -955,7 +955,7 @@
       ],
       "pl": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -963,7 +963,7 @@
       ],
       "tr": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -971,7 +971,7 @@
       ],
       "ar": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -979,7 +979,7 @@
       ],
       "fa": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -987,7 +987,7 @@
       ],
       "hi": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -995,7 +995,7 @@
       ],
       "zh": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -1003,7 +1003,7 @@
       ],
       "ja": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -1011,7 +1011,7 @@
       ],
       "ko": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -1019,7 +1019,7 @@
       ],
       "id": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -1027,7 +1027,7 @@
       ],
       "vi": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -1035,7 +1035,7 @@
       ],
       "nl": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -1043,7 +1043,7 @@
       ],
       "sw": [
         "AMOLED Black + Keys Cafe: full support for colorful key effects on pure black AMOLED backgrounds.",
-        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap. Errors are now captured even if verbose logging was off.",
+        "Diagnostic Log screen: enable verbose logging, inspect the crash buffer and full active settings snapshot, and save/share reports in one tap.",
         "Liquid Glass key popup density (#88): new optional toggle (OFF by default to keep the previous look) and slider (0-100%) to adjust popup background opacity.",
         "Custom key sounds overhaul: natural volume curve (50% default matches Samsung Keyboard), new Preview button playing key, backspace, and function sounds, and instant preview on pack selection.",
         "Samsung One UI haptics: ported vibration feedback from Samsung Keyboard and completely redesigned Vibration & haptics with 3 clear modes (Stock Gboard, Samsung One UI, Custom duration) and a softer Samsung feel with no harsh vibration on Delete or Delete hold.",
@@ -1052,7 +1052,7 @@
     },
     "fixes": {
       "en": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1067,7 +1067,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "ru": [
-        "Смена регистра клавишей Shift (#89, #96): теперь выключена по умолчанию с одноразовым автоотключением при обновлении (включить вручную можно в «Инструменты и сочетания»), устранён рассинхрон стрелки Shift/Caps Lock и добавлен переключатель «Только для выделенного текста».",
+        "Смена регистра клавишей Shift (#89, #96): теперь выключена по умолчанию с одноразовым автоотключением при обновлении (включить вручную можно в «Ввод и утилиты»), устранён рассинхрон стрелки Shift/Caps Lock и добавлен переключатель «Только для выделенного текста».",
         "Оптимизация энергопотребления «Жидкого стекла»: раньше при включённых бликах от наклона телефона датчик мог многократно перезапускаться во время работы и создавать лишнюю нагрузку. Теперь он включается ровно один раз при открытии клавиатуры, полностью отключается при её сворачивании и не держит систему в фоне. Благодаря этому «Жидкое стекло» и блики больше не тратят заряд батареи впустую.",
         "Перенесён переключатель «Повтор вибрации при удержании Delete» из раздела «Кастомные звуки клавиш» в «Вибрация и тактильный отклик», чтобы все настройки тактильного отклика находились в одном логичном месте.",
         "Исправлено отсутствие звука на первом нажатии клавиши после выхода из беззвучного режима с кастомными звуками (#95).",
@@ -1082,7 +1082,7 @@
         "«Круглые подложки значков тулбара» теперь автоматически становятся неактивными при включённом «Жидком стекле»."
       ],
       "uk": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1097,7 +1097,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "es": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1112,7 +1112,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "pt": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1127,7 +1127,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "de": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1142,7 +1142,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "fr": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1157,7 +1157,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "it": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1172,7 +1172,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "pl": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1187,7 +1187,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "tr": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1202,7 +1202,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "ar": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1217,7 +1217,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "fa": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1232,7 +1232,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "hi": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1247,7 +1247,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "zh": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1262,7 +1262,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "ja": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1277,7 +1277,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "ko": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1292,7 +1292,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "id": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1307,7 +1307,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "vi": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1322,7 +1322,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "nl": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
@@ -1337,7 +1337,7 @@
         "Toolbar round chips are now automatically disabled while Liquid Glass is active."
       ],
       "sw": [
-        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Tools & Shortcuts), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
+        "Shift Case Cycling (#89, #96): now OFF by default with a one-time auto-disable notice for upgraders (re-enable manually in Typing & Utilities), fixed Shift/Caps Lock arrow desync, and added an optional \"Selected text only\" toggle.",
         "Liquid Glass battery optimization: previously, when tilt reflections were enabled, the tilt sensor could repeatedly restart during use and cause unnecessary load. Now it turns on exactly once when the keyboard opens, shuts off completely when you close it, and stays inactive in the background. As a result, Liquid Glass and tilt reflections no longer drain your battery.",
         "Moved the \"Repeat haptic while holding Delete\" toggle from Custom key sounds into Vibration & haptics so all tactile feedback settings live in one place.",
         "Fixed missing sound on the first keypress after leaving silent mode with custom sound packs (#95).",
