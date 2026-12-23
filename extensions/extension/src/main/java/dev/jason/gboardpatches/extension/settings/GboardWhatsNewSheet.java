@@ -73,6 +73,14 @@ public final class GboardWhatsNewSheet {
             "settings-previews/whatsnew/shift_case_entry_en.webp";
     private static final String ASSET_SHIFT_CASE_SETTINGS =
             "settings-previews/whatsnew/shift_case_settings_en.webp";
+    private static final String ASSET_HAPTICS_ENTRY =
+            "settings-previews/whatsnew/samsung_haptics_entry_en.webp";
+    private static final String ASSET_HAPTICS_SETTINGS =
+            "settings-previews/whatsnew/samsung_haptics_settings_en.webp";
+    private static final String ASSET_CURSOR_HAPTIC =
+            "settings-previews/whatsnew/samsung_cursor_haptic_en.webp";
+    private static final String ASSET_DELETE_HOLD_HAPTIC =
+            "settings-previews/whatsnew/samsung_haptics_delete_cursor_en.webp";
 
     static final class ReleaseEntry {
         final String version;
@@ -302,7 +310,7 @@ public final class GboardWhatsNewSheet {
                         nightMode ? 0xFF34D399 : 0xFF059669));
                 for (int i = 0; i < release.features.length; i++) {
                     TextView tv = makeBulletText(activity, release.features[i], textBody);
-                    boolean hasMedia = (i == 1) || (i == 2) || (i == 3);
+                    boolean hasMedia = (i == 1) || (i == 2) || (i == 3) || (i == 4) || (i == 5);
                     greenCard.addView(tv, cardMarginLp(
                             activity, hasMedia ? 8 : (i < release.features.length - 1 ? 10 : 0)));
 
@@ -330,7 +338,26 @@ public final class GboardWhatsNewSheet {
                         View soundsImg = buildInlineImageCard(
                                 activity, nightMode, ASSET_CUSTOM_SOUNDS_PREVIEW, ui.tap_to_expand, 260);
                         if (soundsImg != null) {
-                            greenCard.addView(soundsImg, centeredMediaLp(activity, 0));
+                            greenCard.addView(soundsImg, centeredMediaLp(activity, 12));
+                        }
+                    } else if (i == 4) {
+                        // Samsung One UI vibration & haptics: entry + settings
+                        View hapEntryImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_HAPTICS_ENTRY, ui.tap_to_expand, 110);
+                        if (hapEntryImg != null) {
+                            greenCard.addView(hapEntryImg, centeredMediaLp(activity, 8));
+                        }
+                        View hapSettingsImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_HAPTICS_SETTINGS, ui.tap_to_expand, 260);
+                        if (hapSettingsImg != null) {
+                            greenCard.addView(hapSettingsImg, centeredMediaLp(activity, 12));
+                        }
+                    } else if (i == 5) {
+                        // Cursor swipe vibration ported from Samsung Keyboard
+                        View cursorImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_CURSOR_HAPTIC, ui.tap_to_expand, 120);
+                        if (cursorImg != null) {
+                            greenCard.addView(cursorImg, centeredMediaLp(activity, 0));
                         }
                     }
                 }
@@ -347,7 +374,7 @@ public final class GboardWhatsNewSheet {
                         activity, ui.section_fixes, nightMode ? 0xFF60A5FA : 0xFF0381FE));
                 for (int i = 0; i < release.fixes.length; i++) {
                     TextView tv = makeBulletText(activity, release.fixes[i], textBody);
-                    boolean hasMedia = (i == 0);
+                    boolean hasMedia = (i == 0) || (i == 2);
                     blueCard.addView(tv, cardMarginLp(
                             activity, hasMedia ? 8 : (i < release.fixes.length - 1 ? 10 : 0)));
 
@@ -362,6 +389,13 @@ public final class GboardWhatsNewSheet {
                                 activity, nightMode, ASSET_SHIFT_CASE_SETTINGS, ui.tap_to_expand, 240);
                         if (settingsImg != null) {
                             blueCard.addView(settingsImg, centeredMediaLp(activity, 12));
+                        }
+                    } else if (i == 2) {
+                        // Moved repeat haptic while holding Delete
+                        View delImg = buildInlineImageCard(
+                                activity, nightMode, ASSET_DELETE_HOLD_HAPTIC, ui.tap_to_expand, 110);
+                        if (delImg != null) {
+                            blueCard.addView(delImg, centeredMediaLp(activity, 12));
                         }
                     }
                 }
