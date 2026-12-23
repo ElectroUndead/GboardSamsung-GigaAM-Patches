@@ -24,6 +24,7 @@ public final class GboardLiquidGlassSettings {
     private static final String PREF_KEY_TUNED_V20 = "pref_liquid_glass_tuned_v20";
     public static final String PREF_KEY_FROST = "pref_liquid_glass_frost";
     public static final String PREF_KEY_BACKDROP_OPACITY = "pref_liquid_glass_backdrop_opacity";
+    public static final String PREF_KEY_POPUP_OPACITY_ENABLED = "pref_liquid_glass_popup_opacity_enabled";
     public static final String PREF_KEY_POPUP_OPACITY = "pref_liquid_glass_popup_opacity";
     public static final String PREF_KEY_THICKNESS = "pref_liquid_glass_thickness";
     public static final String PREF_KEY_DEPTH = "pref_liquid_glass_depth";
@@ -44,6 +45,7 @@ public final class GboardLiquidGlassSettings {
     public static final boolean DEFAULT_TRANSLATE_GLOW = true;
     public static final int DEFAULT_FROST = 45;
     public static final int DEFAULT_BACKDROP_OPACITY = 52;
+    public static final boolean DEFAULT_POPUP_OPACITY_ENABLED = false;
     public static final int DEFAULT_POPUP_OPACITY = 95;
     public static final int DEFAULT_THICKNESS = 58;
     public static final int DEFAULT_DEPTH = 52;
@@ -220,6 +222,14 @@ public final class GboardLiquidGlassSettings {
         return writeInt(context, PREF_KEY_BACKDROP_OPACITY, clamp(value, MIN_PERCENT, MAX_PERCENT));
     }
 
+    public static boolean readPopupOpacityEnabled(SharedPreferences preferences) {
+        return readBoolean(preferences, PREF_KEY_POPUP_OPACITY_ENABLED, DEFAULT_POPUP_OPACITY_ENABLED);
+    }
+
+    public static boolean writePopupOpacityEnabled(Context context, boolean enabled) {
+        return writeBoolean(context, PREF_KEY_POPUP_OPACITY_ENABLED, enabled);
+    }
+
     public static int readPopupOpacity(SharedPreferences preferences) {
         return clamp(readInt(preferences, PREF_KEY_POPUP_OPACITY, DEFAULT_POPUP_OPACITY),
                 MIN_PERCENT, MAX_PERCENT);
@@ -278,6 +288,7 @@ public final class GboardLiquidGlassSettings {
                 .putBoolean(PREF_KEY_WARNING_DISMISSED, false)
                 .putInt(PREF_KEY_FROST, DEFAULT_FROST)
                 .putInt(PREF_KEY_BACKDROP_OPACITY, DEFAULT_BACKDROP_OPACITY)
+                .putBoolean(PREF_KEY_POPUP_OPACITY_ENABLED, DEFAULT_POPUP_OPACITY_ENABLED)
                 .putInt(PREF_KEY_POPUP_OPACITY, DEFAULT_POPUP_OPACITY)
                 .putInt(PREF_KEY_THICKNESS, DEFAULT_THICKNESS)
                 .putInt(PREF_KEY_DEPTH, DEFAULT_DEPTH)
@@ -300,6 +311,7 @@ public final class GboardLiquidGlassSettings {
                     .putInt(PREF_KEY_DISPERSION, DEFAULT_DISPERSION)
                     .putInt(PREF_KEY_FROST, DEFAULT_FROST)
                     .putInt(PREF_KEY_BACKDROP_OPACITY, DEFAULT_BACKDROP_OPACITY)
+                    .putBoolean(PREF_KEY_POPUP_OPACITY_ENABLED, DEFAULT_POPUP_OPACITY_ENABLED)
                     .putInt(PREF_KEY_POPUP_OPACITY, DEFAULT_POPUP_OPACITY)
                     .putInt(PREF_KEY_THICKNESS, DEFAULT_THICKNESS)
                     .putInt(PREF_KEY_DEPTH, DEFAULT_DEPTH)
@@ -321,6 +333,7 @@ public final class GboardLiquidGlassSettings {
                 .putBoolean(PREF_KEY_WARNING_DISMISSED, false); changed = true; }
         if (!preferences.contains(PREF_KEY_FROST)) { editor.putInt(PREF_KEY_FROST, DEFAULT_FROST); changed = true; }
         if (!preferences.contains(PREF_KEY_BACKDROP_OPACITY)) { editor.putInt(PREF_KEY_BACKDROP_OPACITY, DEFAULT_BACKDROP_OPACITY); changed = true; }
+        if (!preferences.contains(PREF_KEY_POPUP_OPACITY_ENABLED)) { editor.putBoolean(PREF_KEY_POPUP_OPACITY_ENABLED, DEFAULT_POPUP_OPACITY_ENABLED); changed = true; }
         if (!preferences.contains(PREF_KEY_POPUP_OPACITY)) { editor.putInt(PREF_KEY_POPUP_OPACITY, DEFAULT_POPUP_OPACITY); changed = true; }
         if (!preferences.contains(PREF_KEY_THICKNESS)) { editor.putInt(PREF_KEY_THICKNESS, DEFAULT_THICKNESS); changed = true; }
         if (!preferences.contains(PREF_KEY_DEPTH)) { editor.putInt(PREF_KEY_DEPTH, DEFAULT_DEPTH); changed = true; }

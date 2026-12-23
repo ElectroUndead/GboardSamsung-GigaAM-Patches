@@ -46,6 +46,8 @@ public final class GboardLiquidGlassSettingsFeature
     private final String frostSummary;
     private final String backdropOpacityTitle;
     private final String backdropOpacitySummary;
+    private final String popupOpacityEnabledTitle;
+    private final String popupOpacityEnabledSummary;
     private final String popupOpacityTitle;
     private final String popupOpacitySummary;
     private final String thicknessTitle;
@@ -91,6 +93,8 @@ public final class GboardLiquidGlassSettingsFeature
         frostSummary = text(context, R.string.gboard_patches_liquid_glass_frost_summary);
         backdropOpacityTitle = text(context, R.string.gboard_patches_liquid_glass_backdrop_opacity_title);
         backdropOpacitySummary = text(context, R.string.gboard_patches_liquid_glass_backdrop_opacity_summary);
+        popupOpacityEnabledTitle = text(context, R.string.gboard_patches_liquid_glass_popup_opacity_enabled_title);
+        popupOpacityEnabledSummary = text(context, R.string.gboard_patches_liquid_glass_popup_opacity_enabled_summary);
         popupOpacityTitle = text(context, R.string.gboard_patches_liquid_glass_popup_opacity_title);
         popupOpacitySummary = text(context, R.string.gboard_patches_liquid_glass_popup_opacity_summary);
         thicknessTitle = text(context, R.string.gboard_patches_liquid_glass_thickness_title);
@@ -156,6 +160,7 @@ public final class GboardLiquidGlassSettingsFeature
             boolean tiltEnabled = GboardLiquidGlassSettings.readTiltLightEnabled(preferences);
             int frostPct = GboardLiquidGlassSettings.readFrost(preferences);
             int backdropOpacityPct = GboardLiquidGlassSettings.readBackdropOpacity(preferences);
+            boolean popupOpacityEnabled = GboardLiquidGlassSettings.readPopupOpacityEnabled(preferences);
             int popupOpacityPct = GboardLiquidGlassSettings.readPopupOpacity(preferences);
             int thicknessPct = GboardLiquidGlassSettings.readThickness(preferences);
             int depthPct = GboardLiquidGlassSettings.readDepth(preferences);
@@ -213,10 +218,15 @@ public final class GboardLiquidGlassSettingsFeature
                         GboardLiquidGlassSettings.writeBackdropOpacity(context, value);
                         GboardPatchesSettingsContract.refresh(host);
                     }));
+            rows.add(new GboardPatchesSettingsContract.ToggleRow(
+                    popupOpacityEnabledTitle, popupOpacityEnabledSummary, enabled, popupOpacityEnabled, value -> {
+                        GboardLiquidGlassSettings.writePopupOpacityEnabled(context, value);
+                        GboardPatchesSettingsContract.refresh(host);
+                    }));
             rows.add(new GboardPatchesSettingsContract.SliderRow(
                     popupOpacityTitle, popupOpacitySummary,
                     GboardLiquidGlassSettings.MIN_PERCENT, GboardLiquidGlassSettings.MAX_PERCENT, 1,
-                    popupOpacityPct, enabled, value -> value + "%", value -> {
+                    popupOpacityPct, enabled && popupOpacityEnabled, value -> value + "%", value -> {
                         GboardLiquidGlassSettings.writePopupOpacity(context, value);
                         GboardPatchesSettingsContract.refresh(host);
                     }));
