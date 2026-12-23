@@ -5,6 +5,7 @@ import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -35,8 +36,11 @@ import dev.jason.gboardpatches.extension.frostedglass.GboardFrostedGlassSettings
 import dev.jason.gboardpatches.extension.keyeffects.GboardKeyEffectsSettings;
 import dev.jason.gboardpatches.extension.keypresshaptics.GboardSamsungHapticsEngine;
 import dev.jason.gboardpatches.extension.liquidglass.GboardLiquidGlassSettings;
+import dev.jason.gboardpatches.extension.secondtoolbar.GboardSecondToolbarConfig;
 import dev.jason.gboardpatches.extension.settings.GboardPatchesSettings;
 import dev.jason.gboardpatches.extension.settings.GboardWhatsNewSheet;
+import dev.jason.gboardpatches.extension.shiftcase.GboardShiftCaseSettings;
+import dev.jason.gboardpatches.extension.toprownumberhints.GboardTopRowNumberHintsSettings;
 
 /**
  * Lightweight, Direct-Boot-safe diagnostic logger and crash capture manager.
@@ -196,9 +200,7 @@ public final class GboardLogManager {
             throwable.printStackTrace(new PrintWriter(sw));
             details = details.isEmpty() ? sw.toString() : details + "\n" + sw;
         }
-        if (cachedEnabled) {
-            addEvent("E", t, details);
-        }
+        addEvent("E", t, details);
         try {
             Log.e(LOG_TAG, "[" + t + "] " + details);
         } catch (Throwable ignored) {
@@ -256,8 +258,18 @@ public final class GboardLogManager {
         }
         sb.append("Android: ").append(Build.VERSION.RELEASE)
                 .append(" (API ").append(Build.VERSION.SDK_INT).append(")\n");
+        sb.append("Build: ").append(Build.DISPLAY).append('\n');
         sb.append("Device: ").append(Build.MANUFACTURER).append(' ')
                 .append(Build.MODEL).append(" (").append(Build.DEVICE).append(")\n");
+        sb.append("Locale: ").append(Locale.getDefault().toLanguageTag()).append('\n');
+        if (context != null) {
+            try {
+                boolean osDark = (context.getResources().getConfiguration().uiMode
+                        & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+                sb.append("OS dark mode: ").append(osDark).append('\n');
+            } catch (Throwable ignored) {
+            }
+        }
         sb.append("PID: ").append(Process.myPid()).append("\n\n");
 
         appendConfigSnapshot(sb, context);
@@ -281,6 +293,14 @@ public final class GboardLogManager {
             sb.append(crash).append('\n');
         }
 
+        sb.append("\n--- Crash Buffer (logcat -b crash) ---\n");
+        String crashBuffer = captureCrashBuffer();
+        if (crashBuffer.isEmpty()) {
+            sb.append("(empty)\n");
+        } else {
+            sb.append(crashBuffer);
+        }
+
         String rawLogcat = captureLogcat();
         appendLogcatAnomalySummary(sb, rawLogcat);
         sb.append("\n--- Process Logcat (tail ").append(MAX_LOGCAT_LINES).append(") ---\n");
@@ -298,21 +318,58 @@ public final class GboardLogManager {
             boolean liquid = GboardLiquidGlassSettings.isEnabled(context);
             boolean tilt = GboardPatchesSettings.readRuntimeSetting(
                     context, GboardLiquidGlassSettings::readTiltLightEnabled, false);
+            boolean liquidPopupOpacityEnabled = GboardPatchesSettings.readRuntimeSetting(
+                    context, GboardLiquidGlassSettings::readPopupOpacityEnabled, false);
+            int liquidPopupOpacity = GboardPatchesSettings.readRuntimeSetting(
+                    context, GboardLiquidGlassSettings::readPopupOpacity, 95);
             boolean frosted = GboardPatchesSettings.readRuntimeSetting(
                     context, GboardFrostedGlassSettings::readEnabled, false);
             boolean amoled = GboardPatchesSettings.readRuntimeSetting(
                     context, GboardFrostedGlassSettings::readAmoledBlackEnabled, false);
             boolean keyFx = GboardKeyEffectsSettings.isEffectsMasterEnabled(context);
+            boolean customSound = GboardKeyEffectsSettings.isCustomSoundEnabled(context);
+            String activePack = GboardKeyEffectsSettings.getActiveSoundPack(context);
+            boolean deleteHoldSound = GboardKeyEffectsSettings.isDeleteHoldSoundEnabled(context);
+            boolean deleteHoldHaptic = GboardKeyEffectsSettings.isDeleteHoldHapticEnabled(context);
             int hapticsProfile = GboardSamsungHapticsEngine.getProfile(context);
             boolean deleteAccent = GboardSamsungHapticsEngine.isDeleteAccentEnabled(context);
+            boolean cursorSwipeHaptic = GboardSamsungHapticsEngine.isCursorSwipeHapticEnabled(context);
+            boolean shiftCase = GboardShiftCaseSettings.readEnabled(context);
+            String shiftCaseMode = GboardShiftCaseSettings.readMode(context);
+            boolean shiftCaseSelOnly = GboardShiftCaseSettings.readSelectionOnly(context);
+            boolean topRowNumHints = GboardPatchesSettings.readRuntimeSetting(
+                    context,
+                    prefs -> prefs.getBoolean(GboardTopRowNumberHintsSettings.PREF_KEY_ENABLED, false),
+                    false);
+            boolean secondToolbar = GboardPatchesSettings.readRuntimeSetting(
+                    context,
+                    prefs -> prefs.getBoolean(GboardSecondToolbarConfig.PREF_KEY_ENABLED, false),
+                    false);
+            boolean customTheme = GboardPatchesSettings.readRuntimeSetting(
+                    context,
+                    prefs -> prefs.getBoolean("pref_custom_theme_enabled", false),
+                    false);
 
             sb.append("liquidGlass=").append(liquid)
                     .append(" tiltLight=").append(tilt)
+                    .append(" liquidPopupOpacityEnabled=").append(liquidPopupOpacityEnabled)
+                    .append(" liquidPopupOpacity=").append(liquidPopupOpacity)
                     .append(" frostedGlass=").append(frosted)
                     .append(" amoledBlack=").append(amoled).append('\n');
             sb.append("keyEffects=").append(keyFx)
-                    .append(" samsungHapticsProfile=").append(hapticsProfile)
-                    .append(" deleteAccent=").append(deleteAccent).append('\n');
+                    .append(" customSound=").append(customSound)
+                    .append(" activeSoundPack=").append(activePack == null ? "" : activePack)
+                    .append(" deleteHoldSound=").append(deleteHoldSound)
+                    .append(" deleteHoldHaptic=").append(deleteHoldHaptic).append('\n');
+            sb.append("samsungHapticsProfile=").append(hapticsProfile)
+                    .append(" deleteAccent=").append(deleteAccent)
+                    .append(" cursorSwipeHaptic=").append(cursorSwipeHaptic).append('\n');
+            sb.append("shiftCase=").append(shiftCase)
+                    .append(" mode=").append(shiftCaseMode)
+                    .append(" selectionOnly=").append(shiftCaseSelOnly)
+                    .append(" hideTopRowNumHints=").append(topRowNumHints)
+                    .append(" secondToolbar=").append(secondToolbar)
+                    .append(" customTheme=").append(customTheme).append('\n');
 
             int activeVisualModes = (liquid ? 1 : 0) + (frosted ? 1 : 0) + (amoled ? 1 : 0);
             if (activeVisualModes > 1) {
@@ -509,6 +566,35 @@ public final class GboardLogManager {
             process.waitFor();
         } catch (Throwable error) {
             sb.append("(failed to read logcat: ").append(error.getMessage()).append(")\n");
+        } finally {
+            if (process != null) {
+                try {
+                    process.destroy();
+                } catch (Throwable ignored) {
+                }
+            }
+        }
+        return sb.toString();
+    }
+
+    private static String captureCrashBuffer() {
+        StringBuilder sb = new StringBuilder();
+        java.lang.Process process = null;
+        try {
+            String[] cmd = new String[]{
+                    "logcat", "-d", "-b", "crash", "-v", "time", "-t", "200"
+            };
+            process = Runtime.getRuntime().exec(cmd);
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8))) {
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    sb.append(line).append('\n');
+                }
+            }
+            process.waitFor();
+        } catch (Throwable error) {
+            sb.append("(failed to read crash buffer: ").append(error.getMessage()).append(")\n");
         } finally {
             if (process != null) {
                 try {
