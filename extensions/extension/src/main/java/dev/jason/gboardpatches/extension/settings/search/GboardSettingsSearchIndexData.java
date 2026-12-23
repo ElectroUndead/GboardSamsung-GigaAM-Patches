@@ -151,6 +151,7 @@ final class GboardSettingsSearchIndexData {
             {8, R.string.gboard_patches_shift_case_title, R.string.gboard_patches_shift_case_summary, 1},
             {8, R.string.gboard_patches_shift_case_mode_cycle_title, R.string.gboard_patches_shift_case_mode_cycle_summary, 0},
             {8, R.string.gboard_patches_shift_case_mode_cap_title, R.string.gboard_patches_shift_case_mode_cap_summary, 0},
+            {8, R.string.gboard_patches_shift_case_selection_only_title, R.string.gboard_patches_shift_case_selection_only_summary, 0},
             {9, R.string.gboard_patches_hide_long_press_accents_title, R.string.gboard_patches_hide_long_press_accents_summary, 1},
             {10, R.string.gboard_patches_top_row_number_hints_title, R.string.gboard_patches_top_row_number_hints_summary, 1},
             {11, R.string.gboard_text_shortcuts_title, R.string.gboard_text_shortcuts_summary, 1},

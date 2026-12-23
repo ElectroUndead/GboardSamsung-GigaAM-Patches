@@ -14,6 +14,8 @@ import android.view.View;
 import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.ExtractedText;
+import android.view.inputmethod.ExtractedTextRequest;
 import android.view.inputmethod.InputConnection;
 import android.widget.EditText;
 
@@ -200,6 +202,7 @@ public final class GboardShiftCaseRuntime {
     private static boolean canApplyShiftCase(View holder, String mode) {
         InputMethodService service = resolveInputMethodService(holder);
         Locale locale = resolveActiveLocale(service, holder.getContext());
+        boolean selectionOnly = GboardShiftCaseSettings.isSelectionOnly(holder.getContext());
 
         EditText internalEditor = findVisibleInternalImeEditor(holder);
         if (internalEditor != null) {
@@ -212,7 +215,20 @@ public final class GboardShiftCaseRuntime {
             }
             int selStart = Selection.getSelectionStart(editable);
             int selEnd = Selection.getSelectionEnd(editable);
-            if (selStart < 0 || selStart != selEnd) {
+            if (selStart < 0) {
+                return false;
+            }
+            if (selectionOnly) {
+                if (selStart == selEnd) {
+                    return false;
+                }
+                int start = Math.min(selStart, selEnd);
+                int end = Math.max(selStart, selEnd);
+                String selectedText = editable.subSequence(start, end).toString();
+                String transformed = transformWordCase(selectedText, mode, locale);
+                return transformed != null && !transformed.equals(selectedText);
+            }
+            if (selStart != selEnd) {
                 return false;
             }
             CharSequence before = editable.subSequence(Math.max(0, selStart - PROBE_CHARS), selStart);
@@ -237,6 +253,14 @@ public final class GboardShiftCaseRuntime {
             return false;
         }
         CharSequence selected = ic.getSelectedText(0);
+        if (selectionOnly) {
+            if (selected == null || selected.length() == 0) {
+                return false;
+            }
+            String selectedText = selected.toString();
+            String transformed = transformWordCase(selectedText, mode, locale);
+            return transformed != null && !transformed.equals(selectedText);
+        }
         if (selected != null && selected.length() > 0) {
             return false;
         }
@@ -253,6 +277,7 @@ public final class GboardShiftCaseRuntime {
     private static boolean tryApplyShiftCase(View holder, String mode) {
         InputMethodService service = resolveInputMethodService(holder);
         Locale locale = resolveActiveLocale(service, holder.getContext());
+        boolean selectionOnly = GboardShiftCaseSettings.isSelectionOnly(holder.getContext());
 
         EditText internalEditor = findVisibleInternalImeEditor(holder);
         if (internalEditor != null) {
@@ -265,7 +290,25 @@ public final class GboardShiftCaseRuntime {
             }
             int selStart = Selection.getSelectionStart(editable);
             int selEnd = Selection.getSelectionEnd(editable);
-            if (selStart < 0 || selStart != selEnd) {
+            if (selStart < 0) {
+                return false;
+            }
+            if (selectionOnly) {
+                if (selStart == selEnd) {
+                    return false;
+                }
+                int start = Math.min(selStart, selEnd);
+                int end = Math.max(selStart, selEnd);
+                String selectedText = editable.subSequence(start, end).toString();
+                String transformed = transformWordCase(selectedText, mode, locale);
+                if (transformed == null || transformed.equals(selectedText)) {
+                    return false;
+                }
+                editable.replace(start, end, transformed);
+                internalEditor.setSelection(start, Math.min(editable.length(), start + transformed.length()));
+                return true;
+            }
+            if (selStart != selEnd) {
                 return false;
             }
             CharSequence before = editable.subSequence(Math.max(0, selStart - PROBE_CHARS), selStart);
@@ -298,6 +341,35 @@ public final class GboardShiftCaseRuntime {
             return false;
         }
         CharSequence selected = ic.getSelectedText(0);
+        if (selectionOnly) {
+            if (selected == null || selected.length() == 0) {
+                return false;
+            }
+            String selectedText = selected.toString();
+            String transformed = transformWordCase(selectedText, mode, locale);
+            if (transformed == null || transformed.equals(selectedText)) {
+                return false;
+            }
+            int absStart = -1;
+            try {
+                ExtractedText extracted = ic.getExtractedText(new ExtractedTextRequest(), 0);
+                if (extracted != null && extracted.selectionStart >= 0 && extracted.selectionEnd >= 0) {
+                    int startOffset = Math.max(0, extracted.startOffset);
+                    absStart = startOffset + Math.min(extracted.selectionStart, extracted.selectionEnd);
+                }
+            } catch (Throwable ignored) {
+            }
+            ic.beginBatchEdit();
+            try {
+                ic.commitText(transformed, 1);
+                if (absStart >= 0) {
+                    ic.setSelection(absStart, absStart + transformed.length());
+                }
+            } finally {
+                ic.endBatchEdit();
+            }
+            return true;
+        }
         if (selected != null && selected.length() > 0) {
             return false;
         }

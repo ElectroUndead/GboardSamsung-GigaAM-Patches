@@ -18,11 +18,16 @@ public final class GboardShiftCaseSettings {
     public static final String MODE_CAPITALIZE = "capitalize";
     public static final String DEFAULT_MODE = MODE_CYCLE;
 
+    public static final String PREF_KEY_SELECTION_ONLY = "pref_shift_case_cycling_selection_only";
+    public static final boolean DEFAULT_SELECTION_ONLY = false;
+
     private static final long CACHE_TTL_MS = 1000L;
     private static volatile boolean cachedEnabled = DEFAULT_ENABLED;
     private static volatile long cachedEnabledAtMs = -1L;
     private static volatile String cachedMode = DEFAULT_MODE;
     private static volatile long cachedModeAtMs = -1L;
+    private static volatile boolean cachedSelectionOnly = DEFAULT_SELECTION_ONLY;
+    private static volatile long cachedSelectionOnlyAtMs = -1L;
 
     private GboardShiftCaseSettings() {
     }
@@ -126,6 +131,55 @@ public final class GboardShiftCaseSettings {
             if (saved) {
                 cachedMode = normalized;
                 cachedModeAtMs = SystemClock.uptimeMillis();
+            }
+            return saved;
+        } catch (RuntimeException ignored) {
+            return false;
+        }
+    }
+
+    public static boolean isSelectionOnly(Context context) {
+        if (context == null) {
+            return DEFAULT_SELECTION_ONLY;
+        }
+        long now = SystemClock.uptimeMillis();
+        long at = cachedSelectionOnlyAtMs;
+        if (at >= 0L && (now - at) < CACHE_TTL_MS) {
+            return cachedSelectionOnly;
+        }
+        boolean value = readSelectionOnly(context);
+        cachedSelectionOnly = value;
+        cachedSelectionOnlyAtMs = now;
+        return value;
+    }
+
+    public static boolean readSelectionOnly(Context context) {
+        return GboardPatchesSettings.readRuntimeSetting(
+                context,
+                GboardShiftCaseSettings::readSelectionOnly,
+                DEFAULT_SELECTION_ONLY);
+    }
+
+    public static boolean readSelectionOnly(SharedPreferences preferences) {
+        if (preferences == null) {
+            return DEFAULT_SELECTION_ONLY;
+        }
+        try {
+            return preferences.getBoolean(PREF_KEY_SELECTION_ONLY, DEFAULT_SELECTION_ONLY);
+        } catch (ClassCastException ignored) {
+            return DEFAULT_SELECTION_ONLY;
+        }
+    }
+
+    public static boolean writeSelectionOnly(Context context, boolean selectionOnly) {
+        if (context == null) return false;
+        SharedPreferences prefs = GboardPatchesSettings.preferencesOrNull(context);
+        if (prefs == null) return false;
+        try {
+            boolean saved = prefs.edit().putBoolean(PREF_KEY_SELECTION_ONLY, selectionOnly).commit();
+            if (saved) {
+                cachedSelectionOnly = selectionOnly;
+                cachedSelectionOnlyAtMs = SystemClock.uptimeMillis();
             }
             return saved;
         } catch (RuntimeException ignored) {
