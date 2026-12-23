@@ -60,11 +60,15 @@ public final class GboardCustomThemeInstaller {
         }
     }
 
+    private static SharedPreferences targetPreferences(Context context) {
+        Context storage = context.createDeviceProtectedStorageContext();
+        return storage.getSharedPreferences(
+                context.getPackageName() + "_preferences", Context.MODE_PRIVATE);
+    }
+
     private static void activate(Context context, File committed, boolean keyBorder)
             throws IOException {
-        Context storage = context.createDeviceProtectedStorageContext();
-        SharedPreferences preferences = storage.getSharedPreferences(
-                context.getPackageName() + "_preferences", Context.MODE_PRIVATE);
+        SharedPreferences preferences = targetPreferences(context);
         if (!preferences.edit()
                 .putString("additional_keyboard_theme", "files:" + committed.getName())
                 .putBoolean("enable_key_border", keyBorder)
@@ -79,9 +83,7 @@ public final class GboardCustomThemeInstaller {
             return false;
         }
         try {
-            Context storage = context.createDeviceProtectedStorageContext();
-            SharedPreferences preferences = storage.getSharedPreferences(
-                    context.getPackageName() + "_preferences", Context.MODE_PRIVATE);
+            SharedPreferences preferences = targetPreferences(context);
             String current = preferences.getString("additional_keyboard_theme", null);
             if (current == null || current.isEmpty()) {
                 return false;
