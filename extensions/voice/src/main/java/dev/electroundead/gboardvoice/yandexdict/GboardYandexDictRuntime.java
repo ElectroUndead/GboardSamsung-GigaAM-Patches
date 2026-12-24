@@ -116,6 +116,7 @@ public final class GboardYandexDictRuntime {
                 reloadAsync(ims);
             }
         }
+        clearCorrectionUndo();
         passwordFieldActive = isPasswordEditor(editorInfo);
         if (passwordFieldActive) {
             hideStrip();
@@ -164,6 +165,102 @@ public final class GboardYandexDictRuntime {
             }
         }
         scheduleRefresh();
+    }
+
+    private static final int AUTOCORRECT_MIN_SCORE = 13000;
+    private static final long AUTOCORRECT_UNDO_WINDOW_MS = 5000L;
+    private static String lastCorrectedText;
+    private static String lastCorrectionOriginal;
+    private static long lastCorrectionTimeMs;
+
+    /**
+     * Autocorrect on space / punctuation: replaces an unknown trailing Cyrillic word with the
+     * best dictionary candidate. Backspace right after a correction restores the typed word.
+     * Returns true when the key event was consumed.
+     */
+    public static boolean maybeHandleInputEvent(
+            InputMethodService service, boolean backspace, String trigger, boolean typed) {
+        if (service == null || passwordFieldActive || !GboardYandexDictSettings.isEnabled(service)
+                || !GboardYandexDictSettings.isAutocorrectEnabled(service)) return false;
+        InputConnection ic = service.getCurrentInputConnection();
+        if (ic == null) return false;
+        if (backspace) return maybeUndoCorrection(ic);
+        if (trigger == null) {
+            if (typed) clearCorrectionUndo();
+            return false;
+        }
+        if (!" ".equals(trigger)) return false;
+        YandexDictEngine eng = engine;
+        if (eng == null) {
+            return false;
+        }
+        CharSequence before = ic.getTextBeforeCursor(48, 0);
+        if (before == null || before.length() == 0) {
+            return false;
+        }
+        String text = before.toString();
+        String word = extractTrailingCyrillicWord(text);
+        if (word == null || word.length() < 3 || word.indexOf('-') >= 0) {
+            return false;
+        }
+        if (word.length() > 1 && Character.isUpperCase(word.charAt(1))) {
+            return false;
+        }
+        String correction;
+        try {
+            correction = eng.findCorrection(word, AUTOCORRECT_MIN_SCORE);
+        } catch (Throwable t) {
+            return false;
+        }
+        if (correction == null || correction.equalsIgnoreCase(word)) {
+            return false;
+        }
+        correction = matchFirstCharCase(word, correction);
+        String committed = correction + trigger;
+        ic.beginBatchEdit();
+        try {
+            ic.finishComposingText();
+            ic.deleteSurroundingText(word.length(), 0);
+            ic.commitText(committed, 1);
+        } finally {
+            ic.endBatchEdit();
+        }
+        lastCorrectedText = committed;
+        lastCorrectionOriginal = word + trigger;
+        lastCorrectionTimeMs = android.os.SystemClock.uptimeMillis();
+        activeServiceRef = new WeakReference<>(service);
+        scheduleRefresh();
+        return true;
+    }
+
+    private static boolean maybeUndoCorrection(InputConnection ic) {
+        String corrected = lastCorrectedText;
+        String original = lastCorrectionOriginal;
+        long at = lastCorrectionTimeMs;
+        clearCorrectionUndo();
+        if (corrected == null || original == null
+                || android.os.SystemClock.uptimeMillis() - at > AUTOCORRECT_UNDO_WINDOW_MS) {
+            return false;
+        }
+        CharSequence before = ic.getTextBeforeCursor(corrected.length(), 0);
+        if (before == null || !corrected.contentEquals(before)) {
+            return false;
+        }
+        ic.beginBatchEdit();
+        try {
+            ic.finishComposingText();
+            ic.deleteSurroundingText(corrected.length(), 0);
+            ic.commitText(original, 1);
+        } finally {
+            ic.endBatchEdit();
+        }
+        scheduleRefresh();
+        return true;
+    }
+
+    private static void clearCorrectionUndo() {
+        lastCorrectedText = null;
+        lastCorrectionOriginal = null;
     }
 
     private static void scheduleRefresh() {

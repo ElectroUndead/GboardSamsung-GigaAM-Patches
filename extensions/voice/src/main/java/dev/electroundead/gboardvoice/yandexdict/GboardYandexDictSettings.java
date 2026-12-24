@@ -30,6 +30,14 @@ public final class GboardYandexDictSettings {
         GboardYandexDictRuntime.onSettingChanged(context, enabled);
     }
 
+    public static boolean isAutocorrectEnabled(Context context) {
+        return VoiceSettings.prefs(context).getBoolean("yandex_dict_autocorrect", false);
+    }
+
+    public static void setAutocorrectEnabled(Context context, boolean enabled) {
+        VoiceSettings.prefs(context).edit().putBoolean("yandex_dict_autocorrect", enabled).apply();
+    }
+
     public static boolean isHideStockSuggestions(Context context) {
         if (context == null) return false;
         return VoiceSettings.prefs(context).getBoolean(KEY_HIDE_STOCK_SUGGESTIONS, false);
