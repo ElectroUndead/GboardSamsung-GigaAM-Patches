@@ -98,6 +98,7 @@ public final class TinyAsrModelManager {
             if (VoiceI18n.isRussian() || subtitle == null) return subtitle;
             return subtitle
                     .replace("МБ", "MB")
+                    .replace("точнее на 25%", "25% more accurate")
                     .replace("сток", "stock")
                     .replace("англицизмы", "anglicisms")
                     .replace("числа", "numbers")
@@ -109,6 +110,7 @@ public final class TinyAsrModelManager {
     }
 
     public static final LanguagePreset[] LANGUAGE_PRESETS = {
+            new LanguagePreset("en_only", "EN (HQ)", "~34 МБ · точнее на 25%", new String[]{"en"}, "en"),
             new LanguagePreset("ru_en", "RU + EN", "~32 МБ · сток", new String[]{"ru", "en"}, "en-ru-uk"),
             new LanguagePreset("ru_it", "RU + IT v2 (EN/UK)", "~32 МБ · IT, англицизмы, числа", new String[]{"ru", "en", "uk"}, PACK_ID_RU_IT),
             new LanguagePreset("ru_en_uk", "RU + EN + UK", "~32 МБ · сток", new String[]{"ru", "en", "uk"}, "en-ru-uk"),
@@ -176,6 +178,9 @@ public final class TinyAsrModelManager {
             new ModelPack("en-ru-uk", "Русский / English / Українська (~36 МБ)",
                     new String[]{"ru", "en", "uk"},
                     new String[]{"Русский (ru)", "English (en)", "Українська (uk)"}),
+            new ModelPack("en", "English HQ (~34 МБ · TZF8, +25% accuracy)",
+                    new String[]{"en-US", "en-CA", "en-GB", "en-AU"},
+                    new String[]{"English US (en-US)", "English CA (en-CA)", "English GB (en-GB)", "English AU (en-AU)"}),
             new ModelPack(PACK_ID_RU_IT, "Русский + IT v2 / EN / UK (~32 МБ · alesha-pro)",
                     new String[]{"ru", "en", "uk"},
                     new String[]{"Русский (ru)", "English (en)", "Українська (uk)"},
@@ -553,6 +558,10 @@ public final class TinyAsrModelManager {
             }
         }
         ModelPack preferred = findPackExact(preferredPackId);
+        if (cleanLangs.size() == 1 && preferred != null && preferred.isCustom()
+                && matchPackLanguageStrict(preferred, cleanLangs.get(0)) != null) {
+            return Collections.singletonList(preferred);
+        }
         if (cleanLangs.size() >= 2) {
             if (preferred != null && packCoversAll(preferred, cleanLangs)) {
                 return Collections.singletonList(preferred);
@@ -562,6 +571,29 @@ public final class TinyAsrModelManager {
                 if (packCoversAll(p, cleanLangs)) {
                     return Collections.singletonList(p);
                 }
+            }
+        }
+        if (cleanLangs.size() == 1) {
+            // Prefer standalone single-language official packs (e.g. en.tzf TZF8) over multilingual ones,
+            // unless the user explicitly picked an author/custom pack.
+            String single = cleanLangs.get(0);
+            if (preferred != null && preferred.isCustom() && matchPackLanguageStrict(preferred, single) != null) {
+                return Collections.singletonList(preferred);
+            }
+            for (ModelPack p : PACKS) {
+                if (p.isCustom()) continue;
+                if (p.languages.length == 1 && matchPackLanguageStrict(p, single) != null) {
+                    return Collections.singletonList(p);
+                }
+            }
+            if ("en".equalsIgnoreCase(single) || single.toLowerCase(Locale.US).startsWith("en-")) {
+                ModelPack enPack = findPackExact("en");
+                if (enPack != null && matchPackLanguageStrict(enPack, single) != null) {
+                    return Collections.singletonList(enPack);
+                }
+            }
+            if (preferred != null && !preferred.isCustom() && matchPackLanguageStrict(preferred, single) != null) {
+                return Collections.singletonList(preferred);
             }
         }
         LinkedHashMap<String, ModelPack> out = new LinkedHashMap<>();
@@ -746,8 +778,12 @@ public final class TinyAsrModelManager {
 
     public static String formatSelectedLanguagesBundle(Context ctx) {
         String base = formatLanguagesShort(resolveSelectedLanguages(ctx), " + ");
-        if (PACK_ID_RU_IT.equals(VoiceSettings.getTinyAsrPack(ctx))) {
+        String packId = VoiceSettings.getTinyAsrPack(ctx);
+        if (PACK_ID_RU_IT.equals(packId)) {
             return base + " · IT v2";
+        }
+        if ("en".equals(packId) && resolveSelectedLanguages(ctx).size() == 1) {
+            return "EN (HQ)";
         }
         return base;
     }

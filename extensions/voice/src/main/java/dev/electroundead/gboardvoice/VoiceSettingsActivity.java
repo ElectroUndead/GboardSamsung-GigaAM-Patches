@@ -1063,6 +1063,8 @@ public final class VoiceSettingsActivity extends Activity {
                             ? "en-ru-uk" : preferredPackRef[0];
                     if (TinyAsrModelManager.PACK_ID_RU_IT.equals(presets[i].preferredPackId)) {
                         matches = TinyAsrModelManager.PACK_ID_RU_IT.equals(curPref);
+                    } else if ("en".equals(presets[i].preferredPackId)) {
+                        matches = "en".equals(curPref);
                     } else if ("en-ru-uk".equals(presets[i].preferredPackId)) {
                         matches = !TinyAsrModelManager.PACK_ID_RU_IT.equals(curPref);
                     } else if ("ru-kk".equals(presets[i].preferredPackId)) {

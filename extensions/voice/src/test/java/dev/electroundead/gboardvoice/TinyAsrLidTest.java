@@ -273,7 +273,7 @@ public class TinyAsrLidTest {
 
         // Every official TelegramMessenger pack (38 ASR packs in models.json) + custom ones are reachable
         String[] officialIds = {
-                "en-ru-uk", "en-es-it-pt", "fr-de", "pl-cs-sk", "nl-sv-no-da-is-af", "ro-sq", "hu-fi-et",
+                "en-ru-uk", "en", "en-es-it-pt", "fr-de", "pl-cs-sk", "nl-sv-no-da-is-af", "ro-sq", "hu-fi-et",
                 "el", "bg-sr-hr-bs-sl-mk", "be", "lt-lv", "hi-mr-ur", "bn", "gu-bn-pa-si-or-as",
                 "ta-te-kn-ml", "zh", "ja", "yue", "ko", "ar", "fa", "am", "ku", "he", "id-ms", "vi",
                 "th-lo", "my", "en-km", "tr-az", "uz", "kk-ky", "tg", "tk", "mn", "tt-ba", "ka-hy"};
@@ -328,6 +328,29 @@ public class TinyAsrLidTest {
             if (p.isAuthor()) authorPresets++;
         }
         assertEquals(5, authorPresets); // RU+IT, RU+KK, RU+KK (digits), RU+KY, RU+UZ
+
+        // Standalone EN (HQ) TZF8 pack resolves cleanly for single English selection (including regional tags)
+        TinyAsrModelManager.ModelPack enHq = TinyAsrModelManager.findPackExact("en");
+        assertNotNull(enHq);
+        assertFalse(enHq.isCustom());
+        assertEquals("en.tzf", enHq.getFileName());
+        assertEquals("en-US", TinyAsrModelManager.matchPackLanguageStrict(enHq, "en"));
+        assertEquals("en-GB", TinyAsrModelManager.matchPackLanguageStrict(enHq, "en-GB"));
+        assertEquals("en-AU", TinyAsrModelManager.matchPackLanguageStrict(enHq, "en_AU"));
+        java.util.List<TinyAsrModelManager.ModelPack> singleEn =
+                TinyAsrModelManager.resolveRequiredPacksForLanguages(java.util.Collections.singletonList("en"));
+        assertEquals(1, singleEn.size());
+        assertEquals("en", singleEn.get(0).id);
+        java.util.List<TinyAsrModelManager.ModelPack> singleEnFromMultilingualPref =
+                TinyAsrModelManager.resolveRequiredPacksForLanguages(
+                        java.util.Collections.singletonList("en"), "en-ru-uk");
+        assertEquals(1, singleEnFromMultilingualPref.size());
+        assertEquals("en", singleEnFromMultilingualPref.get(0).id);
+        java.util.List<TinyAsrModelManager.ModelPack> singleEnFromAuthorPref =
+                TinyAsrModelManager.resolveRequiredPacksForLanguages(
+                        java.util.Collections.singletonList("en"), "en-ru-uk-it");
+        assertEquals(1, singleEnFromAuthorPref.size());
+        assertEquals("en-ru-uk-it", singleEnFromAuthorPref.get(0).id);
     }
 
     @Test

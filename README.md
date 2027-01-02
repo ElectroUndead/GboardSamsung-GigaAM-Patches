@@ -92,7 +92,7 @@ Models are downloaded on demand inside keyboard settings so the APK stays lightw
   - `Q8_0` (~795 MB): maximum accuracy for devices with 12+ GB RAM.
   - Languages: auto-detect, `ru`, `en`, `kk`, `ky`, `uz`, `be`, `tg`, `tk`, `az`, `hy`, `ka`, `ba`, `tt`, `de`, `fr`, `es`, `it`, `nl`, `pl`, `pt`, `ro`.
 - **GigaAM-Dev & GigaAM-Dev 10K (GGUF):** Russian offline models via `transcribe.cpp`.
-- **TinyASR (~32–36 MB):** ultra-light offline engine (`dkaraush/tinyasr@82df8aa`) with live streaming, **41 language packs** (**36 official** `TelegramMessenger/TinyASR` packs selected by default + **5 author packs** grouped separately: `RU + IT v2` by `alesha-pro`, `RU + KK`, `RU + KK (digits)`, `RU + KY`, and `RU + UZ` by `ElectroUndead` with improved punctuation/capitalization), live search, region filters, and instant startup caching.
+- **TinyASR (~32–36 MB):** ultra-light offline engine (`dkaraush/tinyasr@1aeee83`, v0.2.0 / TZF8) with live streaming, **43 language packs** (**38 official** `TelegramMessenger/TinyASR` packs selected by default, including standalone **English HQ** `en.tzf` with ~25% fewer errors + **5 author packs** grouped separately: `RU + IT v2` by `alesha-pro`, `RU + KK`, `RU + KK (digits)`, `RU + KY`, and `RU + UZ` by `ElectroUndead` with improved punctuation/capitalization), live search, region filters, and instant startup caching.
 - **Shared folder `/sdcard/GigaAM`:** keep downloaded models across reinstalls and updates.
 
 ### Offline Text-to-Speech (TTS) & Screen Reader
