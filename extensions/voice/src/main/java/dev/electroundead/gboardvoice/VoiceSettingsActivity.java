@@ -362,7 +362,7 @@ public final class VoiceSettingsActivity extends Activity {
 
                     addSwitchRow(
                             engineCard,
-                            VoiceSettingsIcons.ICON_EDIT,
+                            VoiceSettingsIcons.ICON_SPARKLE,
                             TONE_TERTIARY,
                             VoiceI18n.tr("Авто-абзацы (tinypar, ~0.8 МБ)", "Auto-paragraphs (tinypar, ~0.8 MB)"),
                             VoiceI18n.tr(
