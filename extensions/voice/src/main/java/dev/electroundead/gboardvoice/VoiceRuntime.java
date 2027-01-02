@@ -1789,7 +1789,11 @@ public final class VoiceRuntime {
             sWorkerTinySessionLang = null;
             sWorkerTinySessionAsrPath = null;
         }
-        sWorkerTinySession = TinyAsrNative.openLiveSession(asr, vad, target.lang, VoiceSettings.getThreads(ctx));
+        File paraFile = TinyAsrNative.shouldEnableParagraphs(
+                VoiceSettings.isTinyAsrAutoParagraphsEnabled(ctx), sDirectEditorInsert)
+                ? TinyAsrModelManager.resolveParaFile(ctx)
+                : null;
+        sWorkerTinySession = TinyAsrNative.openLiveSession(asr, vad, paraFile, target.lang, VoiceSettings.getThreads(ctx));
         sWorkerTinySessionId = sessionId;
         sWorkerTinySessionLang = target.lang;
         sWorkerTinySessionAsrPath = asrPath;
@@ -1847,8 +1851,12 @@ public final class VoiceRuntime {
         if (target.modelFile == null || vad == null) {
             throw new IllegalStateException(VoiceI18n.tr("Модель TinyASR не скачана", "TinyASR model not downloaded"));
         }
-        Log.i(TAG, "Transcribe TinyASR file lang=" + target.lang + " pack=" + target.pack.id);
-        return TinyAsrNative.transcribeFile(target.modelFile, vad, pcm, target.lang, VoiceSettings.getThreads(ctx));
+        File paraFile = VoiceSettings.isTinyAsrAutoParagraphsEnabled(ctx)
+                ? TinyAsrModelManager.resolveParaFile(ctx)
+                : null;
+        Log.i(TAG, "Transcribe TinyASR file lang=" + target.lang + " pack=" + target.pack.id
+                + (paraFile != null ? " +tinypar" : ""));
+        return TinyAsrNative.transcribeFile(target.modelFile, vad, paraFile, pcm, target.lang, VoiceSettings.getThreads(ctx));
     }
 
     private static String formatSec(int samples) {

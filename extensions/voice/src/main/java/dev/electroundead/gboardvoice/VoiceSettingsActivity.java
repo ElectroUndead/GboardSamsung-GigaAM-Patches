@@ -134,6 +134,8 @@ public final class VoiceSettingsActivity extends Activity {
     private TextView tinyLangValueView;
     private View tinyLangRowView;
     private View tinyLangDividerView;
+    private View tinyParaRowView;
+    private View tinyParaDividerView;
     private TextView modeValueView;
     private TextView insertTargetValueView;
     private TextView micSensitivityValueView;
@@ -357,6 +359,23 @@ public final class VoiceSettingsActivity extends Activity {
                     tinyLangValueView = addMenuRow(engineCard, VoiceSettingsIcons.ICON_LANGUAGE, TONE_TERTIARY,
                             VoiceI18n.tr("Язык TinyASR", "TinyASR language"), "", this::showTinyAsrLangDialog);
                     tinyLangRowView = engineCard.getChildAt(engineCard.getChildCount() - 1);
+
+                    addSwitchRow(
+                            engineCard,
+                            VoiceSettingsIcons.ICON_EDIT,
+                            TONE_TERTIARY,
+                            VoiceI18n.tr("Авто-абзацы (tinypar, ~0.8 МБ)", "Auto-paragraphs (tinypar, ~0.8 MB)"),
+                            VoiceI18n.tr(
+                                    "Делит длинную диктовку (>300 симв.) на абзацы. Только «Готово» и «В окно».",
+                                    "Splits long dictation (>300 chars) into paragraphs. Done & Window modes only."),
+                            VoiceSettings.isTinyAsrAutoParagraphsEnabled(this),
+                            checked -> {
+                                VoiceSettings.setTinyAsrAutoParagraphsEnabled(this, checked);
+                                if (checked && !TinyAsrModelManager.isParaReady(this) && !isDownloading) {
+                                    startTinyParaDownload();
+                                }
+                            });
+                    tinyParaRowView = engineCard.getChildAt(engineCard.getChildCount() - 1);
                 }
 
                 LinearLayout modelBox = new LinearLayout(this);
@@ -1503,6 +1522,8 @@ public final class VoiceSettingsActivity extends Activity {
         int vis = show ? View.VISIBLE : View.GONE;
         if (tinyLangRowView != null) tinyLangRowView.setVisibility(vis);
         if (tinyLangDividerView != null) tinyLangDividerView.setVisibility(vis);
+        if (tinyParaRowView != null) tinyParaRowView.setVisibility(vis);
+        if (tinyParaDividerView != null) tinyParaDividerView.setVisibility(vis);
         if (tinyLangValueView != null && show) {
             String configured = VoiceSettings.getTinyAsrLanguage(this);
             String mismatchHint = TinyAsrModelManager.buildLayoutMismatchHint(this);
@@ -2102,6 +2123,56 @@ public final class VoiceSettingsActivity extends Activity {
                 });
             }
         }, "gboard-tinylid-dl").start();
+    }
+
+    private void startTinyParaDownload() {
+        if (isDownloading) return;
+        isDownloading = true;
+        downloadCancelled.set(false);
+        if (downloadBtn != null) {
+            downloadBtn.setEnabled(true);
+            downloadBtn.setAlpha(1.0f);
+            downloadBtn.setText(VoiceI18n.tr("Отменить", "Cancel"));
+        }
+        if (delBtn != null) {
+            delBtn.setEnabled(false);
+            delBtn.setAlpha(0.45f);
+        }
+        if (downloadProgress != null) {
+            downloadProgress.setVisibility(View.VISIBLE);
+            downloadProgress.setIndeterminate(true);
+        }
+        new Thread(() -> {
+            try {
+                VoiceModelManager.ProgressListener listener = (done, total) ->
+                        runOnUiThread(() -> {
+                            if (downloadProgress != null && total > 0) {
+                                downloadProgress.setIndeterminate(false);
+                                downloadProgress.setProgress((int) ((done * 100L) / total));
+                            }
+                            if (modelStatusView != null && total > 0) {
+                                modelStatusView.setText(String.format(
+                                        VoiceI18n.tr("Загрузка tinypar: %.1f / %.1f МБ", "Downloading tinypar: %.1f / %.1f MB"),
+                                        done / (1024f * 1024f), total / (1024f * 1024f)));
+                            }
+                        });
+                File f = TinyAsrModelManager.downloadPara(this, downloadCancelled, listener);
+                runOnUiThread(() -> Toast.makeText(this,
+                        VoiceI18n.tr("Авто-абзацы готовы: ", "Auto-paragraphs ready: ") + f.getName(),
+                        Toast.LENGTH_SHORT).show());
+            } catch (Throwable t) {
+                VoiceSettings.setTinyAsrAutoParagraphsEnabled(this, false);
+                runOnUiThread(() -> Toast.makeText(this,
+                        VoiceI18n.tr("Ошибка tinypar: ", "tinypar error: ") + t.getMessage(),
+                        Toast.LENGTH_LONG).show());
+            } finally {
+                isDownloading = false;
+                runOnUiThread(() -> {
+                    if (downloadProgress != null) downloadProgress.setVisibility(View.GONE);
+                    refreshModelStatus();
+                });
+            }
+        }, "gboard-tinypar-dl").start();
     }
 
     private View buildQuickStartCard() {

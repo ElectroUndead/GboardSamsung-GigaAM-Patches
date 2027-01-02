@@ -44,6 +44,7 @@ public final class TinyAsrNative {
         final long handle;
         final String key;
         final String[] languages;
+        String activeParaPath = "";
         int activeSessions;
         boolean pendingClose;
         boolean closed;
@@ -211,6 +212,10 @@ public final class TinyAsrNative {
     }
 
     public static String transcribeFile(File asrFile, File vadFile, float[] pcm, String lang, int threads) {
+        return transcribeFile(asrFile, vadFile, null, pcm, lang, threads);
+    }
+
+    public static String transcribeFile(File asrFile, File vadFile, File paraFile, float[] pcm, String lang, int threads) {
         if (!ensureLibraryLoaded()) {
             throw new IllegalStateException("Нативная библиотека TinyASR не загружена: " + getLibraryError());
         }
@@ -222,6 +227,7 @@ public final class TinyAsrNative {
 
         synchronized (ASR_LOCK) {
             LoadedModel model = ensureHandleLocked(asrFile, vadFile, effectiveThreads);
+            applyParaIfIdleLocked(model, paraFile);
             String effectiveLang = resolveLanguageLocked(model.languages, lang);
             String chunksJson = nativeTranscribeFile(model.handle, pcm, effectiveLang, DEFAULT_BEAM);
             return TinyAsrTranscriptAccumulator.parseFileChunksJson(chunksJson);
@@ -229,6 +235,10 @@ public final class TinyAsrNative {
     }
 
     public static LiveSession openLiveSession(File asrFile, File vadFile, String lang, int threads) {
+        return openLiveSession(asrFile, vadFile, null, lang, threads);
+    }
+
+    public static LiveSession openLiveSession(File asrFile, File vadFile, File paraFile, String lang, int threads) {
         if (!ensureLibraryLoaded()) {
             throw new IllegalStateException("Нативная библиотека TinyASR не загружена: " + getLibraryError());
         }
@@ -238,6 +248,7 @@ public final class TinyAsrNative {
         int effectiveThreads = clampThreads(threads);
         synchronized (ASR_LOCK) {
             LoadedModel model = ensureHandleLocked(asrFile, vadFile, effectiveThreads);
+            applyParaIfIdleLocked(model, paraFile);
             String effectiveLang = resolveLanguageLocked(model.languages, lang);
             long sessionHandle = nativeSessionOpen(model.handle, effectiveLang, DEFAULT_BEAM, false);
             if (sessionHandle == 0L) {
@@ -246,6 +257,29 @@ public final class TinyAsrNative {
             MODEL_CACHE.retainSession(model);
             return new LiveSession(sessionHandle, model);
         }
+    }
+
+    /** Enables or disables optional tinypar.tpar safely (tinyasr_set_para_file rejects active sessions). */
+    private static void applyParaIfIdleLocked(LoadedModel model, File paraFile) {
+        if (model == null || model.closed || model.activeSessions > 0) return;
+        String targetPath = (paraFile != null && paraFile.isFile()) ? paraFile.getAbsolutePath() : "";
+        if (targetPath.equals(model.activeParaPath)) return;
+        try {
+            boolean ok = nativeSetPara(model.handle, targetPath.isEmpty() ? null : targetPath);
+            if (ok) {
+                model.activeParaPath = targetPath;
+                Log.i(TAG, "TinyASR paragraphing " + (targetPath.isEmpty() ? "disabled" : ("enabled: " + paraFile.getName())));
+            } else {
+                Log.w(TAG, "tinyasr_set_para_file rejected path=" + targetPath);
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "Failed to update tinypar state", t);
+        }
+    }
+
+    /** Pure helper: tinypar only runs when enabled and never in direct-editor stream mode. */
+    public static boolean shouldEnableParagraphs(boolean prefEnabled, boolean directEditorInsert) {
+        return prefEnabled && !directEditorInsert;
     }
 
     public static final class LiveSession {
@@ -441,6 +475,7 @@ public final class TinyAsrNative {
     }
 
     private static native long nativeOpen(String asrPath, String vadPath, int threads);
+    private static native boolean nativeSetPara(long handle, String paraPath);
     private static native void nativeClose(long handle);
     private static native String[] nativeGetLanguages(long handle);
     private static native String nativeTranscribeFile(long handle, float[] pcm, String lang, int beam);

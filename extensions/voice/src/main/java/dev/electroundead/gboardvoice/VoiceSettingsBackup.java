@@ -38,6 +38,7 @@ public final class VoiceSettingsBackup {
         root.put(VoiceSettings.KEY_GIGAAM_MULTI_LANGUAGE, VoiceSettings.getGigaAmMultiLanguage(ctx));
         root.put(VoiceSettings.KEY_TINYASR_PACK, VoiceSettings.getTinyAsrPack(ctx));
         root.put(VoiceSettings.KEY_TINYASR_LANGUAGE, VoiceSettings.getTinyAsrLanguage(ctx));
+        root.put(VoiceSettings.KEY_TINYASR_AUTO_PARAGRAPHS, VoiceSettings.isTinyAsrAutoParagraphsEnabled(ctx));
         writeTinyAsrEnabledLangs(root, VoiceSettings.getTinyAsrEnabledLangs(ctx));
         root.put(VoiceSettings.KEY_DICTATION_MODE, VoiceSettings.getDictationMode(ctx));
         root.put(VoiceSettings.KEY_INSERT_TARGET, VoiceSettings.getInsertTarget(ctx));
@@ -76,6 +77,7 @@ public final class VoiceSettingsBackup {
         if (root.has(VoiceSettings.KEY_GIGAAM_MULTI_LANGUAGE)) VoiceSettings.setGigaAmMultiLanguage(ctx, root.getString(VoiceSettings.KEY_GIGAAM_MULTI_LANGUAGE));
         if (root.has(VoiceSettings.KEY_TINYASR_PACK)) VoiceSettings.setTinyAsrPack(ctx, root.getString(VoiceSettings.KEY_TINYASR_PACK));
         if (root.has(VoiceSettings.KEY_TINYASR_LANGUAGE)) VoiceSettings.setTinyAsrLanguage(ctx, root.getString(VoiceSettings.KEY_TINYASR_LANGUAGE));
+        if (root.has(VoiceSettings.KEY_TINYASR_AUTO_PARAGRAPHS)) VoiceSettings.setTinyAsrAutoParagraphsEnabled(ctx, root.getBoolean(VoiceSettings.KEY_TINYASR_AUTO_PARAGRAPHS));
         List<String> enabledLangs = readTinyAsrEnabledLangs(root);
         if (enabledLangs != null) VoiceSettings.setTinyAsrEnabledLangs(ctx, enabledLangs);
         if (root.has(VoiceSettings.KEY_DICTATION_MODE)) VoiceSettings.setDictationMode(ctx, root.getString(VoiceSettings.KEY_DICTATION_MODE));

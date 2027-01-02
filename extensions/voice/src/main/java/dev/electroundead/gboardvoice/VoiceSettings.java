@@ -39,6 +39,7 @@ public final class VoiceSettings {
     public static final String KEY_TINYASR_LANGUAGE = "tinyasr_language";
     public static final String KEY_TINYASR_ENABLED_LANGS = "tinyasr_enabled_langs";
     public static final String KEY_TINYASR_RUIT_VERSION = "tinyasr_ruit_installed_version";
+    public static final String KEY_TINYASR_AUTO_PARAGRAPHS = "tinyasr_auto_paragraphs";
     public static final String KEY_DICTATION_MODE = "dictation_mode";
     public static final String KEY_INSERT_TARGET = "dictation_insert_target";
     public static final String KEY_SHARED_FOLDER = "use_shared_folder";
@@ -194,6 +195,17 @@ public final class VoiceSettings {
     public static void setTinyAsrRuitInstalledVersion(Context ctx, int version) {
         if (ctx == null) return;
         prefs(ctx).edit().putInt(KEY_TINYASR_RUIT_VERSION, version).apply();
+    }
+
+    /** Optional TinyASR paragraph splitting (tinypar.tpar); off by default and skipped in direct-editor stream. */
+    public static boolean isTinyAsrAutoParagraphsEnabled(Context ctx) {
+        if (ctx == null) return false;
+        return prefs(ctx).getBoolean(KEY_TINYASR_AUTO_PARAGRAPHS, false);
+    }
+
+    public static void setTinyAsrAutoParagraphsEnabled(Context ctx, boolean enabled) {
+        if (ctx == null) return;
+        prefs(ctx).edit().putBoolean(KEY_TINYASR_AUTO_PARAGRAPHS, enabled).apply();
     }
 
     public static String formatTinyAsrLangShort(String lang) {

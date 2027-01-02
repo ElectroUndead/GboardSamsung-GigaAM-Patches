@@ -82,6 +82,24 @@ Java_dev_electroundead_gboardvoice_TinyAsrNative_nativeOpen(
     return (jlong)(intptr_t)models;
 }
 
+JNIEXPORT jboolean JNICALL
+Java_dev_electroundead_gboardvoice_TinyAsrNative_nativeSetPara(
+        JNIEnv *env, jclass cls, jlong handle, jstring jParaPath) {
+    (void)cls;
+    if (handle == 0L) return JNI_FALSE;
+    tinyasr_models *models = (tinyasr_models *)(intptr_t)handle;
+    char err[256];
+    err[0] = '\0';
+    if (jParaPath == NULL) {
+        return tinyasr_set_para_file(models, NULL, err, sizeof(err)) == 1 ? JNI_TRUE : JNI_FALSE;
+    }
+    const char *paraPath = (*env)->GetStringUTFChars(env, jParaPath, NULL);
+    if (paraPath == NULL) return JNI_FALSE;
+    int ok = tinyasr_set_para_file(models, paraPath[0] != '\0' ? paraPath : NULL, err, sizeof(err));
+    (*env)->ReleaseStringUTFChars(env, jParaPath, paraPath);
+    return ok == 1 ? JNI_TRUE : JNI_FALSE;
+}
+
 JNIEXPORT void JNICALL
 Java_dev_electroundead_gboardvoice_TinyAsrNative_nativeClose(
         JNIEnv *env, jclass cls, jlong handle) {

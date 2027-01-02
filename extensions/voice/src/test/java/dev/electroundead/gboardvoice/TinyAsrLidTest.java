@@ -380,6 +380,20 @@ public class TinyAsrLidTest {
             java.io.File badOnnx = new java.io.File(dir, "silero_vad.onnx.part");
             java.nio.file.Files.write(badOnnx.toPath(), new byte[]{0x1f, (byte) 0x8b, 0x08, 0x00});
             assertFalse(TinyAsrModelManager.hasValidFileHeader(badOnnx));
+
+            java.io.File goodTpar = new java.io.File(dir, "tinypar.tpar");
+            java.nio.file.Files.write(goodTpar.toPath(), new byte[]{'T', 'P', 'A', 'R', '4', 0});
+            assertTrue(TinyAsrModelManager.hasValidFileHeader(goodTpar));
+
+            java.io.File badTpar = new java.io.File(dir, "tinypar.tpar.part");
+            java.nio.file.Files.write(badTpar.toPath(), new byte[]{'<', 'h', 't', 'm'});
+            assertFalse(TinyAsrModelManager.hasValidFileHeader(badTpar));
+
+            // tinypar must stay strictly off in direct-editor stream mode
+            assertFalse(TinyAsrNative.shouldEnableParagraphs(false, false));
+            assertFalse(TinyAsrNative.shouldEnableParagraphs(false, true));
+            assertFalse(TinyAsrNative.shouldEnableParagraphs(true, true));
+            assertTrue(TinyAsrNative.shouldEnableParagraphs(true, false));
         } finally {
             for (java.io.File f : dir.listFiles()) f.delete();
             dir.delete();

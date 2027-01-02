@@ -30,6 +30,7 @@ import java.util.zip.GZIPInputStream;
 public final class TinyAsrModelManager {
     public static final String VAD_FILE_NAME = "silero_vad.onnx";
     public static final String LID_FILE_NAME = "tinylid.bin";
+    public static final String PARA_FILE_NAME = "tinypar.tpar";
 
     public static final String PACK_ID_RU_IT = "en-ru-uk-it";
     /** Latest upstream release of alesha-pro/TinyASR-RU-IT (v2, commit f485418f, 2026-12-31T15:13:59Z). */
@@ -54,6 +55,7 @@ public final class TinyAsrModelManager {
     private static final long MIN_MODEL_BYTES = 10L * 1024L * 1024L;
     private static final long MIN_VAD_BYTES = 500L * 1024L;
     private static final long MIN_LID_BYTES = 500L * 1024L;
+    private static final long MIN_PARA_BYTES = 200L * 1024L;
     // Silence/noise produces ~0.04 while real close-pair speech (e.g. Kyrgyz with 80-class softmax)
     // produces 0.32..0.65; 0.22 reliably rejects silence without dropping valid Kyrgyz/Kazakh utterances.
     public static final float MIN_LID_CONFIDENCE = 0.22f;
@@ -975,6 +977,19 @@ public final class TinyAsrModelManager {
         return resolveLidFile(ctx) != null;
     }
 
+    public static File resolveParaFile(Context ctx) {
+        File model = resolveActiveModelFile(ctx);
+        if (model != null && model.getParentFile() != null) {
+            File sibling = new File(model.getParentFile(), PARA_FILE_NAME);
+            if (isValidFile(sibling, MIN_PARA_BYTES)) return sibling;
+        }
+        return resolveFile(ctx, PARA_FILE_NAME, MIN_PARA_BYTES);
+    }
+
+    public static boolean isParaReady(Context ctx) {
+        return resolveParaFile(ctx) != null;
+    }
+
     public static boolean isActiveModelReady(Context ctx) {
         if (resolveVadFile(ctx) == null) return false;
         return resolveActiveModelFile(ctx) != null || !listReadyPacks(ctx).isEmpty();
@@ -1037,7 +1052,7 @@ public final class TinyAsrModelManager {
                 for (String name : names) {
                     if (name == null) continue;
                     String low = name.toLowerCase(Locale.US);
-                    if (low.endsWith(".tzf") || low.equals(VAD_FILE_NAME) || low.equals(LID_FILE_NAME)) {
+                    if (low.endsWith(".tzf") || low.equals(VAD_FILE_NAME) || low.equals(LID_FILE_NAME) || low.equals(PARA_FILE_NAME)) {
                         index.putIfAbsent(low, new File(dir, name));
                     }
                 }
@@ -1074,6 +1089,9 @@ public final class TinyAsrModelManager {
         }
         if (name.contains("tinylid")) {
             return hdr[0] == 'T' && hdr[1] == 'L' && hdr[2] == 'I' && hdr[3] == 'D';
+        }
+        if (name.endsWith(".tpar") || name.endsWith(".tpar.part")) {
+            return hdr[0] == 'T' && hdr[1] == 'P' && hdr[2] == 'A' && hdr[3] == 'R';
         }
         if (name.endsWith(".onnx") || name.endsWith(".onnx.part")) {
             return hdr[0] == 0x08;
@@ -1197,6 +1215,24 @@ public final class TinyAsrModelManager {
         invalidateFileCache();
         TinyAsrNative.unload();
         return lidTarget;
+    }
+
+    public static File downloadPara(
+            Context ctx,
+            AtomicBoolean cancelled,
+            VoiceModelManager.ProgressListener listener) throws Exception {
+        File model = resolveActiveModelFile(ctx);
+        File dir = (model != null && model.getParentFile() != null && model.getParentFile().canWrite())
+                ? model.getParentFile()
+                : resolveTargetDir(ctx);
+        if (!dir.exists() && !dir.mkdirs()) {
+            throw new IllegalStateException("Не удалось создать папку: " + dir.getAbsolutePath());
+        }
+        File paraTarget = new File(dir, PARA_FILE_NAME);
+        downloadAndGunzipWithFallback(
+                PARA_FILE_NAME + ".gz", paraTarget, MIN_PARA_BYTES, cancelled, listener);
+        invalidateFileCache();
+        return paraTarget;
     }
 
     private static void downloadModelPack(
@@ -1326,8 +1362,8 @@ public final class TinyAsrModelManager {
         if (files == null) return;
         for (File f : files) {
             String name = f.getName().toLowerCase(java.util.Locale.US);
-            if (name.endsWith(".tzf") || name.equals(VAD_FILE_NAME) || name.equals(LID_FILE_NAME)
-                    || name.endsWith(".tzf.part") || name.endsWith(".onnx.part") || name.endsWith(".bin.part")) {
+            if (name.endsWith(".tzf") || name.equals(VAD_FILE_NAME) || name.equals(LID_FILE_NAME) || name.equals(PARA_FILE_NAME)
+                    || name.endsWith(".tzf.part") || name.endsWith(".onnx.part") || name.endsWith(".bin.part") || name.endsWith(".tpar.part")) {
                 f.delete();
             }
         }
@@ -1339,7 +1375,7 @@ public final class TinyAsrModelManager {
         if (files == null) return;
         for (File f : files) {
             String name = f.getName();
-            if (name.endsWith(".tzf") || name.endsWith(".onnx") || name.equals(LID_FILE_NAME) || name.endsWith(".part")) {
+            if (name.endsWith(".tzf") || name.endsWith(".onnx") || name.equals(LID_FILE_NAME) || name.equals(PARA_FILE_NAME) || name.endsWith(".part")) {
                 f.delete();
             }
         }
